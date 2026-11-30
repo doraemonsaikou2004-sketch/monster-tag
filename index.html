@@ -90,7 +90,9 @@
     border:2px solid #3f66b0; box-shadow:0 0 12px rgba(90,150,255,.25), inset 0 0 18px rgba(80,130,255,.12);
     transition:transform .08s ease; }
   .menu-card:active { transform:scale(.97); }
-  .menu-card .mc-ico { font-size:34px; display:block; margin-bottom:6px; filter:drop-shadow(0 0 8px rgba(255,220,120,.6)); }
+  .menu-card .mc-ico { display:block; margin-bottom:6px; }
+  .menu-card .mc-ico img { width:52px; height:52px; border-radius:12px; object-fit:cover;
+    border:2px solid rgba(255,217,77,.5); box-shadow:0 0 10px rgba(255,220,120,.35); }
   .menu-card .mc-name { font-weight:900; font-size:16px; }
   .menu-card .mc-desc { font-size:11px; color:#9fc2ff; margin-top:3px; }
   .placeholder { text-align:center; color:#9fc2ff; padding:44px 10px; font-size:14px; line-height:2; }
@@ -269,11 +271,15 @@
   /* ===== 下部ナビ ===== */
   nav { display:flex; background:linear-gradient(180deg,#182a52,#0a1128);
     border-top:2px solid #c9a227; box-shadow:0 -3px 14px rgba(0,0,0,.55); z-index:5; }
-  nav button { flex:1; background:none; border:none; color:#bcd2ff; padding:8px 2px 10px; cursor:pointer;
-    font-size:11px; font-weight:800; display:flex; flex-direction:column; align-items:center; gap:3px; }
-  nav button .n-ico { font-size:23px; line-height:1; filter:grayscale(.35); }
+  nav button { flex:1; background:none; border:none; color:#bcd2ff; padding:7px 1px 9px; cursor:pointer;
+    font-size:10px; font-weight:800; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  nav button .n-ico { line-height:1; }
+  nav button .n-ico img { width:34px; height:34px; border-radius:9px; display:block; object-fit:cover;
+    border:1.5px solid rgba(255,217,77,.35); filter:grayscale(.3) brightness(.85);
+    box-shadow:0 2px 6px rgba(0,0,0,.45); transition:transform .08s ease, filter .08s ease, box-shadow .08s ease; }
   nav button.active { color:#ffe066; }
-  nav button.active .n-ico { filter:none; transform:scale(1.18); text-shadow:0 0 12px rgba(255,215,80,.9); }
+  nav button.active .n-ico img { filter:none; transform:scale(1.16);
+    border-color:#ffd94d; box-shadow:0 0 12px rgba(255,215,80,.85); }
 </style>
 </head>
 <body>
@@ -309,10 +315,10 @@
         <p>モンスターを集めて、育てて、バトルしよう。</p>
       </div>
       <div class="menu-grid">
-        <div class="menu-card" data-goto="battle"><span class="mc-ico">⚔️</span><span class="mc-name">バトル</span><div class="mc-desc">ステージ・対戦・協力ボス</div></div>
-        <div class="menu-card" data-goto="gacha"><span class="mc-ico">🎁</span><span class="mc-name">ガチャ</span><div class="mc-desc">1回 10金貨</div></div>
-        <div class="menu-card" data-goto="monsters"><span class="mc-ico">📖</span><span class="mc-name">モンスター</span><div class="mc-desc">BOX・育成・売却</div></div>
-        <div class="menu-card" data-goto="fusion"><span class="mc-ico">🔮</span><span class="mc-name">合成</span><div class="mc-desc">同ランクで1つ上のランクへ</div></div>
+        <div class="menu-card" data-goto="battle"><span class="mc-ico"><img src="assets/icons/nav-battle.jpg" alt=""></span><span class="mc-name">バトル</span><div class="mc-desc">ステージ・対戦・協力ボス</div></div>
+        <div class="menu-card" data-goto="gacha"><span class="mc-ico"><img src="assets/icons/nav-gacha.jpg" alt=""></span><span class="mc-name">ガチャ</span><div class="mc-desc">1回 10金貨</div></div>
+        <div class="menu-card" data-goto="monsters"><span class="mc-ico"><img src="assets/icons/nav-monster.jpg" alt=""></span><span class="mc-name">モンスター</span><div class="mc-desc">BOX・育成・売却</div></div>
+        <div class="menu-card" data-goto="fusion"><span class="mc-ico"><img src="assets/icons/nav-fusion.jpg" alt=""></span><span class="mc-name">合成</span><div class="mc-desc">同ランクで1つ上のランクへ</div></div>
       </div>
     </section>
     <section class="screen" id="screen-monsters">
@@ -357,6 +363,7 @@
     </section>
     <section class="screen" id="screen-battle"><div id="battle-root"></div></section>
     <section class="screen" id="screen-fusion"><div id="fusion-root"></div></section>
+    <section class="screen" id="screen-friends"><div id="friends-root"></div></section>
     <section class="screen" id="screen-others"><div id="others-root"></div></section>
   </main>
 
@@ -377,12 +384,13 @@
 
   <!-- 下部ナビ -->
   <nav id="bottom-nav">
-    <button data-screen="home" class="active"><span class="n-ico">🏠</span>ホーム</button>
-    <button data-screen="monsters"><span class="n-ico">🐾</span>モンスター</button>
-    <button data-screen="gacha"><span class="n-ico">🎁</span>ガチャ</button>
-    <button data-screen="battle"><span class="n-ico">⚔️</span>バトル</button>
-    <button data-screen="fusion"><span class="n-ico">🔮</span>合成</button>
-    <button data-screen="others"><span class="n-ico">⚙️</span>その他</button>
+    <button data-screen="home" class="active"><span class="n-ico"><img src="assets/icons/nav-home.jpg" alt=""></span>ホーム</button>
+    <button data-screen="monsters"><span class="n-ico"><img src="assets/icons/nav-monster.jpg" alt=""></span>モンスター</button>
+    <button data-screen="gacha"><span class="n-ico"><img src="assets/icons/nav-gacha.jpg" alt=""></span>ガチャ</button>
+    <button data-screen="battle"><span class="n-ico"><img src="assets/icons/nav-battle.jpg" alt=""></span>バトル</button>
+    <button data-screen="fusion"><span class="n-ico"><img src="assets/icons/nav-fusion.jpg" alt=""></span>合成</button>
+    <button data-screen="friends"><span class="n-ico"><img src="assets/icons/nav-friend.jpg" alt=""></span>フレンド</button>
+    <button data-screen="others"><span class="n-ico"><img src="assets/icons/nav-others.jpg" alt=""></span>その他</button>
   </nav>
 </div>
 
@@ -396,6 +404,10 @@
     screens.forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
     navBtns.forEach(b => b.classList.toggle('active', b.dataset.screen === name));
     document.getElementById('main').scrollTop = 0;
+    // バトルメニューを表示中なら、ログイン状態に合わせて描き直す（オンライン開放の反映）
+    if (name === 'battle' && document.getElementById('bm-stage')) renderBattleMenu();
+    if (name === 'friends') renderFriends();
+    if (name === 'others') refreshLoginBtn();
   }
   navBtns.forEach(b => b.addEventListener('click', () => showScreen(b.dataset.screen)));
   document.querySelectorAll('[data-goto]').forEach(el =>
@@ -862,14 +874,27 @@
   }
   let B = null; // バトル状態
   function renderBattleMenu(){
+    const ready = !!(window.MT_ONLINE && window.MT_ONLINE.ready);
     document.getElementById('battle-root').innerHTML =
       '<button class="menu-card gold-panel" id="bm-stage"><div><div class="mc-title">ステージバトル</div><div class="mc-sub">CPUと戦ってコインと経験値</div></div></button>' +
       '<button class="menu-card gold-panel" id="bm-versus"><div><div class="mc-title">2人対戦（パス＆プレイ）</div><div class="mc-sub">スマホを渡して友達と対戦</div></div></button>' +
-      '<button class="menu-card gold-panel" id="bm-online-versus" disabled><div><div class="mc-title">オンライン対戦</div><div class="mc-sub">Firebase接続の工程で開放</div></div></button>' +
-      '<button class="menu-card gold-panel" id="bm-online-boss" disabled><div><div class="mc-title">オンライン協力ボス戦</div><div class="mc-sub">Firebase接続の工程で開放</div></div></button>';
+      '<button class="menu-card gold-panel" id="bm-online-versus"><div><div class="mc-title">オンライン対戦</div><div class="mc-sub">' + (ready ? 'ルームコードで友達と対戦' : 'タイトル画面でGoogleログインすると遊べます') + '</div></div></button>' +
+      '<button class="menu-card gold-panel" id="bm-online-boss"><div><div class="mc-title">オンライン協力ボス戦</div><div class="mc-sub">' + (ready ? '2人で協力してボスに挑む' : 'タイトル画面でGoogleログインすると遊べます') + '</div></div></button>' +
+      '<div id="bm-msg"></div>';
     document.getElementById('bm-stage').addEventListener('click', renderStageList);
     document.getElementById('bm-versus').addEventListener('click', startVersus);
+    const ov = document.getElementById('bm-online-versus');
+    const ob = document.getElementById('bm-online-boss');
+    if (ready){
+      ov.addEventListener('click', () => window.MT_ONLINE.openOnlineLobby('versus'));
+      ob.addEventListener('click', () => window.MT_ONLINE.openOnlineLobby('boss'));
+    } else {
+      const need = () => { document.getElementById('bm-msg').innerHTML = '<div class="detail-msg err" style="margin-top:8px">オンラインで遊ぶには、タイトル画面の「Googleでログイン」からログインしてね</div>'; };
+      ov.addEventListener('click', need);
+      ob.addEventListener('click', need);
+    }
   }
+  window.MT_renderBattleMenu = renderBattleMenu;
   function renderStageList(){
     document.getElementById('battle-root').innerHTML =
       '<div class="box-count">ステージを選んでね（初クリアでコイン、再クリアは1コイン）</div>' +
@@ -1438,20 +1463,6 @@
         }).join('') + '</div>' +
       '</div>' +
       '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
-        '<div style="font-weight:900;font-size:16px">フレンド</div>' +
-        '<div style="font-size:13px;color:#cfe0ff;margin-top:4px">自分のID：<b style="color:#ffd94d">' + save.playerId + '</b>（数字8桁）</div>' +
-        '<div style="display:flex;gap:8px;margin-top:10px">' +
-          '<input id="friend-id" type="number" placeholder="相手のID（数字）" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
-          '<button class="btn-3d btn-gold" id="friend-add" style="padding:8px 14px">追加</button>' +
-        '</div>' +
-        '<div id="friend-msg"></div>' +
-        '<div id="friend-list" style="margin-top:8px">' + save.friends.map(f =>
-          '<div class="move-row" style="display:flex;justify-content:space-between;align-items:center"><span>' + f.name + '（ID：' + f.id + '）</span>' +
-          '<button class="btn-3d btn-red" data-fdel="' + f.id + '" style="padding:5px 10px;font-size:12px">削除</button></div>').join('') + '</div>' +
-        '<div class="box-count" style="margin-top:12px">モンスター交換（同じランク同士のみ）</div>' +
-        '<div id="trade-area"></div>' +
-      '</div>' +
-      '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
         '<div style="font-weight:900;font-size:16px">合言葉</div>' +
         '<div style="display:flex;gap:8px;margin-top:10px">' +
           '<input id="pw-input" type="text" placeholder="合言葉を入力" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
@@ -1470,6 +1481,7 @@
           '<button class="btn-3d ' + (save.settings.bgm ? 'btn-gold' : 'btn-blue') + '" id="set-bgm" style="flex:1">BGM ' + (save.settings.bgm ? 'ON' : 'OFF') + '</button>' +
           '<button class="btn-3d ' + (save.settings.se ? 'btn-gold' : 'btn-blue') + '" id="set-se" style="flex:1">効果音 ' + (save.settings.se ? 'ON' : 'OFF') + '</button>' +
         '</div>' +
+        '<button class="btn-3d btn-blue" id="set-login" style="width:100%;margin-top:10px">Googleでログイン</button>' +
         '<button class="btn-3d btn-red modal-close" id="set-reset">データをリセット</button>' +
         '<div id="reset-area"></div>' +
       '</div>';
@@ -1482,14 +1494,13 @@
       document.getElementById('profile-icon').src = 'assets/' + save.iconSpecies + '.jpg';
       renderOthers();
     }));
-    document.getElementById('friend-add').addEventListener('click', addFriend);
-    root.querySelectorAll('[data-fdel]').forEach(b => b.addEventListener('click', () => {
-      save.friends = save.friends.filter(f => f.id !== b.dataset.fdel);
-      persist(); renderOthers();
-    }));
     document.getElementById('pw-go').addEventListener('click', usePassword);
     document.getElementById('set-bgm').addEventListener('click', () => { save.settings.bgm = !save.settings.bgm; persist(); renderOthers(); });
     document.getElementById('set-se').addEventListener('click', () => { save.settings.se = !save.settings.se; persist(); renderOthers(); });
+    document.getElementById('set-login').addEventListener('click', () => {
+      if (window.MT_ONLINE && window.MT_ONLINE.toggleLogin) window.MT_ONLINE.toggleLogin();
+    });
+    refreshLoginBtn();
     document.getElementById('set-reset').addEventListener('click', () => {
       document.getElementById('reset-area').innerHTML =
         '<div class="detail-msg err" style="margin-top:8px">本当に全部消しますか？</div>' +
@@ -1498,9 +1509,45 @@
       document.getElementById('reset-no').addEventListener('click', renderOthers);
       document.getElementById('reset-yes').addEventListener('click', () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
     });
+  }
+  // 設定画面のログインボタンの表示をログイン状態に合わせる
+  function refreshLoginBtn(){
+    const b = document.getElementById('set-login');
+    if (!b) return;
+    const O = window.MT_ONLINE;
+    if (O && O.ready) b.textContent = 'ログイン中：' + (O.userLabel ? O.userLabel() : '') + '（タップでログアウト）';
+    else b.textContent = 'Googleでログイン（オンライン対戦・交換に必要）';
+  }
+  window.MT_refreshLoginBtn = refreshLoginBtn;
+  // ===== フレンド画面（フレンド追加・モンスター交換） =====
+  function renderFriends(){
+    const root = document.getElementById('friends-root');
+    if (!root) return;
+    const ready = !!(window.MT_ONLINE && window.MT_ONLINE.ready);
+    root.innerHTML =
+      '<div class="gold-panel" style="padding:14px">' +
+        '<div style="font-weight:900;font-size:16px">フレンド</div>' +
+        '<div style="font-size:13px;color:#cfe0ff;margin-top:4px">自分のID：<b style="color:#ffd94d">' + save.playerId + '</b>（数字8桁）</div>' +
+        (ready ? '' : '<div style="font-size:12px;color:#ffd94d;margin-top:6px">※相手の名前表示と交換の送信には、タイトル画面でのGoogleログインが必要です</div>') +
+        '<div style="display:flex;gap:8px;margin-top:10px">' +
+          '<input id="friend-id" type="number" placeholder="相手のID（数字）" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
+          '<button class="btn-3d btn-gold" id="friend-add" style="padding:8px 14px">追加</button>' +
+        '</div>' +
+        '<div id="friend-msg"></div>' +
+        '<div id="friend-list" style="margin-top:8px">' + save.friends.map(f =>
+          '<div class="move-row" style="display:flex;justify-content:space-between;align-items:center"><span>' + f.name + '（ID：' + f.id + '）</span>' +
+          '<button class="btn-3d btn-red" data-fdel="' + f.id + '" style="padding:5px 10px;font-size:12px">削除</button></div>').join('') + '</div>' +
+        '<div class="box-count" style="margin-top:12px">モンスター交換（同じランク同士のみ）</div>' +
+        '<div id="trade-area"></div>' +
+      '</div>';
+    document.getElementById('friend-add').addEventListener('click', addFriend);
+    root.querySelectorAll('[data-fdel]').forEach(b => b.addEventListener('click', () => {
+      save.friends = save.friends.filter(f => f.id !== b.dataset.fdel);
+      persist(); renderFriends();
+    }));
     renderTradeArea();
   }
-  function addFriend(){
+  async function addFriend(){
     const v = document.getElementById('friend-id').value.trim();
     const msg = document.getElementById('friend-msg');
     const show = (t, err) => msg.innerHTML = '<div class="detail-msg' + (err ? ' err' : '') + '" style="margin-top:8px">' + t + '</div>';
@@ -1508,9 +1555,19 @@
     if (v === save.playerId) return show('自分のIDは追加できません', true);
     if (save.friends.some(f => f.id === v)) return show('すでに追加されています', true);
     if (save.friends.length >= 30) return show('フレンドは30人までです', true);
-    // オンライン接続後は相手の実データと照合する。今はID登録のみ
+    // ログイン中は相手の実データと照合する（存在しないIDは追加しない）
+    if (window.MT_ONLINE && window.MT_ONLINE.ready && window.MT_ONLINE.lookupPlayer){
+      show('相手をさがしています…');
+      try {
+        const p = await window.MT_ONLINE.lookupPlayer(v);
+        if (!p) return show('そのIDのプレイヤーが見つかりませんでした。相手がこのゲームでGoogleログインして遊び始めているか確認してね', true);
+        save.friends.push({ id: v, name: p.name || ('プレイヤー' + v.slice(-4)) });
+        persist(); renderFriends();
+        return;
+      } catch(e) { console.warn('friend lookup failed', e); }
+    }
     save.friends.push({ id: v, name: 'プレイヤー' + v.slice(-4) });
-    persist(); renderOthers();
+    persist(); renderFriends();
   }
   function usePassword(){
     const v = document.getElementById('pw-input').value.trim();
@@ -1524,7 +1581,7 @@
     persist(); refreshHeader(); se('levelup');
     show('合言葉ボーナス！ ' + pw.label + 'をもらった！');
   }
-  // ===== 交換（同ランク同士のみ／実際の送受信はオンライン工程で接続） =====
+  // ===== 交換（同ランク同士のみ／送受信は online.js が Firestore 経由で担当） =====
   let tradePick = null;
   function renderTradeArea(){
     const area = document.getElementById('trade-area');
@@ -1557,12 +1614,17 @@
       if (!save.tradeOffers) save.tradeOffers = [];
       save.tradeOffers.push({ to: fid, uid: tradePick, rank: speciesById(mine.speciesId)[3], at: Date.now() });
       persist();
+      const online = !!(window.MT_ONLINE && window.MT_ONLINE.ready);
+      if (online && window.MT_ONLINE.flushTrades) window.MT_ONLINE.flushTrades();
       document.getElementById('trade-msg').innerHTML =
-        '<div class="detail-msg" style="margin-top:8px">交換を申し込んだよ（オンライン接続の工程で相手に届くようになります）</div>';
+        '<div class="detail-msg" style="margin-top:8px">' + (online
+          ? '交換を申し込んだよ！相手が受けると交換されます'
+          : '交換を申し込んだよ。相手に届けるには、タイトル画面でGoogleログインしてね') + '</div>';
       tradePick = null;
     });
   }
   renderOthers();
+  renderFriends();
 </script>
 </body>
 </html>

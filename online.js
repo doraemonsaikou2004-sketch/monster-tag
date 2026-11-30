@@ -34,16 +34,19 @@ const FIREBASE_CONFIG = {
     db = firebase.firestore();
     auth = firebase.auth();
     window.MT_ONLINE.db = db;
-    // タイトル画面にログインボタンを出す
+    // ログインボタンはタイトル画面の中に置く（以前はbody直下に浮かせていて
+    // 下部ナビ全体に透明な帯がかかり、下のボタンが押せなくなっていた）
     const bar = document.createElement('div');
     bar.id = 'login-bar';
-    bar.style.cssText = 'position:absolute;left:0;right:0;bottom:26px;z-index:55;display:flex;justify-content:center';
+    bar.style.cssText = 'display:flex;justify-content:center;position:relative;z-index:5';
     bar.innerHTML = '<button id="google-login" style="background:#fff;color:#333;font-weight:800;border:none;border-radius:99px;padding:11px 22px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer">Googleでログイン</button>';
-    document.body.appendChild(bar);
-    document.getElementById('google-login').addEventListener('click', () => {
-      if (user){ auth.signOut(); location.reload(); }
-      else auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    const titleEl = document.getElementById('title-screen');
+    if (titleEl) titleEl.appendChild(bar); else document.body.appendChild(bar);
+    document.getElementById('google-login').addEventListener('click', (ev) => {
+      ev.stopPropagation(); // タイトル画面の「タップでスタート」に伝わらないように
+      toggleLogin();
     });
+    auth.getRedirectResult().catch(e => console.warn('redirect result', e));
     auth.onAuthStateChanged(async (u) => {
       user = u;
       const btn = document.getElementById('google-login');
@@ -93,6 +96,26 @@ const FIREBASE_CONFIG = {
     } catch(e){ console.warn('upload failed', e); }
   }
   window.MT_ONLINE.uploadSave = uploadSave;
+
+  // ログイン／ログアウト（ポップアップが使えない環境ではリダイレクト方式に切り替える）
+  function toggleLogin(){
+    if (user){ auth.signOut().then(() => location.reload()); return; }
+    const provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch(err => {
+      console.warn('popup sign-in failed', err);
+      const code = err && err.code;
+      if (['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/internal-error','auth/cancelled-popup-request'].includes(code)){
+        auth.signInWithRedirect(provider);
+      }
+    });
+  }
+  window.MT_ONLINE.toggleLogin = toggleLogin;
+  window.MT_ONLINE.userLabel = () => user ? (user.displayName || 'プレイヤー') : null;
+  // フレンド追加時の相手検索（players公開ドキュメントを引く）
+  window.MT_ONLINE.lookupPlayer = async (pid) => {
+    const s = await db.collection('players').doc(String(pid)).get();
+    return s.exists ? s.data() : null;
+  };
 
   // ===== オンラインバトル共通 =====
   function oFighter(sp, level, mon){
@@ -170,10 +193,9 @@ const FIREBASE_CONFIG = {
   window.MT_ONLINE.oStatusDamage = oStatusDamage;
 
   function enableOnlineButtons(){
-    const v = document.getElementById('bm-online-versus');
-    const b = document.getElementById('bm-online-boss');
-    if (v){ v.disabled = false; v.querySelector('.mc-sub').textContent = 'ルームコードで友達と対戦'; v.addEventListener('click', () => window.MT_ONLINE.openOnlineLobby('versus')); }
-    if (b){ b.disabled = false; b.querySelector('.mc-sub').textContent = '2人で協力してボスに挑む'; b.addEventListener('click', () => window.MT_ONLINE.openOnlineLobby('boss')); }
+    // バトルメニューが表示中なら、ログイン状態に合わせて描き直す
+    if (typeof window.MT_renderBattleMenu === 'function' && document.getElementById('bm-stage')) window.MT_renderBattleMenu();
+    if (typeof window.MT_refreshLoginBtn === 'function') window.MT_refreshLoginBtn();
   }
   window.MT_ONLINE.enableOnlineButtons = enableOnlineButtons;
 })();
@@ -456,6 +478,7 @@ const FIREBASE_CONFIG = {
       persist();
     }
   }
+  O.flushTrades = flushOffers;
   function showIncoming(trades){
     let bar = document.getElementById('trade-inbox');
     if (!trades.length){ if (bar) bar.remove(); return; }
