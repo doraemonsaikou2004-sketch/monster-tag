@@ -18,6 +18,40 @@
       radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px),
       linear-gradient(180deg,#22104a 0%,#150a30 50%,#090614 100%);
     background-size:auto,auto,auto,26px 26px,auto; }
+  #app[data-theme="blue"] { background:radial-gradient(ellipse at 85% -10%, rgba(40,140,255,.32), transparent 55%),
+      radial-gradient(ellipse at -10% 30%, rgba(0,200,255,.20), transparent 50%),
+      radial-gradient(ellipse at 50% 115%, rgba(0,120,255,.18), transparent 55%),
+      radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px),
+      linear-gradient(180deg,#0a2a5e 0%,#081a3d 50%,#040a1c 100%); background-size:auto,auto,auto,26px 26px,auto; }
+  #app[data-theme="red"] { background:radial-gradient(ellipse at 85% -10%, rgba(255,80,60,.30), transparent 55%),
+      radial-gradient(ellipse at -10% 30%, rgba(255,140,0,.20), transparent 50%),
+      radial-gradient(ellipse at 50% 115%, rgba(255,60,90,.16), transparent 55%),
+      radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px),
+      linear-gradient(180deg,#4a0f1e 0%,#2d0817 50%,#14040c 100%); background-size:auto,auto,auto,26px 26px,auto; }
+  #app[data-theme="green"] { background:radial-gradient(ellipse at 85% -10%, rgba(60,255,150,.26), transparent 55%),
+      radial-gradient(ellipse at -10% 30%, rgba(160,255,80,.18), transparent 50%),
+      radial-gradient(ellipse at 50% 115%, rgba(0,200,160,.16), transparent 55%),
+      radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px),
+      linear-gradient(180deg,#0d3d24 0%,#082a19 50%,#03130b 100%); background-size:auto,auto,auto,26px 26px,auto; }
+  #app[data-theme="pink"] { background:radial-gradient(ellipse at 85% -10%, rgba(255,110,200,.30), transparent 55%),
+      radial-gradient(ellipse at -10% 30%, rgba(255,170,220,.20), transparent 50%),
+      radial-gradient(ellipse at 50% 115%, rgba(190,110,255,.18), transparent 55%),
+      radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px),
+      linear-gradient(180deg,#47123a 0%,#2b0a26 50%,#12040f 100%); background-size:auto,auto,auto,26px 26px,auto; }
+  .fav-row { display:flex; gap:10px; margin-top:8px; }
+  .tower-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:10px; }
+  .tower-cell { padding:8px 4px; text-align:center; cursor:pointer; }
+  .tower-cell img { width:52px; height:52px; object-fit:cover; border-radius:10px; }
+  .tower-cell:disabled { opacity:.45; filter:grayscale(.7); cursor:default; }
+  .tw-floor { font-weight:900; font-size:13px; margin-top:3px; }
+  .tw-sub { font-size:10px; color:#9fc2ff; }
+  .preset-chip { display:inline-flex; gap:3px; align-items:center; }
+  .preset-chip .btn-3d { padding:6px 10px; font-size:12px; }
+  .preset-del { padding:6px 8px !important; font-size:12px !important; }
+  .fav-card { flex:1; text-align:center; }
+  .fav-card img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:14px; border:2px solid #ffd94d; box-shadow:0 0 14px rgba(255,217,77,.35); }
+  .fav-name { font-weight:900; font-size:13px; margin-top:5px; }
+  .fav-sub { font-size:11px; color:#9fc2ff; }
 
   /* ===== 共通パーツ ===== */
   .gold-panel {
@@ -139,11 +173,14 @@
     box-shadow:0 2px 6px rgba(0,0,0,.4); transition:transform .07s ease; }
   .box-cell:active { transform:scale(.94); }
   .box-cell img { width:100%; height:100%; object-fit:cover; display:block; }
+  .zukan-unknown img { filter:brightness(0) opacity(.5); }
+  .lock-mark { position:absolute; right:3px; bottom:16px; font-size:11px; z-index:2; }
   .box-lv { position:absolute; left:0; right:0; bottom:0; padding:1px 4px; font-size:11px; font-weight:900;
     color:#fff; background:linear-gradient(180deg,transparent,rgba(0,0,0,.78) 45%); text-shadow:0 1px 2px #000; }
   .rank-badge { position:absolute; top:3px; left:3px; font-size:10px; font-weight:900; line-height:1;
     padding:3px 5px; border-radius:6px; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.5);
     box-shadow:0 1px 3px rgba(0,0,0,.5); }
+  .rank-Z { background:linear-gradient(180deg,#2b2b3d,#05050d); color:#fff; border:1.5px solid #b388ff; box-shadow:0 0 7px rgba(200,110,255,.95), inset 0 0 5px rgba(200,110,255,.6); text-shadow:0 0 5px #e9d5ff; }
   .rank-S { background:linear-gradient(90deg,#ff5f6d,#ffc371,#f9f871,#6ef3a5,#4fc3f7,#b388ff); color:#221; text-shadow:none; }
   .rank-A { background:linear-gradient(180deg,#ffe066,#d9820f); color:#3a2400; text-shadow:none; }
   .rank-B { background:linear-gradient(180deg,#d29bff,#6a24c9); }
@@ -292,6 +329,29 @@
     text-shadow:0 0 6px #e5482e, 0 2px 0 #7a1400; animation:dmgpop .8s ease forwards; pointer-events:none; }
   @keyframes dmgpop { 0%{transform:translateY(6px) scale(.6); opacity:0} 25%{opacity:1; transform:scale(1.25)}
     100%{transform:translateY(-34px) scale(1); opacity:0} }
+  .dmg-num.dmg-big { font-size:38px; color:#ffb74d; text-shadow:0 0 10px #ff6d00, 0 2px 0 #7a1400; }
+  .dmg-num.dmg-small { font-size:21px; color:#cfd8dc; text-shadow:0 0 4px #455a64, 0 1px 0 #263238; }
+  .dmg-num.dmg-crit { font-size:44px; color:#ffe082; text-shadow:0 0 14px #ff1744, 0 2px 0 #7a1400; }
+  .dmg-num.heal-num { color:#a5d6a7; text-shadow:0 0 8px #2e7d32, 0 2px 0 #1b5e20; }
+  .fighter .lv-badge { position:absolute; left:4px; bottom:4px; z-index:3; background:rgba(5,10,30,.82); color:#ffe082;
+    font-size:11px; font-weight:900; padding:2px 7px; border-radius:20px; border:1px solid rgba(255,224,130,.7); }
+  .fighter .st-badge { position:absolute; right:2px; top:-8px; z-index:3; font-size:15px; font-weight:900; color:#b39ddb;
+    text-shadow:0 0 6px #4527a0; animation:stfloat 1.6s ease-in-out infinite; }
+  @keyframes stfloat { 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-5px) rotate(6deg)} }
+  .fx-burst { position:absolute; left:50%; top:45%; width:0; height:0; z-index:4; pointer-events:none; }
+  .fx-burst span { position:absolute; width:9px; height:9px; border-radius:50%; box-shadow:0 0 8px currentColor;
+    animation:burst .6s ease-out forwards; transform:rotate(var(--a)) translateX(0); }
+  @keyframes burst { to { transform:rotate(var(--a)) translateX(52px) scale(.4); opacity:0; } }
+  .fighter.healing img { filter:brightness(1.25) saturate(1.3); }
+  .fighter.st-どく img { box-shadow:0 0 0 3px rgba(171,71,188,.85), 0 0 18px rgba(171,71,188,.7); }
+  .fighter.st-やけど img { box-shadow:0 0 0 3px rgba(255,112,67,.85), 0 0 18px rgba(255,87,34,.7); }
+  .fighter.st-まひ img { box-shadow:0 0 0 3px rgba(255,238,88,.9), 0 0 18px rgba(255,235,59,.7); }
+  .fighter.st-こおり img { filter:brightness(1.35) hue-rotate(160deg) saturate(.6); box-shadow:0 0 0 3px rgba(129,212,250,.9), 0 0 18px rgba(79,195,247,.8); }
+  .fighter.st-ねむり img { filter:brightness(.75) saturate(.7); }
+  .fighter.st-こんらん img { animation:confsway 1s ease-in-out infinite; }
+  @keyframes confsway { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)} }
+  .fighter.st-のろい img { box-shadow:0 0 0 3px rgba(94,53,177,.9), 0 0 18px rgba(69,39,160,.8); filter:brightness(.85); }
+  .fighter.st-やどりぎ img { box-shadow:0 0 0 3px rgba(102,187,106,.85), 0 0 18px rgba(76,175,80,.6); }
   .cutin { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
     background:linear-gradient(100deg, rgba(20,0,40,.92) 55%, rgba(120,20,160,.75)); overflow:hidden; }
   .cutin.open { display:flex; }
@@ -352,6 +412,7 @@
   <!-- メイン -->
   <main id="main">
     <section class="screen active" id="screen-home">
+      <div id="bonus-msg"></div>
       <div class="home-top">
         <div class="coin-pill"><span class="coin-ico"></span><span id="home-coins">100</span><span class="coin-unit">金貨</span></div>
         <div class="own-pill"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="4.8" ry="3.9"/><circle cx="4.4" cy="11" r="2"/><circle cx="7.6" cy="7.2" r="2.2"/><circle cx="12" cy="5.9" r="2.2"/><circle cx="16.4" cy="7.2" r="2.2"/><circle cx="19.6" cy="11" r="2"/></svg>所持モンスター：<span id="home-moncount">0</span>体</div>
@@ -364,6 +425,12 @@
       <div class="gold-panel home-progress">
         <div class="panel-head">⭐ 進み具合</div>
         <div class="prog-line">クリアしたステージ：<span id="home-progress">0</span> / 10</div>
+        <div class="prog-line">無限回廊：<span id="home-tower">0</span> / 100階</div>
+        <div class="prog-line">図鑑：<span id="home-zukan">0</span> / <span id="home-zukan-max">0</span>種</div>
+      </div>
+      <div class="gold-panel" id="home-favs-panel">
+        <div class="panel-head">💖 あなたの推し</div>
+        <div id="home-favs"></div>
       </div>
     </section>
     <section class="screen" id="screen-monsters">
@@ -384,11 +451,16 @@
           <option>電気</option><option>氷</option><option>岩</option>
         </select>
         <select id="box-filter-rank">
-          <option value="">全ランク</option><option>S</option><option>A</option><option>B</option>
+          <option value="">全ランク</option><option>Z</option><option>S</option><option>A</option><option>B</option>
           <option>C</option><option>D</option><option>E</option>
         </select>
         <input id="box-search" type="search" placeholder="名前で検索">
       </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn-3d btn-purple" id="zukan-btn" style="flex:1">図鑑</button>
+        <button class="btn-3d btn-red" id="bulk-sell-btn" style="flex:1">ダブり一括売却</button>
+      </div>
+      <div id="bulk-sell-area"></div>
       <div class="box-count" id="box-count"></div>
       <div class="box-grid" id="box-grid"></div>
     </section>
@@ -405,6 +477,7 @@
           <button class="btn-3d btn-gold" id="gacha-1" style="flex:1">1回引く（10）</button>
           <button class="btn-3d btn-purple" id="gacha-10" style="flex:1">10連（100）</button>
         </div>
+        <div id="gacha-pity" style="font-size:12px;color:#9fc2ff;margin-top:8px"></div>
         <div id="gacha-msg" style="margin-top:10px"></div>
       </div>
       <div id="gacha-result" style="margin-top:14px"></div>
@@ -443,6 +516,8 @@
 </div>
 
 <script src="data.js"></script>
+<script src="ability_table.js"></script>
+<script src="move_pool.js"></script>
 <script src="online.js" defer></script>
 <script>
   // ===== 画面遷移 =====
@@ -476,11 +551,25 @@
     s.style.animationDelay = (Math.random() * 2.4) + 's';
     title.appendChild(s);
   }
+  function checkLoginBonus(){
+    const today = new Date().toLocaleDateString('sv-SE');
+    if (save.lastBonusDate === today) return;
+    save.lastBonusDate = today;
+    save.coins += 50;
+    persist(); refreshHeader();
+    const el = document.getElementById('bonus-msg');
+    if (el) el.innerHTML = '<div class="gold-panel" style="padding:12px;margin-bottom:10px">' +
+      '<div style="font-weight:900;color:#ffd94d">🎁 ログインボーナス</div>' +
+      '<div style="font-size:13px;margin-top:3px">今日のボーナス 50金貨を受け取りました！</div></div>';
+  }
   title.addEventListener('click', () => {
     title.classList.add('hidden');
     try { ac(); } catch(e) {}
     startBgm('home');
     se('select');
+    checkLoginBonus();
+    updatePityLabel();
+    renderHome();
   });
 
   // ===== プレイヤーデータ（仮：Firebase接続までは端末内保存） =====
@@ -514,7 +603,16 @@
     save.usedPasswords = [];
     persist();
   }
+  if (typeof save.towerCleared !== 'number') save.towerCleared = 0;
+  if (!Array.isArray(save.parties)) save.parties = [];
+  if (typeof save.gachaSinceA !== 'number') save.gachaSinceA = 0;
+  if (!save.settings) save.settings = { bgm: true, se: true };
+  applyTheme();
   function persist(){ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
+  function applyTheme(){
+    const app = document.getElementById('app');
+    if (app) app.dataset.theme = save.theme || 'purple';
+  }
   function refreshHeader(){
     document.getElementById('coin-count').textContent = save.coins.toLocaleString();
   }
@@ -525,6 +623,30 @@
     hc.textContent = save.coins.toLocaleString();
     document.getElementById('home-moncount').textContent = save.monsters.length;
     document.getElementById('home-progress').textContent = save.clearedStages.length;
+    const tw = document.getElementById('home-tower');
+    if (tw) tw.textContent = save.towerCleared || 0;
+    const ownedSpecies = new Set(save.monsters.map(m => m.speciesId));
+    const zk = document.getElementById('home-zukan');
+    if (zk) zk.textContent = ownedSpecies.size;
+    const zm = document.getElementById('home-zukan-max');
+    if (zm) zm.textContent = SPECIES.length;
+    const favBox = document.getElementById('home-favs');
+    if (favBox){
+      const favs = (save.profile && save.profile.favorites) || [];
+      if (!favs.length){
+        favBox.innerHTML = '<div style="font-size:12px;color:#9fc2ff">まだ推しが設定されてないよ。「その他」のプロフィールで推しモンスターを選ぶと、ここに大きく表示されるよ</div>';
+      } else {
+        favBox.innerHTML = '<div class="fav-row">' + favs.map(sid => {
+          const sp = speciesById(sid);
+          if (!sp) return '';
+          const copies = save.monsters.filter(m => m.speciesId === sid);
+          const best = copies.sort((a, b) => b.level - a.level)[0];
+          return '<div class="fav-card"><img src="assets/' + sp[0] + '.jpg" alt="' + sp[1] + '">' +
+            '<div class="fav-name">' + (best && best.nickname ? best.nickname : sp[1]) + '</div>' +
+            '<div class="fav-sub">' + sp[3] + 'ランク' + (best ? ' Lv.' + best.level : '') + '</div></div>';
+        }).join('') + '</div>';
+      }
+    }
     const notice = document.getElementById('login-notice');
     if (notice){
       const loggedIn = !!(window.MT_ONLINE && MT_ONLINE.ready);
@@ -538,7 +660,7 @@
   }
 
   // ===== モンスターBOX（グリッド＋並び替え・絞り込み・検索） =====
-  const RANK_ORDER = {S:0, A:1, B:2, C:3, D:4, E:5};
+  const RANK_ORDER = {Z:-1, S:0, A:1, B:2, C:3, D:4, E:5};
   const TYPE_ORDER = {'火':0,'水':1,'草':2,'電気':3,'氷':4,'岩':5};
   function monStat(m, key){
     const st = statOf(speciesById(m.speciesId), m.level);
@@ -562,7 +684,79 @@
     '<option value="def">防御力順</option><option value="spd">スピード順</option>' +
     '<option value="affection">なつき度順</option><option value="type">タイプ順</option>' +
     '<option value="new">入手順</option>';
+  let zukanMode = false;
+  function renderZukan(){
+    const owned = {};
+    for (const m of save.monsters) owned[m.speciesId] = (owned[m.speciesId] || 0) + 1;
+    const kinds = Object.keys(owned).length;
+    document.getElementById('box-count').textContent = '図鑑 ' + kinds + ' / ' + SPECIES.length + '種';
+    document.getElementById('box-grid').innerHTML = SPECIES.map(sp => {
+      const n = owned[sp[0]] || 0;
+      if (n > 0){
+        const best = save.monsters.filter(m => m.speciesId === sp[0]).sort((a, b) => b.level - a.level)[0];
+        return '<div class="box-cell" data-zukan-uid="' + best.uid + '">' +
+          '<img src="assets/' + sp[0] + '.jpg" alt="' + sp[1] + '" loading="lazy">' +
+          '<span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span>' +
+          '<span class="type-badge type-' + sp[2] + '">' + sp[2] + '</span>' +
+          '<span class="box-lv">' + sp[1] + ' ×' + n + '</span></div>';
+      }
+      return '<div class="box-cell zukan-unknown">' +
+        '<img src="assets/' + sp[0] + '.jpg" alt="？？？" loading="lazy">' +
+        '<span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span>' +
+        '<span class="box-lv">？？？</span></div>';
+    }).join('');
+    document.querySelectorAll('[data-zukan-uid]').forEach(c =>
+      c.addEventListener('click', () => openDetail(Number(c.dataset.zukanUid))));
+  }
+  let bulkConfirm = false;
+  function bulkSellTargets(){
+    const bySpecies = {};
+    for (const m of save.monsters){
+      (bySpecies[m.speciesId] = bySpecies[m.speciesId] || []).push(m);
+    }
+    const targets = [];
+    for (const sid of Object.keys(bySpecies)){
+      const copies = bySpecies[sid].slice().sort((a, b) => b.level - a.level);
+      if (copies.length < 2) continue;
+      const keep = copies[0];
+      for (const m of copies.slice(1)){
+        if (m.uid === keep.uid || m.locked) continue;
+        if (save.monsters.length - targets.length <= 1) break;
+        targets.push(m);
+      }
+    }
+    return targets;
+  }
+  function renderBulkSell(){
+    const area = document.getElementById('bulk-sell-area');
+    if (!area) return;
+    const targets = bulkSellTargets();
+    if (!bulkConfirm){
+      area.innerHTML = targets.length
+        ? '<div class="detail-msg" style="margin-top:8px">ダブり ' + targets.length + '体を売れます（各種いちばん強い1体とロック中は残ります）</div>'
+        : '';
+      return;
+    }
+    const total = targets.reduce((s, m) => s + SELL_PRICE[speciesById(m.speciesId)[3]], 0);
+    area.innerHTML = '<div class="detail-msg" style="margin-top:8px;background:rgba(90,30,30,.5);border-color:#c45757">' +
+      targets.length + '体を売って ' + total + '金貨になります。本当に売りますか？</div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px">' +
+      '<button class="btn-3d btn-red" id="bulk-yes" style="flex:1">売る</button>' +
+      '<button class="btn-3d btn-blue" id="bulk-no" style="flex:1">やめる</button></div>';
+    document.getElementById('bulk-no').addEventListener('click', () => { bulkConfirm = false; renderBulkSell(); });
+    document.getElementById('bulk-yes').addEventListener('click', () => {
+      const t = bulkSellTargets();
+      const sum = t.reduce((s, m) => s + SELL_PRICE[speciesById(m.speciesId)[3]], 0);
+      const uids = new Set(t.map(m => m.uid));
+      save.monsters = save.monsters.filter(m => !uids.has(m.uid));
+      save.coins += sum;
+      bulkConfirm = false;
+      persist(); refreshHeader(); renderBox();
+    });
+  }
   function renderBox(){
+    if (zukanMode){ renderZukan(); return; }
+    renderBulkSell();
     const sort = document.getElementById('box-sort').value;
     const fType = document.getElementById('box-filter-type').value;
     const fRank = document.getElementById('box-filter-rank').value;
@@ -580,6 +774,7 @@
         '<img src="assets/' + x.sp[0] + '.jpg" alt="' + x.sp[1] + '" loading="lazy">' +
         '<span class="rank-badge rank-' + x.sp[3] + '">' + x.sp[3] + '</span>' +
         '<span class="type-badge type-' + x.sp[2] + '">' + x.sp[2] + '</span>' +
+        (x.m.locked ? '<span class="lock-mark">🔒</span>' : '') +
         '<span class="box-lv">Lv.' + x.m.level + '</span>' +
       '</div>').join('');
     document.querySelectorAll('.box-cell').forEach(c =>
@@ -588,6 +783,16 @@
   ['box-sort','box-filter-type','box-filter-rank'].forEach(id =>
     document.getElementById(id).addEventListener('change', renderBox));
   document.getElementById('box-search').addEventListener('input', renderBox);
+  document.getElementById('zukan-btn').addEventListener('click', () => {
+    zukanMode = !zukanMode;
+    document.getElementById('zukan-btn').textContent = zukanMode ? 'もどる（BOX）' : '図鑑';
+    renderBox();
+  });
+  document.getElementById('bulk-sell-btn').addEventListener('click', () => {
+    if (zukanMode) return;
+    bulkConfirm = true; renderBulkSell();
+    document.getElementById('bulk-sell-area').scrollIntoView({ block: 'nearest' });
+  });
   let detailUid = null;
   function openDetail(uid){
     detailUid = uid;
@@ -598,11 +803,21 @@
     const st = statOf(sp, m.level);
     const need = expNeed(m.level);
     const hearts = Math.min(5, Math.floor((m.affection || 0) / 10));
+    const moveNames = (Array.isArray(m.moves) && m.moves.length === 2) ? m.moves : [sp[4], sp[5]];
+    const mvLabel = n => {
+      const s = moveSpecByName(sp, n);
+      return s.kind === 'heal' ? '回復' : s.kind === 'attack' ? '威力' + s.power : '変化';
+    };
     document.getElementById('detail-modal').innerHTML =
       '<img class="detail-img" src="assets/' + sp[0] + '.jpg" alt="' + sp[1] + '">' +
-      '<div class="detail-name">' + sp[1] +
+      '<div class="detail-name">' + (m.nickname ? m.nickname + '（' + sp[1] + '）' : sp[1]) +
+        (m.locked ? ' 🔒' : '') +
         '<span class="rank-badge rank-' + sp[3] + '">' + sp[3] + 'ランク</span>' +
         '<span class="type-badge type-' + sp[2] + '">' + sp[2] + 'タイプ</span></div>' +
+      '<div style="display:flex;gap:8px;margin:6px 0">' +
+        '<button class="btn-3d btn-blue" id="nick-btn" style="flex:1">ニックネーム</button>' +
+        '<button class="btn-3d ' + (m.locked ? 'btn-gold' : 'btn-purple') + '" id="lock-btn" style="flex:1">' + (m.locked ? 'ロック中（解除）' : 'ロックする') + '</button>' +
+      '</div><div id="nick-area"></div>' +
       '<div class="detail-sec">Lv.<b>' + m.level + '</b>　なつき度 <b>' + '♥'.repeat(hearts) + '♡'.repeat(5 - hearts) + '</b></div>' +
       '<div class="exp-bar"><i style="width:' + Math.min(100, Math.round(m.exp / need * 100)) + '%"></i></div>' +
       '<div style="font-size:11px;color:#9fc2ff;margin-top:3px">経験値 ' + m.exp + ' / ' + need + '</div>' +
@@ -613,9 +828,9 @@
         '<div class="stat-cell"><span>速さ</span><span>' + (st.spd + (m.bonus.spd || 0)) + '</span></div>' +
       '</div>' +
       '<div class="move-list">' +
-        '<div class="move-row"><small>技1</small>' + sp[4] + '</div>' +
-        '<div class="move-row"><small>技2</small>' + sp[5] + '</div>' +
-        '<div class="move-row special"><small>必殺技</small>' + sp[6] + '</div>' +
+        '<div class="move-row"><small>技1</small>' + moveNames[0] + '<small style="margin-left:auto">' + mvLabel(moveNames[0]) + '</small></div>' +
+        '<div class="move-row"><small>技2</small>' + moveNames[1] + '<small style="margin-left:auto">' + mvLabel(moveNames[1]) + '</small></div>' +
+        '<div class="move-row special"><small>必殺技</small>' + sp[6] + '<small style="margin-left:auto">威力160</small></div>' +
       '</div>' +
       '<div class="detail-sec">とくせい：<b>' + sp[7] + '</b>' +
       (abilityDescOf(sp) ? '<div style="font-size:12px;color:#9fc2ff;margin-top:2px">' + abilityDescOf(sp) + '</div>' : '') + '</div>' +
@@ -623,6 +838,20 @@
       '<button class="btn-3d btn-blue modal-close" id="detail-close">閉じる</button>';
     document.getElementById('detail-bg').classList.add('open');
     document.getElementById('detail-close').addEventListener('click', closeDetail);
+    document.getElementById('lock-btn').addEventListener('click', () => {
+      m.locked = !m.locked; persist(); openDetail(detailUid);
+    });
+    document.getElementById('nick-btn').addEventListener('click', () => {
+      const area = document.getElementById('nick-area');
+      area.innerHTML = '<div style="display:flex;gap:8px;margin:6px 0">' +
+        '<input id="nick-input" type="text" maxlength="10" placeholder="ニックネーム（空で元に戻す）" value="' + (m.nickname || '') + '" style="flex:1;padding:9px;border-radius:10px;border:1px solid #6b5aa8;background:#171233;color:#fff">' +
+        '<button class="btn-3d btn-gold" id="nick-save">保存</button></div>';
+      document.getElementById('nick-save').addEventListener('click', () => {
+        const v = document.getElementById('nick-input').value.trim();
+        if (v) m.nickname = v; else delete m.nickname;
+        persist(); openDetail(detailUid);
+      });
+    });
     renderDetailActions();
   }
   // ===== 経験値アイテム使用 =====
@@ -659,9 +888,16 @@
       '<div class="item-info"><div>おやつ</div><small>所持 ' + (save.items.snack || 0) + '個 / なつき度 +5</small></div>' +
       '<button class="btn-3d btn-red item-use" id="snack-use"' + ((save.items.snack || 0) === 0 ? ' disabled' : '') + '>あげる</button>' +
     '</div>' +
+    '<div class="item-row">' +
+      '<div class="item-info"><div>技の教科書</div><small>所持 ' + (save.items.textbook || 0) + '個 / 自分のタイプの技を覚える</small></div>' +
+      '<button class="btn-3d btn-purple item-use" id="textbook-use"' + ((save.items.textbook || 0) === 0 ? ' disabled' : '') + '>使う</button>' +
+    '</div>' +
+    '<div id="learn-area"></div>' +
     '<div id="detail-msg"></div>' +
     '<div id="sell-area"></div>';
     renderSellArea();
+    const tbBtn = document.getElementById('textbook-use');
+    if (tbBtn) tbBtn.addEventListener('click', renderLearnArea);
     const trainBtn = document.getElementById('train-use');
     if (trainBtn) trainBtn.addEventListener('click', useTrainItem);
     const snackBtn = document.getElementById('snack-use');
@@ -675,12 +911,46 @@
       renderDetailActions();
     }));
   }
+  function renderLearnArea(){
+    const area = document.getElementById('learn-area');
+    if (!area || detailUid == null) return;
+    const m = save.monsters.find(x => x.uid === detailUid);
+    if (!m) return;
+    const sp = speciesById(m.speciesId);
+    const known = (Array.isArray(m.moves) && m.moves.length === 2) ? m.moves : [sp[4], sp[5]];
+    const pool = (typeof MOVE_POOL !== 'undefined' && MOVE_POOL[sp[2]]) || [];
+    const cands = pool.filter(p => !known.includes(p.name));
+    if (!cands.length){ area.innerHTML = '<div class="detail-msg" style="margin-top:8px">このタイプで覚えられる技は全部覚えています</div>'; return; }
+    const info = p => p.kind === 'damage' ? '威力' + p.power + (p.effect ? '・' + p.effect + 'のチャンス' : '') :
+      p.kind === 'status' ? '相手を' + p.effect + 'にする' :
+      (p.target === 'self' ? '自分の' : '相手の') + ({ atk:'攻撃', def:'防御', spd:'素早さ' })[p.stat] + 'を' + (p.dir === 'up' ? '上げる' : '下げる');
+    area.innerHTML = '<div class="detail-sec" style="margin-top:10px"><b>覚える技を選んでね</b></div>' +
+      cands.map((p, i) => '<button class="btn-3d btn-blue modal-close" data-learn="' + i + '">' + p.name + '<br><small>' + info(p) + '</small></button>').join('');
+    area.querySelectorAll('[data-learn]').forEach(b => b.addEventListener('click', () => {
+      const p = cands[Number(b.dataset.learn)];
+      area.innerHTML = '<div class="detail-sec" style="margin-top:10px"><b>どちらの技と入れ替える？</b></div>' +
+        known.map((n, i) => '<button class="btn-3d btn-red modal-close" data-forget="' + i + '">' + n + ' を忘れる</button>').join('') +
+        '<button class="btn-3d btn-blue modal-close" id="learn-cancel">やめる</button>';
+      area.querySelectorAll('[data-forget]').forEach(fb => fb.addEventListener('click', () => {
+        const nm = known.slice(); nm[Number(fb.dataset.forget)] = p.name;
+        m.moves = nm;
+        save.items.textbook = Math.max(0, (save.items.textbook || 0) - 1);
+        persist(); se('levelup');
+        openDetail(detailUid);
+      }));
+      document.getElementById('learn-cancel').addEventListener('click', () => { area.innerHTML = ''; });
+    }));
+  }
   let sellConfirm = false;
   function renderSellArea(){
     const area = document.getElementById('sell-area');
     if (!area || detailUid == null) return;
     const m = save.monsters.find(x => x.uid === detailUid);
     if (!m) return;
+    if (m.locked){
+      area.innerHTML = '<button class="btn-3d btn-red modal-close" disabled style="filter:grayscale(.8);opacity:.5">ロック中は売れません</button>';
+      return;
+    }
     const price = SELL_PRICE[speciesById(m.speciesId)[3]];
     if (!sellConfirm){
       if (save.monsters.length <= 1){
@@ -755,8 +1025,8 @@
     ['A', 1], ['B', 2], ['C', 12], ['D', 27], ['E', 40], ['ITEM', 18]
   ];
   const GACHA_ITEMS = [ // アイテム内訳（重み）
-    ['expS','経験値アイテム（小）',30], ['heal','回復アイテム',20], ['snack','おやつ',15],
-    ['train','特訓アイテム',12], ['expM','経験値アイテム（中）',12], ['revive','蘇生アイテム',6], ['expL','経験値アイテム（大）',5]
+    ['expS','経験値アイテム（小）',28], ['heal','回復アイテム',20], ['snack','おやつ',14],
+    ['train','特訓アイテム',12], ['expM','経験値アイテム（中）',12], ['revive','蘇生アイテム',6], ['expL','経験値アイテム（大）',4], ['textbook','技の教科書',4]
   ];
   function gachaRoll(){
     let r = Math.random() * 100, rank = 'E';
@@ -770,6 +1040,10 @@
     const sp = pool[Math.floor(Math.random() * pool.length)];
     return { kind:'monster', sp };
   }
+  function updatePityLabel(){
+    const el = document.getElementById('gacha-pity');
+    if (el) el.textContent = '天井まで あと ' + Math.max(0, 100 - (save.gachaSinceA || 0)) + ' 回（100回でAランク確定）';
+  }
   function gachaDraw(n){
     se('gacha');
     const cost = n * 10;
@@ -780,8 +1054,17 @@
     }
     save.coins -= cost;
     const results = [];
+    let pityUsed = false;
     for (let i = 0; i < n; i++){
-      const r = gachaRoll();
+      let r = gachaRoll();
+      // 天井：100回引いてAが出なければ、100回目にA確定
+      if ((save.gachaSinceA || 0) >= 99 && !(r.kind === 'monster' && r.sp[3] === 'A')){
+        const pool = SPECIES.filter(s => s[3] === 'A');
+        r = { kind:'monster', sp: pool[Math.floor(Math.random() * pool.length)] };
+        pityUsed = true;
+      }
+      if (r.kind === 'monster' && r.sp[3] === 'A') save.gachaSinceA = 0;
+      else save.gachaSinceA = (save.gachaSinceA || 0) + 1;
       if (r.kind === 'monster'){
         save.monsters.push({ uid: save.nextUid++, speciesId: r.sp[0], level: 1, exp: 0, affection: 0, bonus: {hp:0, atk:0, def:0, spd:0} });
       } else {
@@ -789,8 +1072,8 @@
       }
       results.push(r);
     }
-    persist(); refreshHeader(); renderBox();
-    msg.innerHTML = '';
+    persist(); refreshHeader(); renderBox(); updatePityLabel();
+    msg.innerHTML = pityUsed ? '<div class="detail-msg">天井到達！ Aランク確定で排出されました</div>' : '';
     playGachaShow(results);
   }
   function revealGachaResults(results){
@@ -899,7 +1182,18 @@
     }, 240);
   }
   // ===== バトル演出ヘルパー =====
-  function fxAttack(att, def, dmg, isSpecial){
+  const TYPE_COLORS = { '火':'#ff7043', '水':'#42a5f5', '草':'#66bb6a', '電気':'#ffee58', '氷':'#81d4fa', '岩':'#bcaaa4' };
+  function fxHeal(f, amount){
+    const el = document.getElementById(f.side === 'enemy' ? 'bf-enemy' : 'bf-mine');
+    if (!el) return;
+    const num = document.createElement('div');
+    num.className = 'dmg-num heal-num'; num.textContent = '+' + amount;
+    num.style.left = '30%'; num.style.top = '18%';
+    el.appendChild(num);
+    el.classList.add('healing');
+    setTimeout(() => el.classList.remove('healing'), 700);
+  }
+  function fxAttack(att, def, dmg, isSpecial, mult, crit){
     const attEl = document.getElementById(att.side === 'enemy' ? 'bf-enemy' : 'bf-mine');
     const defEl = document.getElementById(def.side === 'enemy' ? 'bf-enemy' : 'bf-mine');
     if (isSpecial){
@@ -914,8 +1208,20 @@
     if (defEl && dmg != null){
       setTimeout(() => {
         defEl.classList.add('hit'); se('hit');
+        const burst = document.createElement('div');
+        burst.className = 'fx-burst';
+        const col = TYPE_COLORS[att.sp[2]] || '#fff';
+        for (let i = 0; i < 7; i++){
+          const p = document.createElement('span');
+          p.style.background = col;
+          p.style.setProperty('--a', (i * 51 + 15) + 'deg');
+          burst.appendChild(p);
+        }
+        defEl.appendChild(burst);
+        setTimeout(() => burst.remove(), 650);
         const num = document.createElement('div');
-        num.className = 'dmg-num'; num.textContent = dmg;
+        num.className = 'dmg-num' + (crit ? ' dmg-crit' : mult > 1 ? ' dmg-big' : mult < 1 ? ' dmg-small' : '');
+        num.textContent = dmg;
         num.style.left = '30%'; num.style.top = '18%';
         defEl.appendChild(num);
         if (def.fainted) defEl.classList.add('faint');
@@ -937,9 +1243,23 @@
     { name:'ステージ10 王者の間',      reward:50, team:[['kuromofu',26],['tsuchinoko',26],['raiteikurou',28]] }
   ];
   // 技の性能は名前から決定的に決まる（回復系／状態異常つき／通常）
-  function moveSpec(sp, idx){
-    const name = sp[4 + idx];
-    let h = 0; for (const ch of sp[0] + idx) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  // MOVE_POOL（技の教科書で覚える技）に名前があれば、その定義を優先する
+  function poolMove(name){
+    if (typeof MOVE_POOL === 'undefined') return null;
+    for (const t of Object.keys(MOVE_POOL)){
+      const m = MOVE_POOL[t].find(x => x.name === name);
+      if (m) return m;
+    }
+    return null;
+  }
+  function moveSpecByName(sp, name){
+    const pm = poolMove(name);
+    if (pm){
+      if (pm.kind === 'damage') return { name, kind:'attack', power: pm.power, pp: pm.power <= 60 ? 20 : pm.power <= 90 ? 15 : 10, status: pm.effect || null };
+      if (pm.kind === 'status') return { name, kind:'statusOnly', power: 0, pp: 10, status: pm.effect };
+      if (pm.kind === 'stat') return { name, kind:'stat', power: 0, pp: 15, stat: pm.stat, dir: pm.dir, target: pm.target };
+    }
+    let h = 0; for (const ch of sp[0] + name) h = (h * 31 + ch.charCodeAt(0)) % 997;
     const healWords = ['回復','恵み','癒し','暖か','お茶','甘い香り'];
     if (healWords.some(w => name.includes(w))) return { name, kind:'heal', power:0, pp:10 };
     const tiers = [60, 80, 100, 120];
@@ -947,11 +1267,17 @@
     const pp = power <= 60 ? 25 : power <= 90 ? 15 : power <= 120 ? 10 : 5;
     let status = null;
     if (name.includes('毒')) status = 'どく';
+    else if (['こんらん','混乱','あやしい','フラフラ','超音波'].some(w => name.includes(w))) status = 'こんらん';
+    else if (['呪い','のろい'].some(w => name.includes(w))) status = 'のろい';
     else if (['まひ','ビリビリ','放電','電撃','稲妻','雷'].some(w => name.includes(w))) status = 'まひ';
     else if (['炎','ほのお','フレイム','マグマ','溶岩','熱々'].some(w => name.includes(w))) status = 'やけど';
     else if (['雪','氷','こおり','粉雪','冷気','フロスト','ブリザード'].some(w => name.includes(w))) status = 'こおり';
     else if (['眠り','ねむ','子守','歌'].some(w => name.includes(w))) status = 'ねむり';
     return { name, kind:'attack', power, pp, status };
+  }
+  function moveSpec(sp, idx){
+    const custom = arguments[2];
+    return moveSpecByName(sp, custom || sp[4 + idx]);
   }
   function specialSpec(sp){ return { name: sp[6], kind:'attack', power:160, pp:0, status:null }; }
   function typeMult(atkType, defType){
@@ -968,12 +1294,16 @@
     let spd = st.spd + (bonus.spd || 0);
     if (fl.sturdy) def = Math.floor(def * 1.12);
     if (fl.swift) spd = Math.floor(spd * 1.15);
+    const moveNames = (mon && Array.isArray(mon.moves) && mon.moves.length === 2) ? mon.moves : [sp[4], sp[5]];
+    const mvSpecs = moveNames.map(n => moveSpecByName(sp, n));
     return {
       sp, level, mon: mon || null,
+      dname: (mon && mon.nickname) || sp[1],
       maxHp, hp: maxHp,
       atk: st.atk + (bonus.atk || 0), def, spd,
-      moves: [moveSpec(sp, 0), moveSpec(sp, 1)], special: specialSpec(sp),
-      pp: [moveSpec(sp, 0).pp, moveSpec(sp, 1).pp],
+      stages: { atk:0, def:0, spd:0 },
+      moves: mvSpecs, special: specialSpec(sp),
+      pp: mvSpecs.map(m => m.pp),
       gauge: 0, status: null, statusTurns: 0, fainted: false, flags: fl
     };
   }
@@ -982,11 +1312,13 @@
     const ready = !!(window.MT_ONLINE && window.MT_ONLINE.ready);
     document.getElementById('battle-root').innerHTML =
       '<button class="menu-card gold-panel" id="bm-stage"><div><div class="mc-title">ステージバトル</div><div class="mc-sub">CPUと戦って金貨と経験値</div></div></button>' +
+      '<button class="menu-card gold-panel" id="bm-tower"><div><div class="mc-title">無限回廊</div><div class="mc-sub">1〜100階に挑戦（現在 ' + (save.towerCleared || 0) + '階クリア）</div></div></button>' +
       '<button class="menu-card gold-panel" id="bm-versus"><div><div class="mc-title">2人対戦（パス＆プレイ）</div><div class="mc-sub">スマホを渡して友達と対戦</div></div></button>' +
       '<button class="menu-card gold-panel" id="bm-online-versus"><div><div class="mc-title">オンライン対戦</div><div class="mc-sub">' + (ready ? 'ルームコードで友達と対戦' : 'タイトル画面でGoogleログインすると遊べます') + '</div></div></button>' +
       '<button class="menu-card gold-panel" id="bm-online-boss"><div><div class="mc-title">オンライン協力ボス戦</div><div class="mc-sub">' + (ready ? '2人で協力してボスに挑む' : 'タイトル画面でGoogleログインすると遊べます') + '</div></div></button>' +
       '<div id="bm-msg"></div>';
     document.getElementById('bm-stage').addEventListener('click', renderStageList);
+    document.getElementById('bm-tower').addEventListener('click', renderTowerList);
     document.getElementById('bm-versus').addEventListener('click', startVersus);
     const ov = document.getElementById('bm-online-versus');
     const ob = document.getElementById('bm-online-boss');
@@ -1018,6 +1350,57 @@
       b.addEventListener('click', () => startPartySelect('stage', Number(b.dataset.stage))));
     document.getElementById('stage-back').addEventListener('click', renderBattleMenu);
   }
+  // ===== 無限回廊 =====
+  function towerTeam(floor){
+    let seed = floor * 7919 + 13;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const pick = ranks => {
+      const pool = SPECIES.filter(s => ranks.includes(s[3]));
+      return pool[Math.floor(rnd() * pool.length)];
+    };
+    if (floor >= 100){
+      const zs = SPECIES.filter(s => s[3] === 'Z');
+      const team = [];
+      for (let i = 0; i < 3; i++) team.push(makeFighter(zs[Math.floor(rnd() * zs.length)], 50, null));
+      return team;
+    }
+    let ranks;
+    if (floor <= 15) ranks = ['E','D'];
+    else if (floor <= 30) ranks = ['D','C'];
+    else if (floor <= 45) ranks = ['C','B'];
+    else if (floor <= 60) ranks = ['B','A'];
+    else if (floor <= 75) ranks = ['A'];
+    else if (floor <= 90) ranks = ['A','S'];
+    else ranks = ['S'];
+    const lv = Math.min(50, 2 + Math.round(floor * 0.48));
+    const n = floor < 31 ? 2 : 3;
+    const team = [];
+    for (let i = 0; i < n; i++) team.push(makeFighter(pick(ranks), Math.max(1, lv + Math.floor(rnd() * 3) - 1), null));
+    return team;
+  }
+  function towerLead(floor){
+    const t = towerTeam(floor);
+    return t[t.length - 1];
+  }
+  function renderTowerList(){
+    const cleared = save.towerCleared || 0;
+    let cells = '';
+    for (let f = 1; f <= 100; f++){
+      const unlocked = f <= cleared + 1;
+      const lead = towerLead(f);
+      cells += '<button class="tower-cell gold-panel" data-floor="' + f + '"' + (unlocked ? '' : ' disabled') + '>' +
+        '<img src="assets/' + lead.sp[0] + '.jpg" alt="" loading="lazy">' +
+        '<div class="tw-floor">' + f + '階' + (f <= cleared ? ' ✅' : f === 100 ? ' 👑' : '') + '</div>' +
+        '<div class="tw-sub">' + lead.sp[1] + ' Lv.' + lead.level + (unlocked ? '' : ' 🔒') + '</div></button>';
+    }
+    document.getElementById('battle-root').innerHTML =
+      '<div class="box-count">無限回廊（クリアで次の階が開かれるよ）</div>' +
+      '<div class="tower-grid">' + cells + '</div>' +
+      '<button class="btn-3d btn-blue modal-close" id="tower-back">もどる</button>';
+    document.querySelectorAll('[data-floor]').forEach(b =>
+      b.addEventListener('click', () => startPartySelect('tower', Number(b.dataset.floor))));
+    document.getElementById('tower-back').addEventListener('click', renderBattleMenu);
+  }
   let partyPick = [];
   let partySort = 'level';
   function startPartySelect(mode, stageIdx){
@@ -1026,9 +1409,15 @@
     renderPartySelect();
   }
   function renderPartySelect(){
-    const title = B.mode === 'stage' ? STAGES[B.stageIdx].name + ' に挑む3体を選んでね' : 'プレイヤー1の3体を選んでね';
+    const title = B.mode === 'stage' ? STAGES[B.stageIdx].name + ' に挑む3体を選んでね' :
+      B.mode === 'tower' ? '無限回廊 ' + B.stageIdx + '階 に挑む3体を選んでね' : 'プレイヤー1の3体を選んでね';
+    const presets = (save.parties || []).map((p, i) =>
+      '<span class="preset-chip"><button class="btn-3d btn-purple" data-preset="' + i + '">' + p.name + '</button>' +
+      '<button class="btn-3d btn-red preset-del" data-preset-del="' + i + '">×</button></span>').join('');
     document.getElementById('battle-root').innerHTML =
       '<div class="box-count">' + title + '（' + partyPick.length + '/3）</div>' +
+      (presets ? '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:#9fc2ff">保存した編成：</span>' + presets + '</div>' : '') +
+      (partyPick.length === 3 ? '<button class="btn-3d btn-blue modal-close" id="party-save">この編成を保存する</button>' : '') +
       '<div style="margin-top:8px"><select id="party-sort">' + SORT_OPTIONS_HTML + '</select></div>' +
       '<div class="party-pick">' + sortMonsterList(save.monsters, partySort).map(m => {
         const sp = speciesById(m.speciesId);
@@ -1050,42 +1439,68 @@
     }));
     document.getElementById('party-sort').value = partySort;
     document.getElementById('party-sort').addEventListener('change', e => { partySort = e.target.value; renderPartySelect(); });
+    document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+      const p = save.parties[Number(b.dataset.preset)];
+      partyPick = p.uids.filter(u => save.monsters.some(m => m.uid === u)).slice(0, 3);
+      renderPartySelect();
+    }));
+    document.querySelectorAll('[data-preset-del]').forEach(b => b.addEventListener('click', () => {
+      save.parties.splice(Number(b.dataset.presetDel), 1); persist(); renderPartySelect();
+    }));
+    const psv = document.getElementById('party-save');
+    if (psv) psv.addEventListener('click', () => {
+      if (!Array.isArray(save.parties)) save.parties = [];
+      save.parties.push({ name: '編成' + (save.parties.length + 1), uids: partyPick.slice() });
+      persist(); renderPartySelect();
+    });
     document.getElementById('party-back').addEventListener('click', () => {
-      const wasStage = B && B.mode === 'stage';
+      const mode = B && B.mode;
       B = null;
-      if (wasStage) renderStageList(); else renderBattleMenu();
+      if (mode === 'stage') renderStageList();
+      else if (mode === 'tower') renderTowerList();
+      else renderBattleMenu();
     });
     document.getElementById('party-go').addEventListener('click', confirmParty);
   }
   function confirmParty(){
     const team = partyPick.map(uid => save.monsters.find(m => m.uid === uid)).filter(Boolean);
     if (!team.length) return;
-    if (B.mode === 'stage'){
-      const enemy = STAGES[B.stageIdx].team.map(([id, lv]) => makeFighter(speciesById(id), lv, null));
+    if (B.mode === 'stage' || B.mode === 'tower'){
+      const enemy = B.mode === 'stage'
+        ? STAGES[B.stageIdx].team.map(([id, lv]) => makeFighter(speciesById(id), lv, null))
+        : towerTeam(B.stageIdx);
       B.mine = team.map(m => makeFighter(speciesById(m.speciesId), m.level, m));
       B.enemy = enemy;
       B.mine.forEach(f => f.side = 'mine');
       B.enemy.forEach(f => f.side = 'enemy');
-      startBgm('battle');
-      B.myIdx = 0; B.enIdx = 0; B.phase = 'fight'; B.log = ['バトル開始！'];
+      startBgm(B.mode === 'tower' && B.stageIdx >= 100 ? 'boss' : 'battle');
+      B.myIdx = 0; B.enIdx = 0; B.phase = 'fight';
+      B.log = [B.mode === 'tower' ? '無限回廊 ' + B.stageIdx + '階 バトル開始！' : 'バトル開始！'];
       renderBattle();
     }
   }
   function hpPanel(f, cls, label){
     const pct = Math.max(0, Math.round(f.hp / f.maxHp * 100));
-    return '<div class="hp-panel ' + cls + '"><div>' + label + ' ' + f.sp[1] + ' Lv.' + f.level +
+    return '<div class="hp-panel ' + cls + '"><div>' + label + ' ' + (f.dname || f.sp[1]) + ' Lv.' + f.level +
       (f.status ? '<span class="status-tag">' + f.status + '</span>' : '') + '</div>' +
       '<div style="margin-top:2px">HP ' + Math.max(0, f.hp) + ' / ' + f.maxHp + '</div>' +
       '<div class="hp-bar"><i class="' + (pct <= 25 ? 'low' : '') + '" style="width:' + pct + '%"></i></div>' +
       '<div class="gauge-bar"><i style="width:' + f.gauge + '%"></i></div></div>';
+  }
+  function fighterHtml(f, cls, id){
+    const stBadge = f.status === 'ねむり' ? '<span class="st-badge">Zzz</span>' :
+      f.status === 'こんらん' ? '<span class="st-badge">?!</span>' : '';
+    return '<div class="fighter ' + cls + (f.status ? ' st-' + f.status : '') + '" id="' + id + '">' +
+      '<img src="assets/' + f.sp[0] + '.jpg" alt="' + f.sp[1] + '">' +
+      '<span class="lv-badge">Lv.' + f.level + '</span>' + stBadge + '</div>';
   }
   function renderBattle(){
     const me = B.mine[B.myIdx], en = B.enemy[B.enIdx];
     document.getElementById('battle-root').innerHTML =
       '<div class="battle-stage">' +
         hpPanel(en, 'enemy', '相手') + hpPanel(me, 'mine', '自分') +
-        '<div class="fighter enemy" id="bf-enemy"><img src="assets/' + en.sp[0] + '.jpg" alt="' + en.sp[1] + '"></div>' +
-        '<div class="fighter mine" id="bf-mine"><img src="assets/' + me.sp[0] + '.jpg" alt="' + me.sp[1] + '"></div>' +
+        fighterHtml(en, 'enemy', 'bf-enemy') +
+        fighterHtml(me, 'mine', 'bf-mine') +
       '</div>' +
       '<div class="battle-log">' + B.log.slice(-3).join('<br>') + '</div>' +
       '<div id="battle-actions"></div>';
@@ -1098,7 +1513,7 @@
     box.innerHTML = '<div class="battle-actions">' +
       me.moves.map((mv, i) =>
         '<button class="btn-3d btn-blue" data-move="' + i + '"' + (me.pp[i] <= 0 ? ' disabled' : '') + '>' +
-        mv.name + '<br><small>PP ' + me.pp[i] + '/' + mv.pp + '</small></button>').join('') +
+        mv.name + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + me.pp[i] + '/' + mv.pp + '</small></button>').join('') +
       '<button class="btn-3d btn-gold" id="ba-special"' + (me.gauge < 100 ? ' disabled' : '') + '>' + me.special.name + '（必殺技）</button>' +
       '<button class="btn-3d btn-purple" id="ba-item">アイテム</button>' +
       '<button class="btn-3d btn-red" id="ba-switch">交代</button>' +
@@ -1110,14 +1525,22 @@
     document.getElementById('ba-switch').addEventListener('click', () => renderSwitch(false));
     document.getElementById('ba-run').addEventListener('click', () => { B = null; renderBattleMenu(); });
   }
+  function stageMult(f, key){
+    const s = (f.stages && f.stages[key]) || 0;
+    return s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
+  }
   function calcDamage(att, def, mv){
     const mult = typeMult(att.sp[2], def.sp[2]);
-    let dmg = Math.floor(((2 * att.level / 5 + 2) * mv.power * att.atk / def.def) / 50) + 2;
+    const aEff = att.atk * stageMult(att, 'atk');
+    const dEff = def.def * stageMult(def, 'def');
+    let dmg = Math.floor(((2 * att.level / 5 + 2) * mv.power * aEff / dEff) / 50) + 2;
     if (att.status === 'やけど') dmg = Math.floor(dmg * 0.7);
     if (def.flags && def.flags.intimidate) dmg = Math.floor(dmg * 0.9);
     if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.1);
     dmg = Math.max(1, Math.floor(dmg * mult * (0.85 + Math.random() * 0.15)));
-    return { dmg, mult };
+    const crit = Math.random() < 1 / 16;
+    if (crit) dmg = Math.max(1, Math.floor(dmg * 1.5));
+    return { dmg, mult, crit };
   }
   function canAct(f){
     if (f.status === 'ねむり'){
@@ -1130,6 +1553,17 @@
       B.log.push(f.sp[1] + 'は凍って動けない！'); return false;
     }
     if (f.status === 'まひ' && Math.random() < 0.25){ B.log.push(f.sp[1] + 'はまひして動けない！'); return false; }
+    if (f.status === 'こんらん'){
+      f.statusTurns--;
+      if (f.statusTurns <= 0){ f.status = null; B.log.push(f.sp[1] + 'のこんらんが解けた！'); return true; }
+      if (Math.random() < 0.33){
+        const selfDmg = Math.max(1, Math.floor(f.maxHp / 10));
+        f.hp -= selfDmg;
+        B.log.push(f.sp[1] + 'はこんらんして自分を攻撃した！ ' + selfDmg + 'ダメージ');
+        if (f.hp <= 0){ f.hp = 0; f.fainted = true; B.log.push(f.sp[1] + 'は倒れた！'); }
+        return false;
+      }
+    }
     return true;
   }
   let fxDelay = 700;
@@ -1141,6 +1575,32 @@
       att.hp = Math.min(att.maxHp, att.hp + heal);
       B.log.push(att.sp[1] + 'の' + mv.name + '！ HPが' + heal + '回復した');
       att.gauge = Math.min(100, att.gauge + 15);
+      fxHeal(att, heal);
+      return;
+    }
+    if (mv.kind === 'stat'){
+      const tgt = mv.target === 'self' ? att : def;
+      if (!tgt.stages) tgt.stages = { atk:0, def:0, spd:0 };
+      const cur = tgt.stages[mv.stat] || 0;
+      const nv = Math.max(-3, Math.min(3, cur + (mv.dir === 'up' ? 1 : -1)));
+      const statName = { atk:'攻撃', def:'防御', spd:'素早さ' }[mv.stat];
+      if (nv === cur) B.log.push(att.sp[1] + 'の' + mv.name + '！ しかし' + statName + 'はもう変わらない！');
+      else {
+        tgt.stages[mv.stat] = nv;
+        B.log.push(att.sp[1] + 'の' + mv.name + '！ ' + tgt.sp[1] + 'の' + statName + 'が' + (mv.dir === 'up' ? '上がった！' : '下がった！'));
+      }
+      att.gauge = Math.min(100, att.gauge + 10);
+      return;
+    }
+    if (mv.kind === 'statusOnly'){
+      if (!def.status && !(def.flags && def.flags.immune) && def.hp > 0){
+        def.status = mv.status;
+        def.statusTurns = mv.status === 'こんらん' ? 3 : (mv.status === 'のろい' || mv.status === 'やどりぎ') ? 4 : 2;
+        B.log.push(att.sp[1] + 'の' + mv.name + '！ ' + def.sp[1] + 'は' + mv.status + 'になった！');
+      } else {
+        B.log.push(att.sp[1] + 'の' + mv.name + '！ しかし効かなかった…');
+      }
+      att.gauge = Math.min(100, att.gauge + 10);
       return;
     }
     if (def.flags && def.flags.evade && Math.random() < 0.1){
@@ -1148,7 +1608,7 @@
       att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 30 : 20));
       return;
     }
-    const { dmg, mult } = calcDamage(att, def, mv);
+    const { dmg, mult, crit } = calcDamage(att, def, mv);
     // なつき度が高いと まれにHP1で耐える
     let endured = false;
     if (def.mon && (def.mon.affection || 0) >= 50 && def.hp - dmg <= 0 && def.hp > 1 && Math.random() < 0.15){
@@ -1157,11 +1617,13 @@
       def.hp -= dmg;
     }
     B.log.push(att.sp[1] + 'の' + mv.name + '！ ' + def.sp[1] + 'に' + dmg + 'ダメージ' +
+      (crit ? '（急所に当たった！）' : '') +
       (mult > 1 ? '（効果ばつぐん！）' : mult < 1 ? '（いまひとつ…）' : '') + (endured ? ' しかし耐えた！' : ''));
     att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 38 : 25));
     def.gauge = Math.min(100, def.gauge + (def.flags && def.flags.gaugeUp ? 23 : 15));
     if (mv.status && !def.status && !(def.flags && def.flags.immune) && def.hp > 0 && Math.random() < 0.3){
-      def.status = mv.status; def.statusTurns = 2;
+      def.status = mv.status;
+      def.statusTurns = mv.status === 'こんらん' ? 3 : (mv.status === 'のろい' || mv.status === 'やどりぎ') ? 4 : 2;
       B.log.push(def.sp[1] + 'は' + mv.status + 'になった！');
     }
     if (def.hp <= 0){ def.hp = 0; def.fainted = true; B.log.push(def.sp[1] + 'は倒れた！'); }
@@ -1188,7 +1650,7 @@
         if (cs){ att.status = cs; att.statusTurns = 2; B.log.push(att.sp[1] + 'は' + cs + 'になった！'); }
       }
     }
-    fxAttack(att, def, dmg, ppIdx === 'special');
+    fxAttack(att, def, dmg, ppIdx === 'special', mult, crit);
     if (ppIdx === 'special') fxDelay = 1350;
   }
   function cpuAction(){
@@ -1223,11 +1685,21 @@
     setTimeout(() => { if (B){ B.busy = false; endTurn(); } }, fxDelay);
   }
   function endTurn(){
-    for (const f of [B.mine[B.myIdx], B.enemy[B.enIdx]]){
-      if (!f.fainted && (f.status === 'どく' || f.status === 'やけど')){
-        const d = Math.max(1, Math.floor(f.maxHp / (f.status === 'どく' ? 8 : 16)));
+    const pair = [B.mine[B.myIdx], B.enemy[B.enIdx]];
+    for (const f of pair){
+      const foe = pair[0] === f ? pair[1] : pair[0];
+      if (!f.fainted && (f.status === 'どく' || f.status === 'やけど' || f.status === 'のろい' || f.status === 'やどりぎ')){
+        const d = Math.max(1, Math.floor(f.maxHp / (f.status === 'どく' || f.status === 'のろい' ? 8 : 16)));
         f.hp -= d;
         B.log.push(f.sp[1] + 'は' + f.status + 'のダメージを受けた');
+        if (f.status === 'やどりぎ' && !foe.fainted && f.hp > 0){
+          foe.hp = Math.min(foe.maxHp, foe.hp + d);
+          B.log.push(foe.sp[1] + 'はやどりぎで回復した');
+        }
+        if (f.status === 'のろい' || f.status === 'やどりぎ'){
+          f.statusTurns--;
+          if (f.statusTurns <= 0 && f.hp > 0){ B.log.push(f.sp[1] + 'の' + f.status + 'が解けた'); f.status = null; }
+        }
         if (f.hp <= 0){ f.hp = 0; f.fainted = true; B.log.push(f.sp[1] + 'は倒れた！'); }
       }
       if (!f.fainted && f.flags && f.flags.regen && f.hp < f.maxHp){
@@ -1291,8 +1763,39 @@
       B.log = [t.sp[1] + 'が復活した！']; persist(); renderBattle(); cpuAction(); endTurn();
     });
   }
+  function goHomeAfterBattle(){
+    B = null;
+    showScreen('home');
+    renderHome();
+  }
   function winBattle(){
     B.phase = 'done';
+    if (B.mode === 'tower'){
+      const floor = B.stageIdx;
+      const frontier = floor === (save.towerCleared || 0) + 1;
+      const coins = frontier ? (floor >= 100 ? 1000 : 20 + floor * 2) : 1;
+      if (frontier) save.towerCleared = floor;
+      save.coins += coins;
+      const expGain = 25 + floor * 2;
+      let lvMsg = [];
+      for (const f of B.mine){
+        if (!f.mon) continue;
+        f.mon.affection = Math.min(100, (f.mon.affection || 0) + 1);
+        f.mon.exp += expGain;
+        while (f.mon.level < 50 && f.mon.exp >= expNeed(f.mon.level)){
+          f.mon.exp -= expNeed(f.mon.level); f.mon.level++;
+          lvMsg.push(f.mon.speciesId);
+        }
+      }
+      persist(); refreshHeader(); renderBox();
+      const lvNames = [...new Set(lvMsg)].map(id => speciesById(id)[1]);
+      document.getElementById('battle-actions').innerHTML =
+        '<div class="detail-msg">勝利！ ' + floor + '階クリア！ ' + coins + '金貨獲得' + (frontier && floor < 100 ? '（次の階が開かれた）' : floor >= 100 ? '（無限回廊 制覇！）' : '') + '<br>' +
+        'パーティ全員に経験値 ' + expGain + (lvNames.length ? '<br>レベルアップ：' + lvNames.join('、') : '') + '</div>' +
+        '<button class="btn-3d btn-gold modal-close" id="win-back">ホームへ</button>';
+      document.getElementById('win-back').addEventListener('click', goHomeAfterBattle);
+      return;
+    }
     const stage = STAGES[B.stageIdx];
     const first = !save.clearedStages.includes(B.stageIdx);
     const coins = first ? stage.reward : 1;
@@ -1319,10 +1822,14 @@
   }
   function loseBattle(){
     B.phase = 'done';
+    const tower = B.mode === 'tower';
     document.getElementById('battle-actions').innerHTML =
       '<div class="detail-msg err">負けてしまった… 経験値や金貨は入りません</div>' +
-      '<button class="btn-3d btn-blue modal-close" id="lose-back">バトルメニューへ</button>';
-    document.getElementById('lose-back').addEventListener('click', () => { B = null; renderBattleMenu(); });
+      '<button class="btn-3d btn-blue modal-close" id="lose-back">' + (tower ? 'ホームへ' : 'バトルメニューへ') + '</button>';
+    document.getElementById('lose-back').addEventListener('click', () => {
+      if (tower) goHomeAfterBattle();
+      else { B = null; renderBattleMenu(); }
+    });
   }
   // ===== パス＆プレイ対戦 =====
   let V = null;
@@ -1384,15 +1891,15 @@
     document.getElementById('battle-root').innerHTML =
       '<div class="battle-stage">' +
         hpPanel(p2, 'enemy', 'P2') + hpPanel(p1, 'mine', 'P1') +
-        '<div class="fighter enemy" id="bf-enemy"><img src="assets/' + p2.sp[0] + '.jpg" alt=""></div>' +
-        '<div class="fighter mine" id="bf-mine"><img src="assets/' + p1.sp[0] + '.jpg" alt=""></div>' +
+        fighterHtml(p2, 'enemy', 'bf-enemy') +
+        fighterHtml(p1, 'mine', 'bf-mine') +
       '</div>' +
       '<div class="battle-log">' + V.log.slice(-3).join('<br>') + '</div>' +
-      '<div class="box-count" style="margin-top:8px">プレイヤー' + V.turn + 'のターン（' + cur.sp[1] + '）</div>' +
+      '<div class="box-count" style="margin-top:8px">プレイヤー' + V.turn + 'のターン（' + (cur.dname || cur.sp[1]) + '）</div>' +
       '<div class="battle-actions">' +
         cur.moves.map((mv, i) =>
           '<button class="btn-3d btn-blue" data-vmove="' + i + '"' + (cur.pp[i] <= 0 ? ' disabled' : '') + '>' +
-          mv.name + '<br><small>PP ' + cur.pp[i] + '/' + mv.pp + '</small></button>').join('') +
+          mv.name + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + cur.pp[i] + '/' + mv.pp + '</small></button>').join('') +
         '<button class="btn-3d btn-gold" id="v-special"' + (cur.gauge < 100 ? ' disabled' : '') + '>' + cur.special.name + '（必殺技）</button>' +
         '<button class="btn-3d btn-red" id="v-switch">交代</button>' +
       '</div>';
@@ -1412,16 +1919,31 @@
     V.busy = true; fxDelay = 700;
     const att = vActive(V.turn), def = vActive(V.turn === 1 ? 2 : 1);
     V.log = [];
-    if (sel === 'special'){ att.gauge = 0; vDoAttack(att, def, att.special, 'special'); }
-    else vDoAttack(att, def, att.moves[sel], sel);
+    const oldB = B;
+    B = { log: V.log };
+    const can = canAct(att);
+    B = oldB;
+    if (can){
+      if (sel === 'special'){ att.gauge = 0; vDoAttack(att, def, att.special, 'special'); }
+      else vDoAttack(att, def, att.moves[sel], sel);
+    }
     setTimeout(() => { V.busy = false; vAfterTurn(att, def); }, fxDelay);
   }
   function vAfterTurn(att, def){
     // ターン終了時の状態異常ダメージ
     for (const f of [att, def]){
-      if (!f.fainted && (f.status === 'どく' || f.status === 'やけど')){
-        const d = Math.max(1, Math.floor(f.maxHp / (f.status === 'どく' ? 8 : 16)));
+      const foe = f === att ? def : att;
+      if (!f.fainted && (f.status === 'どく' || f.status === 'やけど' || f.status === 'のろい' || f.status === 'やどりぎ')){
+        const d = Math.max(1, Math.floor(f.maxHp / (f.status === 'どく' || f.status === 'のろい' ? 8 : 16)));
         f.hp -= d; V.log.push(f.sp[1] + 'は' + f.status + 'のダメージを受けた');
+        if (f.status === 'やどりぎ' && !foe.fainted && f.hp > 0){
+          foe.hp = Math.min(foe.maxHp, foe.hp + d);
+          V.log.push(foe.sp[1] + 'はやどりぎで回復した');
+        }
+        if (f.status === 'のろい' || f.status === 'やどりぎ'){
+          f.statusTurns = (f.statusTurns || 0) - 1;
+          if (f.statusTurns <= 0 && f.hp > 0){ V.log.push(f.sp[1] + 'の' + f.status + 'が解けた'); f.status = null; }
+        }
         if (f.hp <= 0){ f.hp = 0; f.fainted = true; V.log.push(f.sp[1] + 'は倒れた！'); }
       }
       if (!f.fainted && f.flags && f.flags.regen && f.hp < f.maxHp){
@@ -1505,7 +2027,8 @@
       const r1 = speciesById(m1.speciesId)[3], r2 = speciesById(m2.speciesId)[3];
       if (m1.level < 10 || m2.level < 10) predict = '素材は両方Lv.10以上が必要です';
       else if (r1 !== r2) predict = '同じランク同士でしか合成できません';
-      else if (r1 === 'S') predict = 'Sランクはこれ以上合成できません';
+      else if (r1 === 'Z') predict = 'Zランクはこれ以上合成できません';
+      else if (r1 === 'S'){ predict = '結果：Zランクのどれか（ランダム）'; canFuse = true; }
       else if (r1 === 'A'){
         const rec = sRecipeFor(m1.speciesId, m2.speciesId);
         if (rec){ predict = '結果：' + speciesById(rec.result)[1] + '（Sランク）'; canFuse = true; }
@@ -1523,7 +2046,7 @@
       '<div class="box-count" style="margin-top:14px">素材を選んでね（Lv.10以上）</div>' +
       (save.monsters.some(m => m.level >= 10) ? '' :
         '<div class="detail-msg" style="margin-top:8px">まだLv.10以上のモンスターがいません。ステージバトルで勝つか、モンスター詳細の「経験値アイテム」で育てると合成できるようになります。</div>') +
-      '<div class="party-pick">' + save.monsters.filter(m => m.level >= 10 && !fusePick.includes(m.uid)).map(m => {
+      '<div class="party-pick">' + save.monsters.filter(m => m.level >= 10 && !m.locked && !fusePick.includes(m.uid)).map(m => {
         const sp = speciesById(m.speciesId);
         return '<div class="box-cell" data-fuse="' + m.uid + '"><img src="assets/' + sp[0] + '.jpg" alt="">' +
           '<span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span>' +
@@ -1558,6 +2081,9 @@
       const rec = sRecipeFor(m1.speciesId, m2.speciesId);
       if (!rec) return;
       childSp = speciesById(rec.result);
+    } else if (rank === 'S'){
+      const pool = SPECIES.filter(s => s[3] === 'Z');
+      childSp = pool[Math.floor(Math.random() * pool.length)];
     } else {
       const pool = SPECIES.filter(s => s[3] === NEXT_RANK[rank]);
       childSp = pool[Math.floor(Math.random() * pool.length)];
@@ -1566,10 +2092,11 @@
     const avgLv = Math.floor((m1.level + m2.level) / 2);
     const childLevel = Math.min(50, maxLv + Math.floor(avgLv / 10));
     const isS = childSp[3] === 'S';
+    const isZ = childSp[3] === 'Z';
     const bonus = {};
     for (const k of ['hp','atk','def','spd']){
       const avg = Math.round(((m1.bonus[k] || 0) + (m2.bonus[k] || 0)) / 2);
-      bonus[k] = isS ? avg * 2 + 5 : avg;
+      bonus[k] = isZ ? avg * 2 + 10 : isS ? avg * 2 + 5 : avg;
     }
     const child = {
       uid: save.nextUid++, speciesId: childSp[0], level: childLevel, exp: 0,
@@ -1596,7 +2123,8 @@
     '可愛い': { coins: 100, label: '100金貨' }
   };
   const ITEM_NAMES = { expS:'経験値アイテム（小）', expM:'経験値アイテム（中）', expL:'経験値アイテム（大）',
-    heal:'回復アイテム', revive:'蘇生アイテム', train:'特訓アイテム', snack:'おやつ' };
+    heal:'回復アイテム', revive:'蘇生アイテム', train:'特訓アイテム', snack:'おやつ', textbook:'技の教科書' };
+  const SHOP_ITEMS = [ ['expS',50], ['expM',200], ['expL',700], ['heal',100], ['revive',300], ['train',500], ['snack',100], ['textbook',800] ];
   if (!save.profile) save.profile = { comment: '', favorites: [] };
   if (!Array.isArray(save.profile.favorites)) save.profile.favorites = [];
   function renderOthers(){
@@ -1644,6 +2172,11 @@
         '<div style="font-size:14px;line-height:2;margin-top:4px">' +
           Object.keys(ITEM_NAMES).map(k => ITEM_NAMES[k] + '：' + (save.items[k] || 0) + '個').join('<br>') +
         '</div>' +
+        '<div style="font-weight:900;font-size:14px;margin-top:12px">アイテムショップ（金貨で買える）</div>' +
+        '<div id="shop-msg"></div>' +
+        SHOP_ITEMS.map(([k, price]) =>
+          '<div class="item-row"><div class="item-info"><div>' + ITEM_NAMES[k] + '</div><small>所持 ' + (save.items[k] || 0) + '個</small></div>' +
+          '<button class="btn-3d btn-gold item-use" data-shop="' + k + '" data-price="' + price + '"' + (save.coins < price ? ' disabled' : '') + '>買う（' + price + '金貨）</button></div>').join('') +
       '</div>' +
       '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
         '<div style="font-weight:900;font-size:16px">タイプ相性表</div>' +
@@ -1660,6 +2193,11 @@
         '<div style="display:flex;gap:8px;margin-top:10px">' +
           '<button class="btn-3d ' + (save.settings.bgm ? 'btn-gold' : 'btn-blue') + '" id="set-bgm" style="flex:1">BGM ' + (save.settings.bgm ? 'ON' : 'OFF') + '</button>' +
           '<button class="btn-3d ' + (save.settings.se ? 'btn-gold' : 'btn-blue') + '" id="set-se" style="flex:1">効果音 ' + (save.settings.se ? 'ON' : 'OFF') + '</button>' +
+        '</div>' +
+        '<div style="font-size:13px;font-weight:800;margin-top:12px">画面テーマ</div>' +
+        '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">' +
+          [['purple','むらさき'],['blue','あお'],['red','あか'],['green','みどり'],['pink','ピンク']].map(([k, label]) =>
+            '<button class="btn-3d ' + ((save.theme || 'purple') === k ? 'btn-gold' : 'btn-blue') + '" data-theme-pick="' + k + '" style="flex:1;min-width:56px">' + label + '</button>').join('') +
         '</div>' +
         '<button class="btn-3d btn-blue" id="set-login" style="width:100%;margin-top:10px">Googleでログイン</button>' +
         '<button class="btn-3d btn-red modal-close" id="set-reset">データをリセット</button>' +
@@ -1687,7 +2225,17 @@
       persist(); renderOthers();
     }));
     document.getElementById('pw-go').addEventListener('click', usePassword);
+    root.querySelectorAll('[data-shop]').forEach(b => b.addEventListener('click', () => {
+      const price = Number(b.dataset.price);
+      if (save.coins < price) return;
+      save.coins -= price;
+      save.items[b.dataset.shop] = (save.items[b.dataset.shop] || 0) + 1;
+      persist(); refreshHeader(); renderOthers();
+    }));
     document.getElementById('set-bgm').addEventListener('click', () => { save.settings.bgm = !save.settings.bgm; persist(); renderOthers(); });
+    root.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => {
+      save.theme = b.dataset.themePick; persist(); applyTheme(); renderOthers();
+    }));
     document.getElementById('set-se').addEventListener('click', () => { save.settings.se = !save.settings.se; persist(); renderOthers(); });
     document.getElementById('set-login').addEventListener('click', () => {
       if (window.MT_ONLINE && window.MT_ONLINE.toggleLogin) window.MT_ONLINE.toggleLogin();
@@ -1819,7 +2367,7 @@
     const mine = tradePick ? save.monsters.find(m => m.uid === tradePick) : null;
     area.innerHTML =
       '<div style="font-size:13px;color:#cfe0ff">出すモンスターを選んでね（交換は同じランク同士のみOK）</div>' +
-      '<div class="party-pick" style="margin-top:8px">' + save.monsters.map(m => {
+      '<div class="party-pick" style="margin-top:8px">' + save.monsters.filter(m => !m.locked).map(m => {
         const sp = speciesById(m.speciesId);
         return '<div class="box-cell' + (tradePick === m.uid ? ' picked' : '') + '" data-trade="' + m.uid + '">' +
           '<img src="assets/' + sp[0] + '.jpg" alt=""><span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span>' +

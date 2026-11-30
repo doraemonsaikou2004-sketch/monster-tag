@@ -133,16 +133,27 @@ const FIREBASE_CONFIG = {
     let spd = st.spd + (bonus.spd || 0);
     if (fl.sturdy) def = Math.floor(def * 1.12);
     if (fl.swift) spd = Math.floor(spd * 1.15);
-    return { speciesId: sp[0], name: sp[1], type: sp[2], rank: sp[3], level,
+    const names = (mon && Array.isArray(mon.moves) && mon.moves.length === 2) ? mon.moves : [sp[4], sp[5]];
+    const specs = names.map(n => moveSpecOfName(sp, n));
+    return { speciesId: sp[0], name: sp[1], dname: (mon && mon.nickname) ? mon.nickname : sp[1], type: sp[2], rank: sp[3], level,
       maxHp, hp: maxHp, atk: st.atk + (bonus.atk || 0), def, spd,
-      moves: [0, 1].map(i => { const ms = moveSpecOf(sp, i); return { name: ms.name, kind: ms.kind, power: ms.power, pp: ms.pp, status: ms.status || null }; }),
-      pp: [0, 1].map(i => moveSpecOf(sp, i).pp),
-      special: { name: sp[6], power: 160 }, gauge: 0, status: null, statusTurns: 0, fainted: false, uid: mon ? mon.uid : 0, flags: fl };
+      moves: specs.map(ms => ({ name: ms.name, kind: ms.kind, power: ms.power, pp: ms.pp, status: ms.status || null, stat: ms.stat || null, dir: ms.dir || null, target: ms.target || null })),
+      pp: specs.map(ms => ms.pp),
+      special: { name: sp[6], power: 160 }, gauge: 0, status: null, statusTurns: 0, fainted: false, uid: mon ? mon.uid : 0, flags: fl,
+      stages: { atk: 0, def: 0, spd: 0 } };
   }
-  // data.js の moveSpec は本体スクリプト内にあるため、同じ規則で再計算する
-  function moveSpecOf(sp, idx){
-    const name = sp[4 + idx];
-    let h = 0; for (const ch of sp[0] + idx) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  function moveSpecOfName(sp, name){
+    if (typeof MOVE_POOL !== 'undefined'){
+      for (const t of Object.keys(MOVE_POOL)){
+        const hit = MOVE_POOL[t].find(p => p.name === name);
+        if (hit){
+          if (hit.kind === 'damage') return { name, kind:'attack', power: hit.power, pp: hit.power <= 60 ? 25 : hit.power <= 90 ? 15 : hit.power <= 120 ? 10 : 5, status: hit.effect || null };
+          if (hit.kind === 'status') return { name, kind:'statusOnly', power: 0, pp: 10, status: hit.effect };
+          return { name, kind:'stat', power: 0, pp: 15, stat: hit.stat, dir: hit.dir, target: hit.target };
+        }
+      }
+    }
+    let h = 0; for (const ch of sp[0] + name) h = (h * 31 + ch.charCodeAt(0)) % 997;
     const healWords = ['回復','恵み','癒し','暖か','お茶','甘い香り'];
     if (healWords.some(w => name.includes(w))) return { name, kind:'heal', power:0, pp:10 };
     const tiers = [60, 80, 100, 120];
@@ -154,16 +165,28 @@ const FIREBASE_CONFIG = {
     else if (['炎','ほのお','フレイム','マグマ','溶岩','熱々'].some(w => name.includes(w))) status = 'やけど';
     else if (['雪','氷','こおり','粉雪','冷気','フロスト','ブリザード'].some(w => name.includes(w))) status = 'こおり';
     else if (['眠り','ねむ','子守','歌'].some(w => name.includes(w))) status = 'ねむり';
+    else if (['こんらん','混乱','あやしい','フラフラ','超音波'].some(w => name.includes(w))) status = 'こんらん';
+    else if (['呪い','のろい'].some(w => name.includes(w))) status = 'のろい';
     return { name, kind:'attack', power, pp, status };
+  }
+  function oStageMult(f, key){
+    if (!f.stages) return 1;
+    const s = Math.max(-3, Math.min(3, f.stages[key] || 0));
+    return s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
   }
   function oDamage(att, def, power){
     const mult = (TYPE_CHART[att.type] || []).includes(def.type) ? 1.5
       : (TYPE_CHART[def.type] || []).includes(att.type) ? 0.75 : 1;
-    let dmg = Math.floor(((2 * att.level / 5 + 2) * power * att.atk / def.def) / 50) + 2;
+    const aAtk = att.atk * oStageMult(att, 'atk');
+    const dDef = def.def * oStageMult(def, 'def');
+    let dmg = Math.floor(((2 * att.level / 5 + 2) * power * aAtk / dDef) / 50) + 2;
     if (att.status === 'やけど') dmg = Math.floor(dmg * 0.7);
     if (def.flags && def.flags.intimidate) dmg = Math.floor(dmg * 0.9);
     if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.1);
-    return { dmg: Math.max(1, Math.floor(dmg * mult * (0.85 + Math.random() * 0.15))), mult };
+    dmg = Math.max(1, Math.floor(dmg * mult * (0.85 + Math.random() * 0.15)));
+    const crit = Math.random() < 1 / 16;
+    if (crit) dmg = Math.max(1, Math.floor(dmg * 1.5));
+    return { dmg, mult, crit };
   }
   function oAttack(att, def, mv, log){
     if (att.status === 'ねむり'){
@@ -176,6 +199,17 @@ const FIREBASE_CONFIG = {
       else { log.push(att.name + 'は凍って動けない！'); return; }
     }
     if (att.status === 'まひ' && Math.random() < 0.25){ log.push(att.name + 'はまひして動けない！'); return; }
+    if (att.status === 'こんらん'){
+      att.statusTurns--;
+      if (att.statusTurns <= 0){ att.status = null; log.push(att.name + 'のこんらんが解けた！'); }
+      else if (Math.random() < 0.33){
+        const selfDmg = Math.max(1, Math.floor(att.maxHp / 10));
+        att.hp -= selfDmg;
+        log.push(att.name + 'はこんらんして自分を攻撃した！ ' + selfDmg + 'ダメージ');
+        if (att.hp <= 0){ att.hp = 0; att.fainted = true; log.push(att.name + 'は倒れた！'); }
+        return;
+      } else log.push(att.name + 'はこんらんしている…');
+    }
     if (mv.kind === 'heal'){
       const heal = Math.floor(att.maxHp * 0.35);
       att.hp = Math.min(att.maxHp, att.hp + heal);
@@ -183,18 +217,38 @@ const FIREBASE_CONFIG = {
       att.gauge = Math.min(100, att.gauge + 15);
       return;
     }
+    if (mv.kind === 'stat'){
+      const tgt = mv.target === 'self' ? att : def;
+      if (!tgt.stages) tgt.stages = { atk: 0, def: 0, spd: 0 };
+      const key = mv.stat, before = tgt.stages[key] || 0;
+      tgt.stages[key] = Math.max(-3, Math.min(3, before + (mv.dir === 'up' ? 1 : -1)));
+      const label = key === 'atk' ? '攻撃' : key === 'def' ? '防御' : '素早さ';
+      log.push(att.name + 'の' + mv.name + '！ ' + tgt.name + 'の' + label + (tgt.stages[key] === before ? 'はもう変わらない' : mv.dir === 'up' ? 'が上がった！' : 'が下がった！'));
+      att.gauge = Math.min(100, att.gauge + 10);
+      return;
+    }
+    if (mv.kind === 'statusOnly'){
+      if (!def.status && !(def.flags && def.flags.immune) && def.hp > 0){
+        def.status = mv.status;
+        def.statusTurns = mv.status === 'こんらん' ? 3 : (mv.status === 'のろい' || mv.status === 'やどりぎ') ? 4 : 2;
+        log.push(att.name + 'の' + mv.name + '！ ' + def.name + 'は' + mv.status + 'になった！');
+      } else log.push(att.name + 'の' + mv.name + '！ しかし効かなかった…');
+      att.gauge = Math.min(100, att.gauge + 10);
+      return;
+    }
     if (def.flags && def.flags.evade && Math.random() < 0.1){
       log.push(att.name + 'の' + mv.name + '！ しかし' + def.name + 'は攻撃をかわした！');
       att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 30 : 20));
       return;
     }
-    const { dmg, mult } = oDamage(att, def, mv.power);
+    const { dmg, mult, crit } = oDamage(att, def, mv.power);
     def.hp -= dmg;
-    log.push(att.name + 'の' + mv.name + '！ ' + def.name + 'に' + dmg + 'ダメージ' + (mult > 1 ? '（効果ばつぐん！）' : mult < 1 ? '（いまひとつ…）' : ''));
+    log.push(att.name + 'の' + mv.name + '！ ' + def.name + 'に' + dmg + 'ダメージ' + (crit ? '（急所に当たった！）' : '') + (mult > 1 ? '（効果ばつぐん！）' : mult < 1 ? '（いまひとつ…）' : ''));
     att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 38 : 25));
     def.gauge = Math.min(100, def.gauge + (def.flags && def.flags.gaugeUp ? 23 : 15));
     if (mv.status && !def.status && !(def.flags && def.flags.immune) && def.hp > 0 && Math.random() < 0.3){
-      def.status = mv.status; def.statusTurns = 2;
+      def.status = mv.status;
+      def.statusTurns = mv.status === 'こんらん' ? 3 : (mv.status === 'のろい' || mv.status === 'やどりぎ') ? 4 : 2;
       log.push(def.name + 'は' + mv.status + 'になった！');
     }
     if (def.hp <= 0){ def.hp = 0; def.fainted = true; log.push(def.name + 'は倒れた！'); }
@@ -221,10 +275,18 @@ const FIREBASE_CONFIG = {
       }
     }
   }
-  function oStatusDamage(f, log){
-    if (!f.fainted && (f.status === 'どく' || f.status === 'やけど')){
-      const d = Math.max(1, Math.floor(f.maxHp / (f.status === 'どく' ? 8 : 16)));
+  function oStatusDamage(f, log, foe){
+    if (!f.fainted && (f.status === 'どく' || f.status === 'やけど' || f.status === 'のろい' || f.status === 'やどりぎ')){
+      const d = Math.max(1, Math.floor(f.maxHp / (f.status === 'どく' || f.status === 'のろい' ? 8 : 16)));
       f.hp -= d; log.push(f.name + 'は' + f.status + 'のダメージを受けた');
+      if (f.status === 'やどりぎ' && foe && !foe.fainted && f.hp > 0){
+        foe.hp = Math.min(foe.maxHp, foe.hp + d);
+        log.push(foe.name + 'はやどりぎで回復した');
+      }
+      if (f.status === 'のろい' || f.status === 'やどりぎ'){
+        f.statusTurns--;
+        if (f.statusTurns <= 0 && f.hp > 0){ log.push(f.name + 'の' + f.status + 'が解けた'); f.status = null; }
+      }
       if (f.hp <= 0){ f.hp = 0; f.fainted = true; log.push(f.name + 'は倒れた！'); }
     }
     if (!f.fainted && f.flags && f.flags.regen && f.hp < f.maxHp){
@@ -236,6 +298,7 @@ const FIREBASE_CONFIG = {
   window.MT_ONLINE.oFighter = oFighter;
   window.MT_ONLINE.oAttack = oAttack;
   window.MT_ONLINE.oStatusDamage = oStatusDamage;
+  window.MT_ONLINE.oStageMult = oStageMult;
 
   function enableOnlineButtons(){
     // バトルメニューが表示中なら、ログイン状態に合わせて描き直す
@@ -445,7 +508,7 @@ const FIREBASE_CONFIG = {
   }
   function hpPanelO(f, cls, label){
     const pct = Math.max(0, Math.round(f.hp / f.maxHp * 100));
-    return '<div class="hp-panel ' + cls + '"><div>' + label + ' ' + f.name + ' Lv.' + f.level +
+    return '<div class="hp-panel ' + cls + '"><div>' + label + ' ' + (f.dname || f.name) + ' Lv.' + f.level +
       (f.status ? '<span class="status-tag">' + f.status + '</span>' : '') + '</div>' +
       '<div style="margin-top:2px">HP ' + Math.max(0, f.hp) + ' / ' + f.maxHp + '</div>' +
       '<div class="hp-bar"><i class="' + (pct <= 25 ? 'low' : '') + '" style="width:' + pct + '%"></i></div>' +
@@ -463,7 +526,7 @@ const FIREBASE_CONFIG = {
     if (d.status === 'done') return '<div class="detail-msg">' + (d.winner === (isHost ? 'host' : 'guest') ? '勝ちました！' : d.winner === 'coop' ? 'ボスを倒した！' : '負けてしまいました…') + '</div><button class="btn-3d btn-gold modal-close" id="o-exit">バトルメニューへ</button>';
     if (d.actions[myKey]) return '<div class="box-count">相手の入力を待っています…</div>';
     return '<div class="battle-actions">' +
-      f.moves.map((mv, i) => '<button class="btn-3d btn-blue" data-oact="move:' + i + '"' + (f.pp[i] <= 0 ? ' disabled' : '') + '>' + mv.name + '<br><small>PP ' + f.pp[i] + '/' + mv.pp + '</small></button>').join('') +
+      f.moves.map((mv, i) => '<button class="btn-3d btn-blue" data-oact="move:' + i + '"' + (f.pp[i] <= 0 ? ' disabled' : '') + '>' + mv.name + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + f.pp[i] + '/' + mv.pp + '</small></button>').join('') +
       '<button class="btn-3d btn-gold" data-oact="special"' + (f.gauge < 100 ? ' disabled' : '') + '>' + f.special.name + '（必殺技）</button>' +
       (d.mode === 'boss' ? '<button class="btn-3d btn-purple" data-oact="heal">回復アイテム（' + (save.items.heal || 0) + '）</button>' +
       '<button class="btn-3d btn-red" data-oact="revive">蘇生アイテム（' + (save.items.revive || 0) + '）</button>' : '') +
@@ -538,12 +601,13 @@ const FIREBASE_CONFIG = {
   }
   function resolveVersus(d, log){
     const H = d.teamH[d.iH], G = d.teamG[d.iG];
-    const order = (H.spd * (H.status === 'まひ' ? .5 : 1)) >= (G.spd * (G.status === 'まひ' ? .5 : 1))
+    const spdOf = f => f.spd * O.oStageMult(f, 'spd') * (f.status === 'まひ' ? .5 : 1);
+    const order = spdOf(H) >= spdOf(G)
       ? [['host', H, G], ['guest', G, H]] : [['guest', G, H], ['host', H, G]];
     for (const [key, att, def] of order){
       if (!att.fainted && !def.fainted) applyAction(att, def, d.actions[key], log, key === 'host' ? d.teamH : d.teamG);
     }
-    O.oStatusDamage(H, log); O.oStatusDamage(G, log);
+    O.oStatusDamage(H, log, G); O.oStatusDamage(G, log, H);
     if (G.fainted){ const n = d.teamG.findIndex(f => !f.fainted); if (n === -1){ d.status = 'done'; d.winner = 'host'; log.push('ホストの勝ち！'); } else { d.iG = n; log.push('相手は' + d.teamG[n].name + 'をくりだした！'); } }
     if (H.fainted){ const n = d.teamH.findIndex(f => !f.fainted); if (n === -1){ d.status = 'done'; d.winner = 'guest'; log.push('ゲストの勝ち！'); } else { d.iH = n; log.push('ホストは' + d.teamH[n].name + 'をくりだした！'); } }
   }
@@ -565,7 +629,7 @@ const FIREBASE_CONFIG = {
         O.oAttack(boss, f, mv, log);
       }
     }
-    O.oStatusDamage(d.pH.team[d.pH.idx], log); O.oStatusDamage(d.pG.team[d.pG.idx], log);
+    O.oStatusDamage(d.pH.team[d.pH.idx], log, boss); O.oStatusDamage(d.pG.team[d.pG.idx], log, boss);
     if (boss.fainted){ d.status = 'done'; d.winner = 'coop'; log.push('ボスを倒した！'); rewardBoss(); }
     else if (d.pH.team[d.pH.idx].fainted && d.pG.team[d.pG.idx].fainted){ d.status = 'done'; d.winner = 'boss'; log.push('全滅してしまった…'); }
   }
