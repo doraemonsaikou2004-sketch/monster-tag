@@ -509,6 +509,7 @@ const FIREBASE_CONFIG = {
   function hpPanelO(f, cls, label){
     const pct = Math.max(0, Math.round(f.hp / f.maxHp * 100));
     return '<div class="hp-panel ' + cls + '"><div>' + label + ' ' + (f.dname || f.name) + ' Lv.' + f.level +
+      '<span class="type-badge type-' + f.type + '" style="margin-left:6px">' + f.type + 'タイプ</span>' +
       (f.status ? '<span class="status-tag">' + f.status + '</span>' : '') + '</div>' +
       '<div style="margin-top:2px">HP ' + Math.max(0, f.hp) + ' / ' + f.maxHp + '</div>' +
       '<div class="hp-bar"><i class="' + (pct <= 25 ? 'low' : '') + '" style="width:' + pct + '%"></i></div>' +
