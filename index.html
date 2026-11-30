@@ -52,7 +52,7 @@
     background:repeating-conic-gradient(from 0deg, rgba(160,220,255,.7) 0deg 6deg, transparent 6deg 18deg);
     animation:titlerays 40s linear infinite; }
   @keyframes titlerays { to { transform:translate(-50%,-50%) rotate(360deg); } }
-  #title-screen > * { position:relative; z-index:1; }
+  #title-screen > *:not(.sparkle) { position:relative; z-index:1; }
   #title-screen.hidden { display:none; }
   .logo-title { font-size:44px; font-weight:900; letter-spacing:.04em; line-height:1.15; text-align:center;
     background:linear-gradient(90deg,#ff5f6d,#ffc371,#f9f871,#6ef3a5,#4fc3f7,#b388ff,#ff5f6d);
