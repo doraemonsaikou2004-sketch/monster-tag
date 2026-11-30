@@ -528,7 +528,7 @@ const FIREBASE_CONFIG = {
     if (d.actions[myKey]) return '<div class="box-count">相手の入力を待っています…</div>';
     return '<div class="battle-actions">' +
       f.moves.map((mv, i) => '<button class="btn-3d btn-blue" data-oact="move:' + i + '"' + (f.pp[i] <= 0 ? ' disabled' : '') + '>' + mv.name + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + f.pp[i] + '/' + mv.pp + '</small></button>').join('') +
-      '<button class="btn-3d btn-gold" data-oact="special"' + (f.gauge < 100 ? ' disabled' : '') + '>' + f.special.name + '（必殺技）</button>' +
+      '<button class="btn-3d btn-gold" data-oact="special"' + (f.gauge < 100 ? ' disabled' : '') + '>' + f.special.name + '（必殺技・威力160）</button>' +
       (d.mode === 'boss' ? '<button class="btn-3d btn-purple" data-oact="heal">回復アイテム（' + (save.items.heal || 0) + '）</button>' +
       '<button class="btn-3d btn-red" data-oact="revive">蘇生アイテム（' + (save.items.revive || 0) + '）</button>' : '') +
       '</div>';

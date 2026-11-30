@@ -433,7 +433,7 @@
       </div>
       <div class="gold-panel home-progress">
         <div class="panel-head">⭐ 進み具合</div>
-        <div class="prog-line">クリアしたステージ：<span id="home-progress">0</span> / 10</div>
+        <div class="prog-line">クリアしたステージ：<span id="home-progress">0</span> / <span id="home-progress-max">20</span></div>
         <div class="prog-line">無限回廊：<span id="home-tower">0</span> / 100階</div>
         <div class="prog-line">図鑑：<span id="home-zukan">0</span> / <span id="home-zukan-max">0</span>種</div>
       </div>
@@ -632,6 +632,8 @@
     hc.textContent = save.coins.toLocaleString();
     document.getElementById('home-moncount').textContent = save.monsters.length;
     document.getElementById('home-progress').textContent = save.clearedStages.length;
+    const pm = document.getElementById('home-progress-max');
+    if (pm) pm.textContent = STAGES.length;
     const tw = document.getElementById('home-tower');
     if (tw) tw.textContent = save.towerCleared || 0;
     const ownedSpecies = new Set(save.monsters.map(m => m.speciesId));
@@ -1249,7 +1251,17 @@
     { name:'ステージ7 森の奥地',       reward:30, team:[['kodama',15],['dokugumo',15],['kinokojijii',16]] },
     { name:'ステージ8 炎の火山',       reward:35, team:[['saramandon',18],['magumasuraimu',18],['homurakoma',20]] },
     { name:'ステージ9 氷結の神殿',     reward:40, team:[['kooriookami',22],['shirokumakkusu',24]] },
-    { name:'ステージ10 王者の間',      reward:50, team:[['kuromofu',26],['tsuchinoko',26],['raiteikurou',28]] }
+    { name:'ステージ10 王者の間',      reward:50, team:[['kuromofu',26],['tsuchinoko',26],['raiteikurou',28]] },
+    { name:'ステージ11 ときの砂漠',    reward:60, team:[['uroborosu',30],['minotaurosu',30],['goburinkingu',31]] },
+    { name:'ステージ12 くらやみ図書館', reward:70, team:[['nekuromansaa',32],['banshii',32],['zonbiarisu',33]] },
+    { name:'ステージ13 あらしの海',    reward:80, team:[['tiamato',34],['umibouzu',34],['maameido',33]] },
+    { name:'ステージ14 りゅうの谷',    reward:90, team:[['ifuriito',36],['magumagooremu',36],['jakkarukingu',37]] },
+    { name:'ステージ15 こおりの迷宮',  reward:100, team:[['fenriru',38],['banshii',38]] },
+    { name:'ステージ16 あくの実験室',  reward:110, team:[['mazaauirusu',40],['hekatonkeiru',40],['nekuromansaa',39]] },
+    { name:'ステージ17 てんくうの城',  reward:120, team:[['garuuda',42],['varukirii',42],['kirin',43]] },
+    { name:'ステージ18 ふかい海の底',  reward:140, team:[['shanburaa',44],['tiamato',44],['yamataorochi',45]] },
+    { name:'ステージ19 まおうの門',    reward:160, team:[['kinguhyakuashi',46],['supaidaakuiin',46],['behiimosu',47]] },
+    { name:'ステージ20 ラスボスの玉座', reward:200, team:[['bahamuuto',50],['shinryuu',50],['ketsuarukoatoru',50]] }
   ];
   // 技の性能は名前から決定的に決まる（回復系／状態異常つき／通常）
   // MOVE_POOL（技の教科書で覚える技）に名前があれば、その定義を優先する
@@ -1524,7 +1536,7 @@
       me.moves.map((mv, i) =>
         '<button class="btn-3d btn-blue" data-move="' + i + '"' + (me.pp[i] <= 0 ? ' disabled' : '') + '>' +
         mv.name + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + me.pp[i] + '/' + mv.pp + '</small></button>').join('') +
-      '<button class="btn-3d btn-gold" id="ba-special"' + (me.gauge < 100 ? ' disabled' : '') + '>' + me.special.name + '（必殺技）</button>' +
+      '<button class="btn-3d btn-gold" id="ba-special"' + (me.gauge < 100 ? ' disabled' : '') + '>' + me.special.name + '（必殺技・威力160）</button>' +
       '<button class="btn-3d btn-purple" id="ba-item">アイテム</button>' +
       '<button class="btn-3d btn-red" id="ba-switch">交代</button>' +
       '<button class="btn-3d btn-blue wide" id="ba-run">逃げる</button></div>';
@@ -1959,7 +1971,7 @@
         cur.moves.map((mv, i) =>
           '<button class="btn-3d btn-blue" data-vmove="' + i + '"' + (cur.pp[i] <= 0 ? ' disabled' : '') + '>' +
           mv.name + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + cur.pp[i] + '/' + mv.pp + '</small></button>').join('') +
-        '<button class="btn-3d btn-gold" id="v-special"' + (cur.gauge < 100 ? ' disabled' : '') + '>' + cur.special.name + '（必殺技）</button>' +
+        '<button class="btn-3d btn-gold" id="v-special"' + (cur.gauge < 100 ? ' disabled' : '') + '>' + cur.special.name + '（必殺技・威力160）</button>' +
         '<button class="btn-3d btn-red" id="v-switch">交代</button>' +
       '</div>';
     document.querySelectorAll('[data-vmove]').forEach(b =>
