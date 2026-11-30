@@ -174,6 +174,15 @@
   .box-cell:active { transform:scale(.94); }
   .box-cell img { width:100%; height:100%; object-fit:cover; display:block; }
   .zukan-unknown img { filter:brightness(0) opacity(.5); }
+  .win-mon { display:flex; gap:10px; align-items:center; background:rgba(10,18,44,.65); border:1px solid #3f66b0; border-radius:12px; padding:8px 10px; margin-top:8px; }
+  .win-mon img { width:52px; height:52px; object-fit:cover; border-radius:10px; }
+  .win-mon.lvup { border-color:#ffd94d; box-shadow:0 0 14px rgba(255,217,77,.55); }
+  .win-mon.lvup img { box-shadow:0 0 12px rgba(255,217,77,.8); }
+  .wm-info { flex:1; }
+  .wm-name { font-weight:900; font-size:14px; }
+  .wm-lv { color:#ffe082; }
+  .wm-up { margin-left:8px; color:#ffd94d; font-size:12px; animation:stfloat 1s ease-in-out infinite; }
+  .wm-exp { font-size:12px; color:#9fc2ff; margin-top:2px; }
   .lock-mark { position:absolute; right:3px; bottom:16px; font-size:11px; z-index:2; }
   .box-lv { position:absolute; left:0; right:0; bottom:0; padding:1px 4px; font-size:11px; font-weight:900;
     color:#fff; background:linear-gradient(180deg,transparent,rgba(0,0,0,.78) 45%); text-shadow:0 1px 2px #000; }
@@ -1769,6 +1778,79 @@
     showScreen('home');
     renderHome();
   }
+  // ===== 勝利時の経験値（相手の強さで変わる）＆演出 =====
+  const RANK_EXP = { E:14, D:22, C:36, B:58, A:95, S:160, Z:300 };
+  function expFromEnemies(enemies){
+    return enemies.reduce((sum, f) => sum + Math.round((RANK_EXP[f.sp[3]] || 14) * (0.6 + f.level / 12)), 0);
+  }
+  function applyPartyExp(expGain){
+    const snaps = [];
+    for (const f of B.mine){
+      if (!f.mon) continue;
+      const m = f.mon;
+      snaps.push({ mon: m, sp: f.sp, oldLevel: m.level, oldExp: m.exp });
+      m.affection = Math.min(100, (m.affection || 0) + 1);
+      m.exp += expGain;
+      while (m.level < 50 && m.exp >= expNeed(m.level)){
+        m.exp -= expNeed(m.level); m.level++;
+      }
+      const s = snaps[snaps.length - 1];
+      s.newLevel = m.level; s.newExp = m.exp;
+    }
+    return snaps;
+  }
+  function renderWinResult(titleHtml, expGain, snaps, backLabel, onBack){
+    const box = document.getElementById('battle-actions');
+    box.innerHTML =
+      '<div class="detail-msg">' + titleHtml + '</div>' +
+      '<div id="win-mons">' + snaps.map((s, i) =>
+        '<div class="win-mon" id="wm-' + i + '">' +
+          '<img src="assets/' + s.sp[0] + '.jpg" alt="">' +
+          '<div class="wm-info">' +
+            '<div class="wm-name">' + (s.mon.nickname || s.sp[1]) +
+              ' <span class="wm-lv">Lv.' + s.oldLevel + '</span>' +
+              '<span class="wm-up" style="display:none">レベルアップ！</span></div>' +
+            '<div class="exp-bar"><i style="width:' + Math.min(100, Math.round(s.oldExp / expNeed(s.oldLevel) * 100)) + '%"></i></div>' +
+            '<div class="wm-exp">経験値 +<span class="wm-gain">0</span></div>' +
+          '</div>' +
+        '</div>').join('') + '</div>' +
+      '<div style="font-size:11px;color:#9fc2ff;margin-top:4px">タップで演出をスキップ</div>' +
+      '<button class="btn-3d btn-gold modal-close" id="win-back">' + backLabel + '</button>';
+    document.getElementById('win-back').addEventListener('click', onBack);
+    const prog = s => s.newLevel >= 50 ? 50 : s.newLevel + s.newExp / expNeed(s.newLevel);
+    const oldProg = s => s.oldLevel >= 50 ? 50 : s.oldLevel + s.oldExp / expNeed(s.oldLevel);
+    const totalUp = snaps.reduce((a, s) => a + (s.newLevel - s.oldLevel), 0);
+    const dur = Math.min(2800, 900 + totalUp * 500);
+    let start = null, done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      snaps.forEach((s, i) => drawWinMon(i, s, prog(s), expGain));
+    };
+    const drawWinMon = (i, s, p, gainShown) => {
+      const el = document.getElementById('wm-' + i);
+      if (!el) return;
+      const lv = Math.min(50, Math.floor(p));
+      const frac = lv >= 50 ? 1 : Math.min(1, p - Math.floor(p));
+      el.querySelector('.wm-lv').textContent = 'Lv.' + lv;
+      el.querySelector('.exp-bar i').style.width = Math.round(frac * 100) + '%';
+      el.querySelector('.wm-gain').textContent = gainShown;
+      if (lv > s.oldLevel){
+        el.querySelector('.wm-up').style.display = '';
+        if (!el.classList.contains('lvup')){ el.classList.add('lvup'); se('levelup'); }
+      }
+    };
+    const tick = now => {
+      if (done) return;
+      if (!start) start = now;
+      const t = Math.min(1, (now - start) / dur);
+      const e = 1 - Math.pow(1 - t, 2);
+      snaps.forEach((s, i) => drawWinMon(i, s, oldProg(s) + (prog(s) - oldProg(s)) * e, Math.round(expGain * e)));
+      if (t < 1) requestAnimationFrame(tick);
+      else done = true;
+    };
+    requestAnimationFrame(tick);
+    box.addEventListener('click', finish);
+  }
   function winBattle(){
     B.phase = 'done';
     if (B.mode === 'tower'){
@@ -1777,24 +1859,12 @@
       const coins = frontier ? (floor >= 100 ? 1000 : 20 + floor * 2) : 1;
       if (frontier) save.towerCleared = floor;
       save.coins += coins;
-      const expGain = 25 + floor * 2;
-      let lvMsg = [];
-      for (const f of B.mine){
-        if (!f.mon) continue;
-        f.mon.affection = Math.min(100, (f.mon.affection || 0) + 1);
-        f.mon.exp += expGain;
-        while (f.mon.level < 50 && f.mon.exp >= expNeed(f.mon.level)){
-          f.mon.exp -= expNeed(f.mon.level); f.mon.level++;
-          lvMsg.push(f.mon.speciesId);
-        }
-      }
+      const expGain = expFromEnemies(B.enemy);
+      const snaps = applyPartyExp(expGain);
       persist(); refreshHeader(); renderBox();
-      const lvNames = [...new Set(lvMsg)].map(id => speciesById(id)[1]);
-      document.getElementById('battle-actions').innerHTML =
-        '<div class="detail-msg">勝利！ ' + floor + '階クリア！ ' + coins + '金貨獲得' + (frontier && floor < 100 ? '（次の階が開かれた）' : floor >= 100 ? '（無限回廊 制覇！）' : '') + '<br>' +
-        'パーティ全員に経験値 ' + expGain + (lvNames.length ? '<br>レベルアップ：' + lvNames.join('、') : '') + '</div>' +
-        '<button class="btn-3d btn-gold modal-close" id="win-back">ホームへ</button>';
-      document.getElementById('win-back').addEventListener('click', goHomeAfterBattle);
+      renderWinResult(
+        '勝利！ ' + floor + '階クリア！ ' + coins + '金貨獲得' + (frontier && floor < 100 ? '（次の階が開かれた）' : floor >= 100 ? '（無限回廊 制覇！）' : ''),
+        expGain, snaps, 'ホームへ', goHomeAfterBattle);
       return;
     }
     const stage = STAGES[B.stageIdx];
@@ -1802,24 +1872,12 @@
     const coins = first ? stage.reward : 1;
     if (first) save.clearedStages.push(B.stageIdx);
     save.coins += coins;
-    const expGain = 25 + (B.stageIdx + 1) * 8;
-    let lvMsg = [];
-    for (const f of B.mine){
-      if (!f.mon) continue;
-      f.mon.affection = Math.min(100, (f.mon.affection || 0) + 1);
-      f.mon.exp += expGain;
-      while (f.mon.level < 50 && f.mon.exp >= expNeed(f.mon.level)){
-        f.mon.exp -= expNeed(f.mon.level); f.mon.level++;
-        lvMsg.push(f.mon.speciesId);
-      }
-    }
+    const expGain = expFromEnemies(B.enemy);
+    const snaps = applyPartyExp(expGain);
     persist(); refreshHeader(); renderBox();
-    const lvNames = [...new Set(lvMsg)].map(id => speciesById(id)[1]);
-    document.getElementById('battle-actions').innerHTML =
-      '<div class="detail-msg">勝利！ ' + coins + 'コイン獲得（' + (first ? '初クリア' : '再クリア') + '）<br>' +
-      'パーティ全員に経験値 ' + expGain + (lvNames.length ? '<br>レベルアップ：' + lvNames.join('、') : '') + '</div>' +
-      '<button class="btn-3d btn-gold modal-close" id="win-back">バトルメニューへ</button>';
-    document.getElementById('win-back').addEventListener('click', () => { B = null; renderBattleMenu(); });
+    renderWinResult(
+      '勝利！ ' + coins + '金貨獲得（' + (first ? '初クリア' : '再クリア') + '）',
+      expGain, snaps, 'バトルメニューへ', () => { B = null; renderBattleMenu(); });
   }
   function loseBattle(){
     B.phase = 'done';

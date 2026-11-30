@@ -631,16 +631,18 @@ const FIREBASE_CONFIG = {
       }
     }
     O.oStatusDamage(d.pH.team[d.pH.idx], log, boss); O.oStatusDamage(d.pG.team[d.pG.idx], log, boss);
-    if (boss.fainted){ d.status = 'done'; d.winner = 'coop'; log.push('ボスを倒した！'); rewardBoss(); }
+    if (boss.fainted){ d.status = 'done'; d.winner = 'coop'; log.push('ボスを倒した！'); rewardBoss(boss); }
     else if (d.pH.team[d.pH.idx].fainted && d.pG.team[d.pG.idx].fainted){ d.status = 'done'; d.winner = 'boss'; log.push('全滅してしまった…'); }
   }
-  function rewardBoss(){
-    // 自分の参加モンスターに経験値、コイン100（各プレイヤーが自分の端末で受け取る）
+  function rewardBoss(boss){
+    // 自分の参加モンスターに経験値（ボスの強さに応じて）、コイン100（各プレイヤーが自分の端末で受け取る）
     save.coins += 100;
+    const RANK_EXP = { E:14, D:22, C:36, B:58, A:95, S:160, Z:300 };
+    const expGain = boss ? Math.round((RANK_EXP[boss.rank] || 58) * (0.6 + boss.level / 12)) : 80;
     for (const uid of myTeamSel){
       const m = save.monsters.find(x => x.uid === uid);
       if (!m) continue;
-      m.exp += 80; m.affection = Math.min(100, (m.affection || 0) + 2);
+      m.exp += expGain; m.affection = Math.min(100, (m.affection || 0) + 2);
       while (m.level < 50 && m.exp >= expNeed(m.level)){ m.exp -= expNeed(m.level); m.level++; }
     }
     persist();
