@@ -78,7 +78,10 @@ const FIREBASE_CONFIG = {
       await uploadSave();
       // フレンド検索用に自分のIDを公開ドキュメントへ
       await db.collection('players').doc(save.playerId).set({
-        uid: u.uid, name: save.name, iconSpecies: save.iconSpecies, updatedAt: Date.now()
+        uid: u.uid, name: save.name, iconSpecies: save.iconSpecies, updatedAt: Date.now(),
+        monsterCount: save.monsters.length, clearedCount: (save.clearedStages || []).length,
+        comment: (save.profile && save.profile.comment) || '',
+        favorites: (save.profile && save.profile.favorites) || []
       }, { merge: true });
     } catch(e){ console.warn('sync failed', e); }
   }
@@ -91,7 +94,10 @@ const FIREBASE_CONFIG = {
         saveJson: JSON.stringify(save), updatedAt: save.cloudUpdatedAt
       }, { merge: true });
       await db.collection('players').doc(save.playerId).set({
-        uid: user.uid, name: save.name, iconSpecies: save.iconSpecies, updatedAt: Date.now()
+        uid: user.uid, name: save.name, iconSpecies: save.iconSpecies, updatedAt: Date.now(),
+        monsterCount: save.monsters.length, clearedCount: (save.clearedStages || []).length,
+        comment: (save.profile && save.profile.comment) || '',
+        favorites: (save.profile && save.profile.favorites) || []
       }, { merge: true });
     } catch(e){ console.warn('upload failed', e); }
   }
@@ -122,11 +128,16 @@ const FIREBASE_CONFIG = {
     const st = statOf(sp, level);
     const bonus = mon ? mon.bonus : {hp:0, atk:0, def:0, spd:0};
     const maxHp = st.hp + (bonus.hp || 0);
+    const fl = abilityFlagsOf(sp);
+    let def = st.def + (bonus.def || 0);
+    let spd = st.spd + (bonus.spd || 0);
+    if (fl.sturdy) def = Math.floor(def * 1.12);
+    if (fl.swift) spd = Math.floor(spd * 1.15);
     return { speciesId: sp[0], name: sp[1], type: sp[2], rank: sp[3], level,
-      maxHp, hp: maxHp, atk: st.atk + (bonus.atk || 0), def: st.def + (bonus.def || 0), spd: st.spd + (bonus.spd || 0),
+      maxHp, hp: maxHp, atk: st.atk + (bonus.atk || 0), def, spd,
       moves: [0, 1].map(i => { const ms = moveSpecOf(sp, i); return { name: ms.name, kind: ms.kind, power: ms.power, pp: ms.pp, status: ms.status || null }; }),
       pp: [0, 1].map(i => moveSpecOf(sp, i).pp),
-      special: { name: sp[6], power: 160 }, gauge: 0, status: null, statusTurns: 0, fainted: false, uid: mon ? mon.uid : 0 };
+      special: { name: sp[6], power: 160 }, gauge: 0, status: null, statusTurns: 0, fainted: false, uid: mon ? mon.uid : 0, flags: fl };
   }
   // data.js の moveSpec は本体スクリプト内にあるため、同じ規則で再計算する
   function moveSpecOf(sp, idx){
@@ -150,6 +161,8 @@ const FIREBASE_CONFIG = {
       : (TYPE_CHART[def.type] || []).includes(att.type) ? 0.75 : 1;
     let dmg = Math.floor(((2 * att.level / 5 + 2) * power * att.atk / def.def) / 50) + 2;
     if (att.status === 'やけど') dmg = Math.floor(dmg * 0.7);
+    if (def.flags && def.flags.intimidate) dmg = Math.floor(dmg * 0.9);
+    if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.1);
     return { dmg: Math.max(1, Math.floor(dmg * mult * (0.85 + Math.random() * 0.15))), mult };
   }
   function oAttack(att, def, mv, log){
@@ -170,22 +183,54 @@ const FIREBASE_CONFIG = {
       att.gauge = Math.min(100, att.gauge + 15);
       return;
     }
+    if (def.flags && def.flags.evade && Math.random() < 0.1){
+      log.push(att.name + 'の' + mv.name + '！ しかし' + def.name + 'は攻撃をかわした！');
+      att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 30 : 20));
+      return;
+    }
     const { dmg, mult } = oDamage(att, def, mv.power);
     def.hp -= dmg;
     log.push(att.name + 'の' + mv.name + '！ ' + def.name + 'に' + dmg + 'ダメージ' + (mult > 1 ? '（効果ばつぐん！）' : mult < 1 ? '（いまひとつ…）' : ''));
-    att.gauge = Math.min(100, att.gauge + 25);
-    def.gauge = Math.min(100, def.gauge + 15);
-    if (mv.status && !def.status && def.hp > 0 && Math.random() < 0.3){
+    att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 38 : 25));
+    def.gauge = Math.min(100, def.gauge + (def.flags && def.flags.gaugeUp ? 23 : 15));
+    if (mv.status && !def.status && !(def.flags && def.flags.immune) && def.hp > 0 && Math.random() < 0.3){
       def.status = mv.status; def.statusTurns = 2;
       log.push(def.name + 'は' + mv.status + 'になった！');
     }
     if (def.hp <= 0){ def.hp = 0; def.fainted = true; log.push(def.name + 'は倒れた！'); }
+    if (att.hp > 0 && !att.fainted){
+      if (att.flags && att.flags.drain){
+        const rec = Math.max(1, Math.floor(dmg * 0.3));
+        att.hp = Math.min(att.maxHp, att.hp + rec);
+        log.push(att.name + 'は体力を吸収した！');
+      }
+      let reflect = 0;
+      if (def.flags && def.flags.thorns) reflect += Math.max(1, Math.floor(def.maxHp / 16));
+      if (def.flags && def.flags.counter && def.hp > 0) reflect += Math.max(1, Math.floor(dmg * 0.1));
+      if (reflect > 0){
+        att.hp -= reflect;
+        log.push(att.name + 'は反動で' + reflect + 'ダメージを受けた');
+        if (att.hp <= 0){ att.hp = 0; att.fainted = true; log.push(att.name + 'は倒れた！'); }
+      }
+      if (att.hp > 0 && !att.status && !(att.flags && att.flags.immune) && def.flags){
+        let cs = null;
+        if (def.flags.contactPoison && Math.random() < 0.25) cs = 'どく';
+        else if (def.flags.contactBurn && Math.random() < 0.25) cs = 'やけど';
+        else if (def.flags.contactSpore && Math.random() < 0.2) cs = 'ねむり';
+        if (cs){ att.status = cs; att.statusTurns = 2; log.push(att.name + 'は' + cs + 'になった！'); }
+      }
+    }
   }
   function oStatusDamage(f, log){
     if (!f.fainted && (f.status === 'どく' || f.status === 'やけど')){
       const d = Math.max(1, Math.floor(f.maxHp / (f.status === 'どく' ? 8 : 16)));
       f.hp -= d; log.push(f.name + 'は' + f.status + 'のダメージを受けた');
       if (f.hp <= 0){ f.hp = 0; f.fainted = true; log.push(f.name + 'は倒れた！'); }
+    }
+    if (!f.fainted && f.flags && f.flags.regen && f.hp < f.maxHp){
+      const rec = Math.max(1, Math.floor(f.maxHp / 16));
+      f.hp = Math.min(f.maxHp, f.hp + rec);
+      log.push(f.name + 'は少し回復した');
     }
   }
   window.MT_ONLINE.oFighter = oFighter;
@@ -206,6 +251,28 @@ const FIREBASE_CONFIG = {
   if (!O || !O.enabled) return;
   let roomCode = null, roomRef = null, unsub = null, isHost = false, mode = 'versus';
   let myTeamSel = [];
+  let hbTimer = null, pickSort = 'level', roomGone = false;
+
+  function stopHeartbeat(){ if (hbTimer){ clearInterval(hbTimer); hbTimer = null; } }
+  function startHeartbeat(){
+    stopHeartbeat();
+    hbTimer = setInterval(() => {
+      if (!roomRef) return;
+      const upd = {}; upd[isHost ? 'seenH' : 'seenG'] = Date.now();
+      roomRef.update(upd).catch(() => {});
+    }, 5000);
+  }
+  function cleanupRoom(){
+    stopHeartbeat();
+    if (unsub){ unsub(); unsub = null; }
+    if (roomRef && isHost) roomRef.delete().catch(() => {});
+    roomRef = null; roomCode = null;
+  }
+  function exitToMenu(){
+    cleanupRoom();
+    if (window.MT_renderBattleMenu) window.MT_renderBattleMenu();
+    else location.reload();
+  }
 
   function root(){ return document.getElementById('battle-root'); }
   function code6(){ const c = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
@@ -216,13 +283,18 @@ const FIREBASE_CONFIG = {
       '<div class="gold-panel" style="padding:16px;text-align:center">' +
       '<div style="font-size:19px;font-weight:900">' + (m === 'versus' ? 'オンライン対戦' : 'オンライン協力ボス戦') + '</div>' +
       '<button class="btn-3d btn-gold modal-close" id="ol-create">ルームを作る</button>' +
+      (m === 'versus' ? '<button class="btn-3d btn-purple modal-close" id="ol-quick">ランダムマッチ（すぐ対戦）</button>' : '') +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
       '<input id="ol-code" type="text" placeholder="ルームコード" style="flex:1;text-transform:uppercase;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:800">' +
       '<button class="btn-3d btn-blue" id="ol-join" style="padding:8px 16px">参加</button></div>' +
       '<div id="ol-msg"></div>' +
       '<button class="btn-3d btn-blue modal-close" id="ol-back">もどる</button></div>';
-    document.getElementById('ol-back').addEventListener('click', () => location.reload());
+    document.getElementById('ol-back').addEventListener('click', () => {
+      if (window.MT_renderBattleMenu) window.MT_renderBattleMenu(); else location.reload();
+    });
     document.getElementById('ol-create').addEventListener('click', () => pickTeam(true));
+    const quickBtn = document.getElementById('ol-quick');
+    if (quickBtn) quickBtn.addEventListener('click', () => pickTeam('quick'));
     document.getElementById('ol-join').addEventListener('click', () => {
       const v = document.getElementById('ol-code').value.trim().toUpperCase();
       if (v.length !== 6) return msg('コードは6文字です', true);
@@ -236,14 +308,31 @@ const FIREBASE_CONFIG = {
   function pickTeam(host, joinCode){
     myTeamSel = [];
     const need = mode === 'versus' ? 3 : 1;
+    const sorted = window.MT_sortMonsters ? window.MT_sortMonsters(save.monsters, pickSort) : save.monsters;
     root().innerHTML =
       '<div class="box-count">自分の' + (mode === 'versus' ? '3体' : '1体') + 'を選んでね（' + '0/' + need + '）</div>' +
-      '<div class="party-pick">' + save.monsters.map(m => {
+      '<div style="margin-top:8px"><select id="opick-sort">' + (window.MT_SORT_OPTIONS || '') + '</select></div>' +
+      '<div class="party-pick">' + sorted.map(m => {
         const sp = speciesById(m.speciesId);
         return '<div class="box-cell" data-opick="' + m.uid + '"><img src="assets/' + sp[0] + '.jpg" alt="">' +
           '<span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span><span class="box-lv">Lv.' + m.level + '</span></div>';
       }).join('') + '</div>' +
-      '<button class="btn-3d btn-gold modal-close" id="opick-go" disabled>決定</button>';
+      '<button class="btn-3d btn-gold modal-close" id="opick-go" disabled>決定</button>' +
+      '<button class="btn-3d btn-blue modal-close" id="opick-back">もどる</button>';
+    const sortSel = document.getElementById('opick-sort');
+    if (sortSel){
+      sortSel.value = pickSort;
+      sortSel.addEventListener('change', e => {
+        pickSort = e.target.value;
+        const keep = myTeamSel.slice();
+        pickTeam(host, joinCode);
+        myTeamSel = keep;
+        root().querySelectorAll('[data-opick]').forEach(c => c.classList.toggle('picked', myTeamSel.includes(Number(c.dataset.opick))));
+        root().querySelector('.box-count').textContent = '自分の' + (mode === 'versus' ? '3体' : '1体') + 'を選んでね（' + myTeamSel.length + '/' + need + '）';
+        document.getElementById('opick-go').disabled = myTeamSel.length !== need;
+      });
+    }
+    document.getElementById('opick-back').addEventListener('click', () => O.openOnlineLobby(mode));
     root().querySelectorAll('[data-opick]').forEach(c => c.addEventListener('click', () => {
       const uid = Number(c.dataset.opick);
       const i = myTeamSel.indexOf(uid);
@@ -254,8 +343,23 @@ const FIREBASE_CONFIG = {
       document.getElementById('opick-go').disabled = myTeamSel.length !== need;
     }));
     document.getElementById('opick-go').addEventListener('click', () => {
-      if (host) createRoom(); else joinRoom(joinCode);
+      if (host === 'quick') quickJoinOrCreate();
+      else if (host) createRoom(false);
+      else joinRoom(joinCode);
     });
+  }
+  async function quickJoinOrCreate(){
+    if (!O.ready) return msg('ログイン中です…少し待ってね', true);
+    try {
+      const qs = await O.db.collection('rooms')
+        .where('quick', '==', true).where('status', '==', 'waiting')
+        .orderBy('createdAt').limit(5).get();
+      for (const doc of qs.docs){
+        const d = doc.data();
+        if (d.host && d.host.uid !== O.uid){ joinRoom(doc.id); return; }
+      }
+    } catch (e) { /* クエリ失敗時は自分がホストになる */ }
+    createRoom(true);
   }
   function myFighters(){
     return myTeamSel.map(uid => {
@@ -266,12 +370,12 @@ const FIREBASE_CONFIG = {
   const BOSSES = [
     { id:'raiteikurou', level:30 }, { id:'rivaiasan', level:32 }, { id:'gaiagooremu', level:34 }, { id:'sekaiju', level:36 }
   ];
-  async function createRoom(){
+  async function createRoom(quick){
     if (!O.ready) return msg('ログイン中です…少し待ってね', true);
-    roomCode = code6(); isHost = true;
+    roomCode = code6(); isHost = true; roomGone = false;
     roomRef = O.db.collection('rooms').doc(roomCode);
     const me = { uid: O.uid, name: save.name, playerId: save.playerId };
-    const data = { mode, status:'waiting', host: me, guest: null, log:['ルームが作られました'], createdAt: Date.now() };
+    const data = { mode, status:'waiting', host: me, guest: null, quick: !!quick, seenH: Date.now(), seenG: null, log:['ルームが作られました'], createdAt: Date.now() };
     if (mode === 'versus'){ data.teamH = myFighters(); data.teamG = null; data.iH = 0; data.iG = 0; data.actions = { host:null, guest:null }; data.winner = null; }
     else {
       const b = BOSSES[Math.floor(Math.random() * BOSSES.length)];
@@ -282,31 +386,59 @@ const FIREBASE_CONFIG = {
     }
     await roomRef.set(data);
     watchRoom();
+    startHeartbeat();
     root().innerHTML = '<div class="gold-panel" style="padding:22px;text-align:center">' +
-      '<div style="font-size:15px;color:#cfe0ff">ルームコード</div>' +
-      '<div style="font-size:34px;font-weight:900;letter-spacing:4px;color:#ffd94d">' + roomCode + '</div>' +
-      '<div style="font-size:13px;margin-top:8px">相手が参加するのを待っています…</div></div>';
+      (quick
+        ? '<div style="font-size:19px;font-weight:900">マッチング中…</div>' +
+          '<div style="font-size:13px;margin-top:8px">対戦相手を探しています…</div>'
+        : '<div style="font-size:15px;color:#cfe0ff">ルームコード</div>' +
+          '<div style="font-size:34px;font-weight:900;letter-spacing:4px;color:#ffd94d">' + roomCode + '</div>' +
+          '<div style="font-size:13px;margin-top:8px">相手が参加するのを待っています…</div>') +
+      '<button class="btn-3d btn-blue modal-close" id="ol-cancel">やめる（もどる）</button></div>';
+    document.getElementById('ol-cancel').addEventListener('click', exitToMenu);
   }
   async function joinRoom(code){
     if (!O.ready) return;
-    roomCode = code; isHost = false;
+    roomCode = code; isHost = false; roomGone = false;
     roomRef = O.db.collection('rooms').doc(code);
     const snap = await roomRef.get();
     if (!snap.exists){ root().innerHTML = ''; O.openOnlineLobby(mode); return msg2('そのルームは見つかりませんでした'); }
     const d = snap.data();
     if (d.status !== 'waiting'){ root().innerHTML = ''; O.openOnlineLobby(mode); return msg2('そのルームはもう始まっています'); }
     const me = { uid: O.uid, name: save.name, playerId: save.playerId };
-    if (d.mode === 'versus') await roomRef.update({ guest: me, teamG: myFighters(), status:'fighting', log:['対戦開始！'] });
-    else await roomRef.update({ guest: me, pG: { team: myFighters(), idx: 0 }, status:'fighting', log:['協力ボス戦開始！'] });
+    if (d.mode === 'versus') await roomRef.update({ guest: me, teamG: myFighters(), status:'fighting', seenG: Date.now(), log:['対戦開始！'] });
+    else await roomRef.update({ guest: me, pG: { team: myFighters(), idx: 0 }, status:'fighting', seenG: Date.now(), log:['協力ボス戦開始！'] });
     watchRoom();
+    startHeartbeat();
   }
   function msg2(t){ const el = document.getElementById('ol-msg'); if (el) el.innerHTML = '<div class="detail-msg err" style="margin-top:8px">' + t + '</div>'; }
 
   function watchRoom(){
     if (unsub) unsub();
     unsub = roomRef.onSnapshot(snap => {
-      if (!snap.exists) return;
+      if (!snap.exists){
+        if (!roomGone){
+          roomGone = true;
+          stopHeartbeat();
+          root().innerHTML = '<div class="gold-panel" style="padding:22px;text-align:center">' +
+            '<div style="font-size:16px;font-weight:900">ルームが解散しました</div>' +
+            '<button class="btn-3d btn-gold modal-close" id="ol-gone">バトルメニューへ</button></div>';
+          document.getElementById('ol-gone').addEventListener('click', exitToMenu);
+        }
+        return;
+      }
       const d = snap.data();
+      if (d.status === 'fighting'){
+        const foeSeen = isHost ? d.seenG : d.seenH;
+        if (foeSeen && Date.now() - foeSeen > 25000){
+          stopHeartbeat();
+          root().innerHTML = '<div class="gold-panel" style="padding:22px;text-align:center">' +
+            '<div style="font-size:16px;font-weight:900">相手の接続が切れたみたいです</div>' +
+            '<button class="btn-3d btn-gold modal-close" id="ol-disc">バトルメニューへ</button></div>';
+          document.getElementById('ol-disc').addEventListener('click', exitToMenu);
+          return;
+        }
+      }
       if (d.status === 'fighting' || d.status === 'done') renderRoom(d);
       if (isHost && d.status === 'fighting') maybeResolve(d);
     });
@@ -328,7 +460,7 @@ const FIREBASE_CONFIG = {
   }
   function actionButtons(d, f){
     const myKey = isHost ? 'host' : 'guest';
-    if (d.status === 'done') return '<div class="detail-msg">' + (d.winner === (isHost ? 'host' : 'guest') ? '勝ちました！' : d.winner === 'coop' ? 'ボスを倒した！' : '負けてしまいました…') + '</div><button class="btn-3d btn-gold modal-close" onclick="location.reload()">バトルメニューへ</button>';
+    if (d.status === 'done') return '<div class="detail-msg">' + (d.winner === (isHost ? 'host' : 'guest') ? '勝ちました！' : d.winner === 'coop' ? 'ボスを倒した！' : '負けてしまいました…') + '</div><button class="btn-3d btn-gold modal-close" id="o-exit">バトルメニューへ</button>';
     if (d.actions[myKey]) return '<div class="box-count">相手の入力を待っています…</div>';
     return '<div class="battle-actions">' +
       f.moves.map((mv, i) => '<button class="btn-3d btn-blue" data-oact="move:' + i + '"' + (f.pp[i] <= 0 ? ' disabled' : '') + '>' + mv.name + '<br><small>PP ' + f.pp[i] + '/' + mv.pp + '</small></button>').join('') +
@@ -338,6 +470,8 @@ const FIREBASE_CONFIG = {
       '</div>';
   }
   function bindActions(d){
+    const exitBtn = document.getElementById('o-exit');
+    if (exitBtn) exitBtn.addEventListener('click', exitToMenu);
     root().querySelectorAll('[data-oact]').forEach(b => b.addEventListener('click', async () => {
       const v = b.dataset.oact;
       const myKey = isHost ? 'host' : 'guest';
@@ -442,7 +576,7 @@ const FIREBASE_CONFIG = {
       const m = save.monsters.find(x => x.uid === uid);
       if (!m) continue;
       m.exp += 80; m.affection = Math.min(100, (m.affection || 0) + 2);
-      while (m.level < 100 && m.exp >= expNeed(m.level)){ m.exp -= expNeed(m.level); m.level++; }
+      while (m.level < 50 && m.exp >= expNeed(m.level)){ m.exp -= expNeed(m.level); m.level++; }
     }
     persist();
     if (O.uploadSave) O.uploadSave();
