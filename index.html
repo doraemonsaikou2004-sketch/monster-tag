@@ -58,7 +58,7 @@
       radial-gradient(ellipse at 50% 115%, rgba(190,110,255,.18), transparent 55%),
       radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px),
       linear-gradient(180deg,#47123a 0%,#2b0a26 50%,#12040f 100%); background-size:auto,auto,auto,26px 26px,auto; }
-  .fav-row { display:flex; gap:10px; margin-top:8px; }
+  .fav-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
   .tower-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:10px; }
   .tower-cell { padding:8px 4px; text-align:center; cursor:pointer; }
   .tower-cell img { width:52px; height:52px; object-fit:cover; border-radius:10px; }
@@ -70,7 +70,9 @@
   .preset-del { padding:6px 8px !important; font-size:12px !important; }
   .fav-card { flex:1; text-align:center; }
   .fav-card img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:14px; border:2px solid #ffd94d; box-shadow:0 0 14px rgba(255,217,77,.35); }
-  .fav-name { font-weight:900; font-size:13px; margin-top:5px; }
+  .fav-name { font-weight:900; font-size:16px; margin-top:6px; }
+  #home-favs-panel .panel-head { font-size:19px; }
+  .fav-card img { border-width:3px; box-shadow:0 0 22px rgba(255,217,77,.55); }
   .fav-sub { font-size:11px; color:#9fc2ff; }
 
   /* ===== 共通パーツ ===== */
@@ -790,6 +792,8 @@
     // バトルメニューを表示中なら、ログイン状態に合わせて描き直す（オンライン開放の反映）
     if (name === 'battle' && !battleLocked()) renderBattleMenu();
     if (name === 'home') renderHome();
+    if (name === 'fusion') renderFusion();
+    if (name === 'monsters') renderBox();
     if (name === 'others') refreshLoginBtn();
     // 画面ごとにBGMを切り替える（再生が始まっている時だけ）
     if (typeof bgmTimer !== 'undefined' && bgmTimer){
@@ -1236,6 +1240,18 @@
     { key:'expL', name:'経験値の書（大）', exp:6000 }
   ];
   let expSel = { expS:1, expM:1, expL:1 };
+  let trainSel = { train:1, trainAtk:1, trainDef:1, trainSpd:1, trainHp:1, snack:1 };
+  function trainStepper(key){
+    const own = save.items[key] || 0;
+    const sel = Math.min(trainSel[key], Math.max(own, 1));
+    return '<div class="stepper">' +
+      '<button data-tact="minus" data-tkey="' + key + '">−</button>' +
+      '<span>' + sel + '</span>' +
+      '<button data-tact="plus" data-tkey="' + key + '">＋</button>' +
+      '<button data-tact="all" data-tkey="' + key + '">全部</button>' +
+      '<button data-tact="min" data-tkey="' + key + '">1に戻す</button>' +
+    '</div>';
+  }
   function renderDetailActions(){
     const box = document.getElementById('detail-actions');
     if (!box || detailUid == null) return;
@@ -1262,15 +1278,18 @@
     '<div class="item-row">' +
       '<div class="item-info"><div>特訓アイテム</div><small>所持 ' + (save.items.train || 0) + '個 / 選んだ能力 +3</small></div>' +
       '<select id="train-stat"><option value="hp">HP</option><option value="atk">攻撃</option><option value="def">防御</option><option value="spd">速さ</option></select>' +
+      trainStepper('train') +
       '<button class="btn-3d btn-purple item-use" id="train-use"' + ((save.items.train || 0) === 0 ? ' disabled' : '') + '>使う</button>' +
     '</div>' +
     [['trainAtk','特訓の書・攻撃','atk','攻撃'],['trainDef','特訓の書・防御','def','防御'],['trainSpd','特訓の書・スピード','spd','スピード'],['trainHp','特訓の書・体力','hp','HP']].map(([key, nm, stat, label]) =>
       '<div class="item-row">' +
         '<div class="item-info"><div>' + nm + '</div><small>所持 ' + (save.items[key] || 0) + '個 / ' + label + ' +8</small></div>' +
+        trainStepper(key) +
         '<button class="btn-3d btn-purple item-use" data-book="' + key + '" data-stat="' + stat + '"' + ((save.items[key] || 0) === 0 ? ' disabled' : '') + '>使う</button>' +
       '</div>').join('') +
     '<div class="item-row">' +
       '<div class="item-info"><div>おやつ</div><small>所持 ' + (save.items.snack || 0) + '個 / なつき度 +5</small></div>' +
+      trainStepper('snack') +
       '<button class="btn-3d btn-red item-use" id="snack-use"' + ((save.items.snack || 0) === 0 ? ' disabled' : '') + '>あげる</button>' +
     '</div>' +
     '<div class="item-row">' +
@@ -1288,6 +1307,14 @@
     box.querySelectorAll('button[data-book]').forEach(b => b.addEventListener('click', () => useStatBook(b.dataset.book, b.dataset.stat)));
     const snackBtn = document.getElementById('snack-use');
     if (snackBtn) snackBtn.addEventListener('click', useSnack);
+    box.querySelectorAll('button[data-tact]').forEach(b => b.addEventListener('click', () => {
+      const key = b.dataset.tkey, own = save.items[key] || 0;
+      if (b.dataset.tact === 'minus') trainSel[key] = Math.max(1, trainSel[key] - 1);
+      if (b.dataset.tact === 'plus') trainSel[key] = Math.min(Math.max(own, 1), trainSel[key] + 1);
+      if (b.dataset.tact === 'all') trainSel[key] = Math.max(own, 1);
+      if (b.dataset.tact === 'min') trainSel[key] = 1;
+      renderDetailActions();
+    }));
     box.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => {
       const key = b.dataset.key, own = save.items[key] || 0;
       if (b.dataset.act === 'minus') expSel[key] = Math.max(1, expSel[key] - 1);
@@ -1365,32 +1392,40 @@
   function useStatBook(key, stat){
     const m = save.monsters.find(x => x.uid === detailUid);
     if (!m || (save.items[key] || 0) <= 0) return;
-    save.items[key] -= 1;
+    const n = Math.min(trainSel[key] || 1, save.items[key] || 0);
+    if (n <= 0) return;
+    save.items[key] -= n;
     if (!m.bonus) m.bonus = { hp:0, atk:0, def:0, spd:0 };
-    m.bonus[stat] = (m.bonus[stat] || 0) + 8;
+    m.bonus[stat] = (m.bonus[stat] || 0) + 8 * n;
     persist();
     openDetail(detailUid);
     const names = { hp:'HP', atk:'攻撃', def:'防御', spd:'スピード' };
     const msg = document.getElementById('detail-msg');
-    if (msg) msg.innerHTML = '<div class="detail-msg">特訓の書を読んだ！ ' + names[stat] + 'が8上がった！</div>';
+    if (msg) msg.innerHTML = '<div class="detail-msg">特訓の書を' + n + '冊読んだ！ ' + names[stat] + 'が' + (8 * n) + '上がった！</div>';
   }
   function useTrainItem(){
     const m = save.monsters.find(x => x.uid === detailUid);
     if (!m || (save.items.train || 0) <= 0) return;
     const stat = document.getElementById('train-stat').value;
-    save.items.train -= 1;
-    m.bonus[stat] = (m.bonus[stat] || 0) + 3;
+    const n = Math.min(trainSel.train || 1, save.items.train || 0);
+    if (n <= 0) return;
+    save.items.train -= n;
+    m.bonus[stat] = (m.bonus[stat] || 0) + 3 * n;
     persist();
     openDetail(detailUid);
     const names = { hp:'HP', atk:'攻撃', def:'防御', spd:'速さ' };
     const msg = document.getElementById('detail-msg');
-    if (msg) msg.innerHTML = '<div class="detail-msg">特訓した！ ' + names[stat] + 'が3上がった！</div>';
+    if (msg) msg.innerHTML = '<div class="detail-msg">' + n + '回特訓した！ ' + names[stat] + 'が' + (3 * n) + '上がった！</div>';
   }
   function useSnack(){
     const m = save.monsters.find(x => x.uid === detailUid);
     if (!m || (save.items.snack || 0) <= 0) return;
-    save.items.snack -= 1;
-    m.affection = Math.min(100, (m.affection || 0) + 5);
+    const need = Math.ceil((100 - (m.affection || 0)) / 5);
+    const msg0 = document.getElementById('detail-msg');
+    if (need <= 0){ if (msg0) msg0.innerHTML = '<div class="detail-msg">なつき度はもうMAXだよ</div>'; return; }
+    const n = Math.min(trainSel.snack || 1, save.items.snack || 0, need);
+    save.items.snack -= n;
+    m.affection = Math.min(100, (m.affection || 0) + 5 * n);
     persist();
     openDetail(detailUid);
     const msg = document.getElementById('detail-msg');
@@ -3151,10 +3186,11 @@
       if (TYPE_CHART[d].includes(a)) return '<td style="background:#5c1d1d;color:#ffb6b6;font-weight:900;font-size:20px;padding:9px 2px;border:1px solid #3a4a75">✕</td>';
       return '<td style="color:#8fa8d8;font-size:17px;padding:9px 2px;border:1px solid #3a4a75">－</td>';
     };
+    const pill = t => '<span style="display:inline-block;font-weight:900;font-size:15px;padding:4px 9px;border-radius:999px;background:' + TYPE_COLORS[t] + ';color:' + (['電気','氷','岩'].includes(t) ? '#241a4d' : '#ffffff') + ';text-shadow:' + (['電気','氷','岩'].includes(t) ? 'none' : '0 1px 2px rgba(0,0,0,.45)') + '">' + t + '</span>';
     const matrix =
       '<div style="margin-top:8px"><table style="border-collapse:collapse;width:100%;table-layout:fixed;text-align:center;font-size:15px">' +
-      '<tr><th style="padding:6px 2px;font-size:12px;color:#9fc2ff;border:1px solid #3a4a75">攻撃＼防御</th>' + types.map(d => '<th style="padding:6px 2px;border:1px solid #3a4a75"><span class="type-badge type-' + d + '" style="font-size:14px;padding:3px 8px">' + d + '</span></th>').join('') + '</tr>' +
-      types.map(a => '<tr><th style="padding:6px 2px;border:1px solid #3a4a75"><span class="type-badge type-' + a + '" style="font-size:14px;padding:3px 8px">' + a + '</span></th>' + types.map(d => cell(a, d)).join('') + '</tr>').join('') +
+      '<tr><th style="padding:6px 2px;font-size:12px;color:#9fc2ff;border:1px solid #3a4a75">攻撃＼防御</th>' + types.map(d => '<th style="padding:6px 1px;border:1px solid #3a4a75">' + pill(d) + '</th>').join('') + '</tr>' +
+      types.map(a => '<tr><th style="padding:6px 1px;border:1px solid #3a4a75">' + pill(a) + '</th>' + types.map(d => cell(a, d)).join('') + '</tr>').join('') +
       '</table></div>' +
       '<div style="font-size:13px;color:#cfe0ff;margin-top:8px">◎＝強い（ダメージ1.5倍）　✕＝弱い（0.75倍）　－＝ふつう（1倍）</div>';
     return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
