@@ -13,7 +13,9 @@ const MOVE_POOL = {
     { name:'焦がし煙', kind:'status', effect:'やけど' },
     { name:'呪いの業火', kind:'status', effect:'のろい' },
     { name:'鼓舞の炎', kind:'stat', stat:'atk', dir:'up', target:'self' },
-    { name:'目くらましの煙', kind:'stat', stat:'spd', dir:'down', target:'foe' }
+    { name:'目くらましの煙', kind:'stat', stat:'spd', dir:'down', target:'foe' },
+    { name:'闘志爆発', kind:'stat', stat:'atk', dir:'up', target:'self', amount:2 },
+    { name:'威圧の咆哮', kind:'stat', stat:'atk', dir:'down', target:'foe', amount:2 }
   ],
   '水': [
     { name:'激流アタック', kind:'damage', power:90 },
@@ -21,7 +23,9 @@ const MOVE_POOL = {
     { name:'生命の雫', kind:'status', effect:'やどりぎ' },
     { name:'凍てつく霧', kind:'status', effect:'こおり' },
     { name:'潮流ガード', kind:'stat', stat:'def', dir:'up', target:'self' },
-    { name:'冷水シャワー', kind:'stat', stat:'atk', dir:'down', target:'foe' }
+    { name:'冷水シャワー', kind:'stat', stat:'atk', dir:'down', target:'foe' },
+    { name:'深海の闘志', kind:'stat', stat:'atk', dir:'up', target:'self', amount:2 },
+    { name:'渦巻く重圧', kind:'stat', stat:'def', dir:'down', target:'foe', amount:2 }
   ],
   '草': [
     { name:'大樹の鞭', kind:'damage', power:90 },
@@ -29,7 +33,9 @@ const MOVE_POOL = {
     { name:'やどりぎの種', kind:'status', effect:'やどりぎ' },
     { name:'眠りの花粉', kind:'status', effect:'ねむり' },
     { name:'毒の蔦', kind:'status', effect:'どく' },
-    { name:'光合成', kind:'stat', stat:'def', dir:'up', target:'self' }
+    { name:'光合成', kind:'stat', stat:'def', dir:'up', target:'self' },
+    { name:'森の闘志', kind:'stat', stat:'atk', dir:'up', target:'self', amount:2 },
+    { name:'蔦の重縛', kind:'stat', stat:'spd', dir:'down', target:'foe', amount:2 }
   ],
   '電気': [
     { name:'雷鳴クラッシュ', kind:'damage', power:95 },
@@ -37,7 +43,9 @@ const MOVE_POOL = {
     { name:'しびれ電波', kind:'status', effect:'まひ' },
     { name:'混乱電波', kind:'status', effect:'こんらん' },
     { name:'チャージ', kind:'stat', stat:'atk', dir:'up', target:'self' },
-    { name:'電磁ジャミング', kind:'stat', stat:'spd', dir:'down', target:'foe' }
+    { name:'電磁ジャミング', kind:'stat', stat:'spd', dir:'down', target:'foe' },
+    { name:'超電圧ブースト', kind:'stat', stat:'atk', dir:'up', target:'self', amount:2 },
+    { name:'磁力クラッシュ', kind:'stat', stat:'def', dir:'down', target:'foe', amount:2 }
   ],
   '氷': [
     { name:'氷結ブレード', kind:'damage', power:95 },
@@ -45,7 +53,9 @@ const MOVE_POOL = {
     { name:'凍れる吐息', kind:'status', effect:'こおり' },
     { name:'呪いの吹雪', kind:'status', effect:'のろい' },
     { name:'氷の鎧', kind:'stat', stat:'def', dir:'up', target:'self' },
-    { name:'極寒の風', kind:'stat', stat:'def', dir:'down', target:'foe' }
+    { name:'極寒の風', kind:'stat', stat:'def', dir:'down', target:'foe' },
+    { name:'氷結の闘志', kind:'stat', stat:'atk', dir:'up', target:'self', amount:2 },
+    { name:'脆化の吹雪', kind:'stat', stat:'def', dir:'down', target:'foe', amount:2 }
   ],
   '岩': [
     { name:'岩石ブレイク', kind:'damage', power:100 },
@@ -53,6 +63,8 @@ const MOVE_POOL = {
     { name:'砂嵐', kind:'status', effect:'こんらん' },
     { name:'呪いの石碑', kind:'status', effect:'のろい' },
     { name:'岩の構え', kind:'stat', stat:'def', dir:'up', target:'self' },
-    { name:'重力プレス', kind:'stat', stat:'spd', dir:'down', target:'foe' }
+    { name:'重力プレス', kind:'stat', stat:'spd', dir:'down', target:'foe' },
+    { name:'巨岩の闘志', kind:'stat', stat:'atk', dir:'up', target:'self', amount:2 },
+    { name:'重圧粉砕', kind:'stat', stat:'atk', dir:'down', target:'foe', amount:2 }
   ]
 };

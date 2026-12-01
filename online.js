@@ -165,7 +165,7 @@ const FIREBASE_CONFIG = {
         if (hit){
           if (hit.kind === 'damage') return { name, kind:'attack', power: hit.power, pp: hit.power <= 60 ? 25 : hit.power <= 90 ? 15 : hit.power <= 120 ? 10 : 5, status: hit.effect || null, type: t, rider: null };
           if (hit.kind === 'status') return { name, kind:'statusOnly', power: 0, pp: 10, status: hit.effect, type: t, rider: null };
-          return { name, kind:'stat', power: 0, pp: 15, stat: hit.stat, dir: hit.dir, target: hit.target, type: t, rider: null };
+          return { name, kind:'stat', power: 0, pp: hit.amount >= 2 ? 5 : 15, stat: hit.stat, dir: hit.dir, target: hit.target, amount: hit.amount || 1, type: t, rider: null };
         }
       }
     }
@@ -245,7 +245,7 @@ const FIREBASE_CONFIG = {
       const tgt = mv.target === 'self' ? att : def;
       if (!tgt.stages) tgt.stages = { atk: 0, def: 0, spd: 0 };
       const key = mv.stat, before = tgt.stages[key] || 0;
-      tgt.stages[key] = Math.max(-3, Math.min(3, before + (mv.dir === 'up' ? 1 : -1)));
+      tgt.stages[key] = Math.max(-3, Math.min(3, before + (mv.dir === 'up' ? (mv.amount || 1) : -(mv.amount || 1))));
       const label = key === 'atk' ? '攻撃' : key === 'def' ? '防御' : '素早さ';
       log.push(att.name + 'の' + mv.name + '！ ' + tgt.name + 'の' + label + (tgt.stages[key] === before ? 'はもう変わらない' : mv.dir === 'up' ? 'が上がった！' : 'が下がった！'));
       att.gauge = Math.min(100, att.gauge + 10);
@@ -566,7 +566,7 @@ const FIREBASE_CONFIG = {
     if (!mv) return '';
     if (mv.kind === 'heal') return 'HP回復';
     if (mv.kind === 'statusOnly') return mv.status + 'にする';
-    if (mv.kind === 'stat') return (mv.target === 'self' ? '自分の' : '相手の') + (mv.stat === 'atk' ? '攻撃' : mv.stat === 'def' ? '防御' : '素早さ') + (mv.dir === 'up' ? '↑' : '↓');
+    if (mv.kind === 'stat') return (mv.target === 'self' ? '自分の' : '相手の') + (mv.stat === 'atk' ? '攻撃' : mv.stat === 'def' ? '防御' : '素早さ') + (mv.dir === 'up' ? '↑' : '↓') + (mv.amount >= 2 ? '×2' : '');
     let s = '';
     if (mv.status) s = mv.status + '30%';
     if (mv.rider) s += (s ? '・' : '') + (mv.rider.target === 'self' ? '自分の' : '相手の') + (mv.rider.stat === 'atk' ? '攻撃' : mv.rider.stat === 'def' ? '防御' : '素早さ') + (mv.rider.dir === 'up' ? '↑' : '↓');
@@ -692,7 +692,7 @@ const FIREBASE_CONFIG = {
     for (const uid of myTeamSel){
       const m = save.monsters.find(x => x.uid === uid);
       if (!m) continue;
-      m.exp += expGain; m.affection = Math.min(100, (m.affection || 0) + 2);
+      m.exp += Math.round(expGain * (1 + (m.affection || 0) / 400)); m.affection = Math.min(100, (m.affection || 0) + 2);
       while (m.level < LEVEL_CAP && m.exp >= expNeedFor(m.level, speciesById(m.speciesId)[3])){ m.exp -= expNeedFor(m.level, speciesById(m.speciesId)[3]); m.level++; }
     }
     persist();

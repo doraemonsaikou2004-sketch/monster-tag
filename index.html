@@ -1951,7 +1951,7 @@
     if (!spec) return '';
     if (spec.kind === 'heal') return 'HP回復';
     if (spec.kind === 'statusOnly') return spec.status + 'にする';
-    if (spec.kind === 'stat') return (spec.target === 'self' ? '自分の' : '相手の') + STAT_JP[spec.stat] + (spec.dir === 'up' ? '↑' : '↓');
+    if (spec.kind === 'stat') return (spec.target === 'self' ? '自分の' : '相手の') + STAT_JP[spec.stat] + (spec.dir === 'up' ? '↑' : '↓') + (spec.amount >= 2 ? '×2' : '');
     let s = '';
     if (spec.status) s = spec.status + '30%';
     if (spec.rider) s += (s ? '・' : '') + (spec.rider.target === 'self' ? '自分の' : '相手の') + STAT_JP[spec.rider.stat] + (spec.rider.dir === 'up' ? '↑' : '↓');
@@ -1970,7 +1970,7 @@
     if (pm){
       if (pm.kind === 'damage') return { name, kind:'attack', power: pm.power, pp: pm.power <= 60 ? 20 : pm.power <= 90 ? 15 : 10, status: pm.effect || null, type: pm._type, rider: null };
       if (pm.kind === 'status') return { name, kind:'statusOnly', power: 0, pp: 10, status: pm.effect, type: pm._type, rider: null };
-      if (pm.kind === 'stat') return { name, kind:'stat', power: 0, pp: 15, stat: pm.stat, dir: pm.dir, target: pm.target, type: pm._type, rider: null };
+      if (pm.kind === 'stat') return { name, kind:'stat', power: 0, pp: pm.amount >= 2 ? 5 : 15, stat: pm.stat, dir: pm.dir, target: pm.target, amount: pm.amount || 1, type: pm._type, rider: null };
     }
     let h = 0; for (const ch of sp[0] + name) h = (h * 31 + ch.charCodeAt(0)) % 997;
     const type = moveTypeOf(sp, name);
@@ -2320,12 +2320,13 @@
       const tgt = mv.target === 'self' ? att : def;
       if (!tgt.stages) tgt.stages = { atk:0, def:0, spd:0 };
       const cur = tgt.stages[mv.stat] || 0;
-      const nv = Math.max(-3, Math.min(3, cur + (mv.dir === 'up' ? 1 : -1)));
+      const amt = mv.amount || 1;
+      const nv = Math.max(-3, Math.min(3, cur + (mv.dir === 'up' ? amt : -amt)));
       const statName = { atk:'攻撃', def:'防御', spd:'素早さ' }[mv.stat];
       if (nv === cur) B.log.push(att.sp[1] + 'の' + mv.name + '！ しかし' + statName + 'はもう変わらない！');
       else {
         tgt.stages[mv.stat] = nv;
-        B.log.push(att.sp[1] + 'の' + mv.name + '！ ' + tgt.sp[1] + 'の' + statName + 'が' + (mv.dir === 'up' ? '上がった！' : '下がった！'));
+        B.log.push(att.sp[1] + 'の' + mv.name + '！ ' + tgt.sp[1] + 'の' + statName + 'が' + (amt >= 2 ? (mv.dir === 'up' ? '大きく上がった！' : '大きく下がった！') : (mv.dir === 'up' ? '上がった！' : '下がった！')));
       }
       att.gauge = Math.min(100, att.gauge + 10);
       return;
@@ -2520,9 +2521,10 @@
     for (const f of B.mine){
       if (!f.mon) continue;
       const m = f.mon;
-      snaps.push({ mon: m, sp: f.sp, oldLevel: m.level, oldExp: m.exp });
+      const gain = Math.round(expGain * (1 + (m.affection || 0) / 400));
+      snaps.push({ mon: m, sp: f.sp, oldLevel: m.level, oldExp: m.exp, gain });
       m.affection = Math.min(100, (m.affection || 0) + 1);
-      m.exp += expGain;
+      m.exp += gain;
       while (m.level < LEVEL_CAP && m.exp >= expNeedFor(m.level, f.sp[3])){
         m.exp -= expNeedFor(m.level, f.sp[3]); m.level++;
       }
@@ -2558,7 +2560,7 @@
     let start = null, done = false;
     const finish = () => {
       if (done) return; done = true;
-      snaps.forEach((s, i) => drawWinMon(i, s, prog(s), expGain));
+      snaps.forEach((s, i) => drawWinMon(i, s, prog(s), s.gain ?? expGain));
     };
     const drawWinMon = (i, s, p, gainShown) => {
       const el = document.getElementById('wm-' + i);
@@ -2586,7 +2588,7 @@
       if (!start) start = now;
       const t = Math.min(1, (now - start) / dur);
       const e = 1 - Math.pow(1 - t, 2);
-      snaps.forEach((s, i) => drawWinMon(i, s, oldProg(s) + (prog(s) - oldProg(s)) * e, Math.round(expGain * e)));
+      snaps.forEach((s, i) => drawWinMon(i, s, oldProg(s) + (prog(s) - oldProg(s)) * e, Math.round((s.gain ?? expGain) * e)));
       if (t < 1) requestAnimationFrame(tick);
       else done = true;
     };
@@ -3078,12 +3080,12 @@
     ['battle', 'バトルの基本', '3体編成のターン制バトル。速さの高い順に行動し、倒れたら次のモンスターに交代します。会心の一撃（1/16）でダメージ1.5倍。バトル中は他の画面に移動できません（逃げるか決着まで）。'],
     ['type', 'タイプ相性', 'タイプは火・水・草・電気・氷・岩の6つ。技のタイプが相手に強いとダメージ1.5倍、弱いと0.75倍になります。詳しくは「相性表」ボタンを見てね。'],
     ['stab', 'タイプ一致', '技のタイプと自分のタイプが同じだと、威力が1.2倍になります（「タイプ一致！」と表示されます）。必殺技にも適用されます。'],
-    ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」を使うと新しい技を覚えられます。'],
+    ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」を使うと新しい技を覚えられます。技には、自分の攻撃を大きく上げるバフ技や、相手の能力を大きく下げるデバフ技もあります。'],
     ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：2ターン動けません。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下します。'],
     ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
     ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれます。'],
     ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.09%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
-    ['level', 'レベルと育成', 'レベルの上限は100。バトルに勝つと経験値が入り、相手が強いほど多くもらえます。高ランクのモンスターほどレベルが上がりにくくなっています。「経験値の書」でも育てられます。「特訓の書」で好きな能力を+8、おやつでなつき度アップ（必殺技が強くなり、たまに瀕死で耐えます）。'],
+    ['level', 'レベルと育成', 'レベルの上限は100。バトルに勝つと経験値が入り、相手が強いほど多くもらえます。高ランクのモンスターほどレベルが上がりにくくなっています。「経験値の書」でも育てられます。「特訓の書」で好きな能力を+8、おやつでなつき度アップ（必殺技が強くなり、たまに瀕死で耐えます）。なつき度が高いモンスターは、バトルでもらえる経験値も少し増えます（最大+25%）。'],
     ['online', 'オンライン・フレンド', 'タイトル画面でGoogleログインすると使えます。オンライン対戦（ルームの合言葉／ランダムマッチ）、協力ボス戦（2人で1体ずつ出して強敵に挑む）、フレンド追加（8桁のIDで検索）ができます。'],
     ['trade', '交換', 'フレンドとモンスターを交換できます。交換できるのは同じランクか、前後1ランクまで（例：CランクならB・C・D）。SランクとZランクは交換できません。推しロック中のモンスターは出せません。'],
     ['money', '金貨の稼ぎ方', 'ステージの初クリア報酬、無限回廊のフロア報酬、ログインボーナス（タイトル画面で1日1回50金貨）、モンスターの売却（E：2金貨〜Z：400金貨）。合言葉でももらえることがあります。']
