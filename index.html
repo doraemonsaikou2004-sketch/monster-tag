@@ -104,31 +104,46 @@
 
   /* ===== タイトル画面 ===== */
   #title-screen { position:absolute; inset:0; z-index:50; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; gap:26px; cursor:pointer; overflow:hidden;
-    background:radial-gradient(ellipse at 50% 30%,#2c5aa8 0%,#12294f 55%,#070b1e 100%); }
-  #title-screen::before { content:""; position:absolute; left:50%; top:38%; width:160vmax; height:160vmax;
-    transform:translate(-50%,-50%); z-index:0; pointer-events:none; opacity:.16;
-    background:repeating-conic-gradient(from 0deg, rgba(160,220,255,.7) 0deg 6deg, transparent 6deg 18deg);
-    animation:titlerays 40s linear infinite; }
+    align-items:center; justify-content:space-between; gap:10px; cursor:pointer; overflow:hidden;
+    padding:14px 14px 16px; box-sizing:border-box;
+    background:#070b1e url('assets/title-bg.jpg') center/cover no-repeat; }
+  #title-screen::before { content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(4,4,20,.42) 0%, rgba(4,4,20,0) 26%, rgba(4,4,20,0) 55%, rgba(4,4,20,.5) 100%); }
   @keyframes titlerays { to { transform:translate(-50%,-50%) rotate(360deg); } }
   #title-screen > *:not(.sparkle) { position:relative; z-index:1; }
   #title-screen.hidden { display:none; }
-  .logo-title { font-size:44px; font-weight:900; letter-spacing:.04em; line-height:1.15; text-align:center;
-    background:linear-gradient(90deg,#ff5f6d,#ffc371,#f9f871,#6ef3a5,#4fc3f7,#b388ff,#ff5f6d);
-    background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
-    filter:drop-shadow(0 3px 0 rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,220,120,.45));
-    animation:logoflow 6s linear infinite; }
+  .logo-title { font-size:54px; font-weight:900; letter-spacing:.04em; line-height:1.12; text-align:center;
+    background:linear-gradient(180deg,#ffffff 0%,#d7deff 28%,#9d8cff 52%,#f0e6ff 78%,#b07fff 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(10,0,40,.85)) drop-shadow(0 0 20px rgba(150,110,255,.65)); }
+  .title-topbar { width:100%; display:flex; justify-content:space-between; align-items:flex-start; }
+  .title-chip { border:1.5px solid rgba(160,140,255,.85); border-radius:8px; padding:7px 12px;
+    font-size:11px; font-weight:800; letter-spacing:.16em; color:#e3eaff; background:rgba(8,6,38,.5);
+    box-shadow:0 0 12px rgba(120,90,255,.35); }
+  .title-icons { display:flex; gap:10px; }
+  .title-icon-btn { width:46px; height:46px; border-radius:13px; border:1.5px solid rgba(140,170,255,.9);
+    background:rgba(8,8,40,.55); color:#eaf2ff; font-size:21px; cursor:pointer;
+    box-shadow:0 0 12px rgba(90,120,255,.4); display:flex; align-items:center; justify-content:center; }
+  .title-center { display:flex; flex-direction:column; align-items:center; gap:15px; }
+  .title-crown { font-size:36px; filter:drop-shadow(0 0 10px rgba(255,200,60,.8)); margin-bottom:-8px; }
+  .title-bottom { width:100%; display:flex; justify-content:center; }
   @keyframes logoflow { to { background-position:300% 0; } }
-  .title-sub { color:#cfe4ff; font-weight:700; letter-spacing:.35em; font-size:13px; text-shadow:0 0 8px rgba(120,180,255,.8); }
-  .title-start { font-size:19px; animation:pulse 1.4s ease-in-out infinite; }
+  .title-sub { color:#b9c8ff; font-weight:700; letter-spacing:.3em; font-size:12px; text-shadow:0 0 10px rgba(120,140,255,.9); }
+  .title-start { width:min(88vw,430px); padding:17px 10px; font-size:20px; font-weight:900; letter-spacing:.06em;
+    color:#fff; text-shadow:0 2px 6px rgba(40,0,80,.7); cursor:pointer; border:2px solid rgba(225,190,255,.95);
+    background:linear-gradient(90deg,#6d28d9,#c026d3 50%,#6d28d9);
+    clip-path:polygon(7% 0, 93% 0, 100% 50%, 93% 100%, 7% 100%, 0 50%);
+    filter:drop-shadow(0 0 16px rgba(190,80,255,.75)); animation:pulse 1.4s ease-in-out infinite; }
   @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
   .sparkle { position:absolute; width:6px; height:6px; border-radius:50%;
     background:radial-gradient(circle,#fff8d6 0%,rgba(255,240,180,0) 70%);
     animation:twinkle 2.4s ease-in-out infinite; pointer-events:none; }
   @keyframes twinkle { 0%,100%{opacity:.15; transform:scale(.6)} 50%{opacity:1; transform:scale(1.5)} }
-  .title-monsters { display:flex; gap:10px; }
-  .title-monsters img { width:74px; height:74px; object-fit:cover; border-radius:14px;
-    border:2px solid #ffd94d; box-shadow:0 0 14px rgba(255,215,80,.55); animation:floaty 3s ease-in-out infinite; }
+  .title-monsters { display:flex; gap:12px; }
+  .title-monsters img { width:92px; height:92px; object-fit:cover; border-radius:12px;
+    border:2.5px solid #ffd94d; box-shadow:0 0 18px rgba(255,200,60,.75); animation:floaty 3s ease-in-out infinite; }
+  .title-monsters img:nth-child(2){ border-color:#6ec3ff; box-shadow:0 0 18px rgba(90,170,255,.8); }
+  .title-monsters img:nth-child(3){ border-color:#d29bff; box-shadow:0 0 18px rgba(190,90,255,.85); }
   .title-monsters img:nth-child(2){ animation-delay:.5s } .title-monsters img:nth-child(3){ animation-delay:1s }
   @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
 
@@ -544,6 +559,25 @@
   /* ===== 文字の大きさ設定 ===== */
   #app[data-font="small"] { zoom:.93; height:calc(100dvh / .93); width:calc(100% / .93); }
   #app[data-font="large"] { zoom:1.1; height:calc(100dvh / 1.1); width:calc(100% / 1.1); }
+
+  /* ===== 豪華ダークファンタジー・リスキン（見本デザイン） ===== */
+  #app { background:linear-gradient(180deg, rgba(7,5,26,.6), rgba(7,5,26,.8)), url('assets/app-bg.jpg') center/cover no-repeat; }
+  .gold-panel { background:linear-gradient(180deg, rgba(18,20,58,.93), rgba(8,8,32,.95));
+    border:2px solid #93a7dd; border-radius:12px; animation:none;
+    box-shadow:0 0 0 1px rgba(10,8,40,.9), 0 0 16px rgba(110,120,255,.35), inset 0 0 20px rgba(100,85,255,.16), inset 0 1px 0 rgba(255,255,255,.28); }
+  .gold-panel::after { content:""; position:absolute; top:-6px; left:50%; width:9px; height:9px; z-index:2;
+    transform:translateX(-50%) rotate(45deg); pointer-events:none;
+    background:linear-gradient(135deg,#eaf4ff,#7aa2ff); box-shadow:0 0 9px rgba(140,180,255,.95); }
+  header { background:linear-gradient(180deg, rgba(22,18,58,.97), rgba(9,7,30,.95)) !important;
+    border-bottom:2px solid rgba(147,167,221,.85) !important; box-shadow:0 4px 22px rgba(90,90,255,.35); }
+  #bottom-nav { background:linear-gradient(180deg, rgba(20,16,54,.97), rgba(8,6,28,.98));
+    border-top:2px solid rgba(147,167,221,.85); box-shadow:0 -6px 26px rgba(90,90,255,.3); }
+  #bottom-nav button { background:linear-gradient(180deg, rgba(38,32,84,.92), rgba(13,10,40,.95));
+    border:1.5px solid rgba(150,170,230,.55); border-radius:11px; margin:5px 3px; color:#cfd8ff;
+    box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.22); }
+  #bottom-nav button.active { color:#fff; border-color:#ffd94d; box-shadow:0 0 14px rgba(255,205,50,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+  .home-hero { border:2.5px solid #93a7dd; border-radius:14px;
+    box-shadow:0 0 0 1px rgba(10,8,40,.9), 0 0 24px rgba(110,140,255,.5), inset 0 0 30px rgba(90,80,255,.2); }
 </style>
 </head>
 <body>
@@ -551,14 +585,26 @@
 
   <!-- タイトル画面 -->
   <div id="title-screen">
-    <div class="title-sub">COUPLE MONSTER BATTLE</div>
-    <div class="logo-title">モンスター<br>タッグ</div>
-    <div class="title-monsters">
-      <img src="assets/hinokoguma.jpg" alt="">
-      <img src="assets/kuromofu.jpg" alt="">
-      <img src="assets/raiteikurou.jpg" alt="">
+    <div class="title-topbar">
+      <div class="title-chip">♛ COUPLE MONSTER BATTLE</div>
+      <div class="title-icons">
+        <button class="title-icon-btn" id="title-gear" aria-label="設定">⚙</button>
+        <button class="title-icon-btn" id="title-info" aria-label="説明">i</button>
+      </div>
     </div>
-    <button class="btn-3d btn-gold title-start">▶ タップでスタート</button>
+    <div class="title-center">
+      <div class="title-crown">👑</div>
+      <div class="logo-title">モンスター<br>タッグ</div>
+      <div class="title-sub">— COUPLE MONSTER BATTLE —</div>
+      <div class="title-monsters">
+        <img src="assets/hinokoguma.jpg" alt="">
+        <img src="assets/kuromofu.jpg" alt="">
+        <img src="assets/raiteikurou.jpg" alt="">
+      </div>
+    </div>
+    <div class="title-bottom">
+      <button class="title-start">▶ タップでスタート</button>
+    </div>
   </div>
 
   <!-- ヘッダー -->
@@ -768,6 +814,19 @@
       '<div style="font-weight:900;color:#ffd94d">🎁 ログインボーナス</div>' +
       '<div style="font-size:13px;margin-top:3px">今日のボーナス 50金貨を受け取りました！</div></div>';
   }
+  document.getElementById('title-gear').addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    openSettings();
+  });
+  document.getElementById('title-info').addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    title.classList.add('hidden');
+    try { ac(); } catch(e) {}
+    checkLoginBonus();
+    othersSection = 'guide';
+    renderOthers();
+    showScreen('others');
+  });
   title.addEventListener('click', () => {
     title.classList.add('hidden');
     try { ac(); } catch(e) {}

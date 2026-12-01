@@ -38,8 +38,8 @@ const FIREBASE_CONFIG = {
     // 下部ナビ全体に透明な帯がかかり、下のボタンが押せなくなっていた）
     const bar = document.createElement('div');
     bar.id = 'login-bar';
-    bar.style.cssText = 'display:flex;justify-content:center;position:relative;z-index:5';
-    bar.innerHTML = '<button id="google-login" style="background:#fff;color:#333;font-weight:800;border:none;border-radius:99px;padding:11px 22px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer">Googleでログイン</button>';
+    bar.style.cssText = 'display:flex;justify-content:center;position:relative;z-index:5;width:100%';
+    bar.innerHTML = '<button id="google-login" style="background:rgba(8,10,44,.72);color:#eaf2ff;font-weight:800;border:1.5px solid rgba(120,170,255,.9);border-radius:10px;padding:12px 18px;font-size:13px;box-shadow:0 0 14px rgba(90,120,255,.45);cursor:pointer;width:min(88vw,430px)">Googleでログイン</button>';
     const titleEl = document.getElementById('title-screen');
     if (titleEl) titleEl.appendChild(bar); else document.body.appendChild(bar);
     document.getElementById('google-login').addEventListener('click', (ev) => {
