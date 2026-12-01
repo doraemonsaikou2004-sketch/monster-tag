@@ -512,6 +512,7 @@ const FIREBASE_CONFIG = {
   }
   async function createRoom(quick){
     if (!O.ready) return msg('ログイン中です…少し待ってね', true);
+    if (window.MT_setLoading) window.MT_setLoading(true, 'ルームを作成中…');
     roomCode = code6(); isHost = true; roomGone = false; myRole = 'host'; pendingAct = null;
     const invitedPid = pendingInvitePid; pendingInvitePid = null;
     roomRef = O.db.collection('rooms').doc(roomCode);
@@ -533,6 +534,7 @@ const FIREBASE_CONFIG = {
     if (invitedPid){
       try { await O.db.collection('trades').add({ kind: 'mail', mtype: 'invite', to: String(invitedPid), from: save.playerId, fromName: save.name, room: roomCode, at: Date.now() }); } catch(e) { console.warn('invite mail failed', e); }
     }
+    if (window.MT_setLoading) window.MT_setLoading(false);
     watchRoom();
     startHeartbeat();
     root().innerHTML = '<div class="gold-panel" style="padding:22px;text-align:center">' +
@@ -548,17 +550,19 @@ const FIREBASE_CONFIG = {
   }
   async function joinRoom(code){
     if (!O.ready) return;
+    if (window.MT_setLoading) window.MT_setLoading(true, 'ルームに接続中…');
     roomCode = code; isHost = false; roomGone = false;
     roomRef = O.db.collection('rooms').doc(code);
     const snap = await roomRef.get();
-    if (!snap.exists){ root().innerHTML = ''; O.openOnlineLobby(mode); return msg2('そのルームは見つかりませんでした'); }
+    if (!snap.exists){ if (window.MT_setLoading) window.MT_setLoading(false); root().innerHTML = ''; O.openOnlineLobby(mode); return msg2('そのルームは見つかりませんでした'); }
     const d = snap.data();
-    if (d.status !== 'waiting'){ root().innerHTML = ''; O.openOnlineLobby(mode); return msg2('そのルームはもう始まっています'); }
+    if (d.status !== 'waiting'){ if (window.MT_setLoading) window.MT_setLoading(false); root().innerHTML = ''; O.openOnlineLobby(mode); return msg2('そのルームはもう始まっています'); }
     const me = { uid: O.uid, name: save.name, playerId: save.playerId };
     if (d.mode === 'versus'){ myRole = 'guest'; await roomRef.update({ guest: me, teamG: myFighters(), status:'fighting', seenG: Date.now(), log:['対戦開始！'] }); }
     else if (!d.guest){ myRole = 'guest'; await roomRef.update({ guest: me, pG: { team: myFighters(), idx: 0 }, seenG: Date.now() }); }
     else if (!d.guest2){ myRole = 'guest2'; await roomRef.update({ guest2: me, pG2: { team: myFighters(), idx: 0 }, seenG2: Date.now() }); }
-    else { root().innerHTML = ''; O.openOnlineLobby(mode); return msg2('そのルームは満員です'); }
+    else { if (window.MT_setLoading) window.MT_setLoading(false); root().innerHTML = ''; O.openOnlineLobby(mode); return msg2('そのルームは満員です'); }
+    if (window.MT_setLoading) window.MT_setLoading(false);
     watchRoom();
     startHeartbeat();
   }

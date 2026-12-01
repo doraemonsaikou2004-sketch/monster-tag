@@ -302,18 +302,25 @@
   .detail-sec { margin-top:12px; font-size:14px; }
   .detail-sec b { color:#ffe9a8; }
   .modal-close { width:100%; margin-top:16px; }
-  .item-row { display:flex; align-items:center; gap:8px; margin-top:8px;
-    background:rgba(0,0,0,.32); border:1px solid #3f66b0; border-radius:10px; padding:8px 10px; }
-  .item-info { flex:1; font-size:13px; font-weight:800; }
-  .item-info small { color:#9fc2ff; font-weight:700; }
+  .item-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-top:10px;
+    background:rgba(0,0,0,.32); border:1px solid #3f66b0; border-radius:12px; padding:12px; }
+  .item-info { flex:1 1 100%; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:15px; font-weight:800; }
+  .item-info small { color:#9fc2ff; font-weight:700; font-size:12.5px; }
   .stepper { display:flex; align-items:center; gap:5px; }
   .stepper button { background:#22345f; color:#fff; border:1px solid #4f74c4; border-radius:8px;
-    min-width:28px; height:30px; font-weight:900; font-size:13px; cursor:pointer; padding:0 6px; }
+    min-width:36px; height:38px; font-weight:900; font-size:15px; cursor:pointer; padding:0 8px; }
   .stepper span { min-width:22px; text-align:center; font-weight:900; }
   .item-row select { background:#22345f; color:#fff; border:1px solid #4f74c4; border-radius:8px;
-    height:30px; font-weight:800; font-size:13px; padding:0 6px; }
-  .item-use { padding:7px 12px; font-size:13px; }
+    height:38px; font-weight:800; font-size:14px; padding:0 8px; }
+  .item-use { padding:11px 16px; font-size:15px; margin-left:auto; min-width:88px; }
   .item-use:disabled { filter:grayscale(.8); opacity:.5; }
+  .back-btn { margin:2px 0 10px; padding:8px 16px; font-size:14px; }
+  #loading-overlay { position:fixed; inset:0; z-index:20000; background:#0b1026;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
+  .loading-spinner { width:54px; height:54px; border-radius:50%;
+    border:6px solid rgba(120,170,255,.25); border-top-color:#ffd94d; animation:loadspin .8s linear infinite; }
+  @keyframes loadspin { to { transform:rotate(360deg); } }
+  .loading-text { font-size:17px; font-weight:900; color:#cfe0ff; letter-spacing:2px; }
   .detail-msg { margin-top:10px; padding:9px 10px; border-radius:10px; font-size:13px; font-weight:800;
     background:rgba(38,90,40,.5); border:1px solid #57c46a; }
   .detail-msg.err { background:rgba(90,30,30,.5); border-color:#c45757; }
@@ -647,7 +654,7 @@
     color:#fff; box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25); }
   .monster-card, .gacha-cell { border-color:#7186d8; box-shadow:0 0 10px rgba(110,120,255,.22), inset 0 1px 0 rgba(255,255,255,.14); }
 
-  .stepper-input { width:64px; text-align:center; padding:5px 4px; border-radius:8px; border:1.5px solid #3f66b0; background:rgba(8,14,34,.9); color:#fff; font-weight:800; }
+  .stepper-input { width:58px; height:38px; font-size:15px; text-align:center; padding:5px 4px; border-radius:8px; border:1.5px solid #3f66b0; background:rgba(8,14,34,.9); color:#fff; font-weight:800; }
 
   /* ===== 八角フレーム第3弾（豪華見本デザイン） ===== */
   #app { background:linear-gradient(180deg, rgba(7,5,26,.42), rgba(7,5,26,.62)), url('assets/app-bg.jpg') center/cover no-repeat; }
@@ -703,6 +710,7 @@
 </style>
 </head>
 <body>
+<div id="loading-overlay"><div class="loading-spinner"></div><div class="loading-text" id="loading-text">よみこみ中…</div></div>
 <div id="app">
 
   <!-- タイトル画面 -->
@@ -774,6 +782,7 @@
       </div>
     </section>
     <section class="screen" id="screen-monsters">
+    <button class="btn-3d btn-blue back-btn" data-back="1">← もどる</button>
       <div class="box-toolbar">
         <select id="box-sort">
           <option value="level">レベル順</option>
@@ -805,11 +814,12 @@
       <div class="box-grid" id="box-grid"></div>
     </section>
     <section class="screen" id="screen-gacha">
+    <button class="btn-3d btn-blue back-btn" data-back="1">← もどる</button>
       <div class="gold-panel" style="padding:16px;text-align:center">
         <div style="font-size:24px;font-weight:900">モンスターガチャ</div>
         <div style="font-size:13px;color:#cfe0ff;margin-top:6px;line-height:1.7">
           1回 10金貨<br>
-          Sランク 0.5% / Aランク 1% / Bランク 2%<br>
+          Sランク 0.2% / Aランク 1% / Bランク 2%<br>
           Cランク 12% / Dランク 27% / Eランク 32.91% / アイテム 25%
         </div>
         <div style="display:flex;gap:10px;margin-top:14px">
@@ -823,9 +833,10 @@
       <button class="btn-3d btn-blue" id="gacha-detail-btn" style="width:100%;margin-top:14px">ガチャ詳細（排出一覧と確率）</button>
       <div id="gacha-detail" style="display:none;margin-top:12px"></div>
     </section>
-    <section class="screen" id="screen-battle"><div id="battle-root"></div></section>
-    <section class="screen" id="screen-fusion"><div id="fusion-root"></div></section>
-    <section class="screen" id="screen-others"><div id="others-root"></div></section>
+    <section class="screen" id="screen-battle"><button class="btn-3d btn-blue back-btn" data-back="1">← もどる</button><div id="battle-root"></div></section>
+    <section class="screen" id="screen-fusion"><button class="btn-3d btn-blue back-btn" data-back="1">← もどる</button><div id="fusion-root"></div></section>
+    <section class="screen" id="screen-others">
+    <button class="btn-3d btn-blue back-btn" data-back="1">← もどる</button><div id="others-root"></div></section>
   </main>
 
   <!-- モンスター詳細モーダル -->
@@ -888,11 +899,24 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
   }
-  function showScreen(name){
+  let curScreen = 'home';
+  let navStack = [];
+  let loadingCount = 0;
+  function MT_setLoading(on, text){
+    const ov = document.getElementById('loading-overlay');
+    if (!ov) return;
+    loadingCount = Math.max(0, loadingCount + (on ? 1 : -1));
+    if (text) document.getElementById('loading-text').textContent = text;
+    ov.style.display = loadingCount > 0 ? 'flex' : 'none';
+  }
+  window.MT_setLoading = MT_setLoading;
+  function showScreen(name, fromBack){
     if (name !== 'battle' && battleLocked()){
       showToast('バトル中は移動できないよ。逃げるか、決着がつくまでバトル画面のままだよ');
       return;
     }
+    if (!fromBack && curScreen !== name){ navStack.push(curScreen); if (navStack.length > 12) navStack.shift(); }
+    curScreen = name;
     if (name !== 'monsters') zukanMode = false;
     screens.forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
     navBtns.forEach(b => b.classList.toggle('active', b.dataset.screen === name));
@@ -909,7 +933,12 @@
       if (modeMap[name]) startBgm(modeMap[name]);
     }
   }
+  function goBack(){
+    const prev = navStack.pop() || 'home';
+    showScreen(prev, true);
+  }
   navBtns.forEach(b => b.addEventListener('click', () => showScreen(b.dataset.screen)));
+  document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', goBack));
   document.querySelectorAll('[data-goto]').forEach(el =>
     el.addEventListener('click', () => showScreen(el.dataset.goto)));
   document.getElementById('gear-btn').addEventListener('click', openSettings);
@@ -1718,7 +1747,7 @@
 
   // ===== ガチャ =====
   const GACHA_RATES = [ // [ランク, 確率%] 合計100
-    ['S', 0.5], ['A', 1], ['B', 2], ['C', 12], ['D', 27], ['E', 32.5], ['ITEM', 25]
+    ['S', 0.2], ['A', 1], ['B', 2], ['C', 12], ['D', 27], ['E', 32.8], ['ITEM', 25]
   ];
   const GACHA_ITEMS = [ // アイテム内訳（重み）
     ['expS','経験値の書（小）',28], ['heal','回復アイテム',20], ['snack','おやつ',14],
@@ -3452,6 +3481,7 @@
   if (save.profile.hero === undefined) save.profile.hero = null;
   let othersSection = 'profile';
   let profileEdit = false;
+  let profEditSection = null;
   let profSort = 'rank';
   function profileHtml(iconSp){
     const favs = (save.profile && save.profile.favorites) || [];
@@ -3483,45 +3513,66 @@
       if (profSort === 'name') return sa[1].localeCompare(sb[1], 'ja');
       return 0;
     });
-    return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
+    const sortRow = '<div style="margin-top:10px;display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:#9fc2ff">並び替え</span><select id="prof-sort">' +
+        '<option value="new">入手順</option><option value="rank">ランク順</option><option value="level">レベル順</option><option value="type">タイプ順</option><option value="name">名前順</option>' +
+      '</select></div>';
+    const cellGrid = (attr, pickedFn) => '<div class="party-pick">' + sortedIds.map(id => {
+        const sp = speciesById(id);
+        return '<div class="box-cell' + (pickedFn(id) ? ' picked' : '') + '" data-' + attr + '="' + id + '">' +
+          '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
+      }).join('') + '</div>';
+    const head = '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
       '<div style="display:flex;gap:12px;align-items:center">' +
         '<img src="assets/' + iconSp[0] + '.jpg" alt="" style="width:64px;height:64px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 6px rgba(255,190,40,.75))">' +
         '<div style="font-size:16px;font-weight:900">プロフィール編集</div>' +
-      '</div>' +
-      '<div style="margin-top:10px;display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:#9fc2ff">並び替え</span><select id="prof-sort">' +
-        '<option value="new">入手順</option><option value="rank">ランク順</option><option value="level">レベル順</option><option value="type">タイプ順</option><option value="name">名前順</option>' +
-      '</select></div>' +
-      '<div style="display:flex;gap:8px;margin-top:12px">' +
-        '<input id="prof-name" type="text" maxlength="12" value="' + save.name + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
-        '<button class="btn-3d btn-blue" id="prof-save" style="padding:8px 14px">名前変更</button>' +
-      '</div>' +
-      '<div class="box-count" style="margin-top:12px">アイコンにするモンスター（所持している中から）</div>' +
-      '<div class="party-pick">' + sortedIds.map(id => {
-        const sp = speciesById(id);
-        return '<div class="box-cell' + (save.iconSpecies === id ? ' picked' : '') + '" data-icon="' + id + '">' +
-          '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
-      }).join('') + '</div>' +
-      '<div class="box-count" style="margin-top:12px">ホームの主役モンスター（ホーム画面に大きく出る子）</div>' +
-      '<div class="party-pick">' +
-        '<div class="box-cell' + (!save.profile.hero ? ' picked' : '') + '" data-hero=""><div style="display:flex;align-items:center;justify-content:center;height:100%;font-weight:900;font-size:12px;text-align:center;padding:4px">おまかせ<br>（自動）</div></div>' +
-        sortedIds.map(id => {
-          const sp = speciesById(id);
-          return '<div class="box-cell' + (save.profile.hero === id ? ' picked' : '') + '" data-hero="' + id + '">' +
-            '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
-        }).join('') + '</div>' +
-      '<div style="display:flex;gap:8px;margin-top:14px">' +
-        '<input id="prof-comment" type="text" maxlength="40" placeholder="一言コメント" value="' + (save.profile.comment || '').replace(/"/g, '&quot;') + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
-        '<button class="btn-3d btn-blue" id="prof-comment-save" style="padding:8px 14px">コメント保存</button>' +
-      '</div>' +
-      '<div class="box-count" style="margin-top:12px">推しモンスター（4体まで・フレンドにも見えます）</div>' +
-      '<div class="party-pick">' + sortedIds.map(id => {
-        const sp = speciesById(id);
-        return '<div class="box-cell' + (save.profile.favorites.includes(id) ? ' picked' : '') + '" data-fav="' + id + '">' +
-          '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
-      }).join('') + '</div>' +
+      '</div>';
+    if (!profEditSection){
+      const menuBtn = (key, label) => '<button class="btn-3d btn-blue" data-pedit="' + key + '" style="width:100%;margin-top:8px;padding:12px">' + label + '</button>';
+      return head +
+        '<div style="font-size:12px;color:#cfe0ff;margin-top:10px">編集したい項目のボタンを押してね</div>' +
+        menuBtn('name', '✏️ 名前変更') +
+        menuBtn('icon', '🖼 アイコン変更') +
+        menuBtn('hero', '🏠 ホームの主役変更') +
+        menuBtn('comment', '💬 コメント変更') +
+        menuBtn('fav', '👑 推しモンスター変更') +
+        menuBtn('trade', '🔁 交換の設定') +
+        '<button class="btn-3d btn-gold" id="prof-edit-done" style="width:100%;margin-top:14px;padding:11px">編集を終わる</button>' +
+      '</div>';
+    }
+    const backBar = '<button class="btn-3d btn-blue" id="prof-edit-back" style="width:100%;margin-top:12px;padding:9px">← 編集メニューにもどる</button>';
+    if (profEditSection === 'name'){
+      return head + backBar +
+        '<div style="display:flex;gap:8px;margin-top:12px">' +
+          '<input id="prof-name" type="text" maxlength="12" value="' + save.name + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
+          '<button class="btn-3d btn-blue" id="prof-save" style="padding:8px 14px">名前変更</button>' +
+        '</div></div>';
+    }
+    if (profEditSection === 'icon'){
+      return head + backBar +
+        '<div class="box-count" style="margin-top:12px">アイコンにするモンスター（所持している中から）</div>' + sortRow + cellGrid('icon', id => save.iconSpecies === id) + '</div>';
+    }
+    if (profEditSection === 'hero'){
+      return head + backBar +
+        '<div class="box-count" style="margin-top:12px">ホームの主役モンスター（ホーム画面に大きく出る子）</div>' + sortRow +
+        '<div class="party-pick">' +
+          '<div class="box-cell' + (!save.profile.hero ? ' picked' : '') + '" data-hero=""><div style="display:flex;align-items:center;justify-content:center;height:100%;font-weight:900;font-size:12px;text-align:center;padding:4px">おまかせ<br>（自動）</div></div>' +
+          sortedIds.map(id => { const sp = speciesById(id); return '<div class="box-cell' + (save.profile.hero === id ? ' picked' : '') + '" data-hero="' + id + '"><img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>'; }).join('') + '</div>' +
+      '</div>';
+    }
+    if (profEditSection === 'comment'){
+      return head + backBar +
+        '<div style="display:flex;gap:8px;margin-top:12px">' +
+          '<input id="prof-comment" type="text" maxlength="40" placeholder="一言コメント" value="' + (save.profile.comment || '').replace(/"/g, '&quot;') + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
+          '<button class="btn-3d btn-blue" id="prof-comment-save" style="padding:8px 14px">コメント保存</button>' +
+        '</div></div>';
+    }
+    if (profEditSection === 'fav'){
+      return head + backBar +
+        '<div class="box-count" style="margin-top:12px">推しモンスター（4体まで・フレンドにも見えます）</div>' + sortRow + cellGrid('fav', id => save.profile.favorites.includes(id)) + '</div>';
+    }
+    return head + backBar +
       '<div class="box-count" style="margin-top:12px">モンスター交換（フレンドとの交換を受けるか）</div>' +
       '<button class="btn-3d ' + (save.tradeOpen !== false ? 'btn-gold' : 'btn-blue') + '" id="prof-trade-toggle" style="width:100%;margin-top:6px;padding:10px">交換：' + (save.tradeOpen !== false ? 'する' : 'しない') + '</button>' +
-      '<button class="btn-3d btn-gold" id="prof-edit-done" style="width:100%;margin-top:14px;padding:11px">編集を終わる</button>' +
     '</div>';
   }
   function itemsHtml(){
@@ -3577,10 +3628,10 @@
     ['type', 'タイプ相性', 'タイプは火・水・草・電気・氷・岩の6つ。技のタイプが相手に強いとダメージ2倍、弱いと0.75倍になります。詳しくは「相性表」ボタンを見てね。'],
     ['stab', 'タイプ一致', '技のタイプと自分のタイプが同じだと、威力が1.2倍になります（「タイプ一致！」と表示されます）。必殺技にも適用されます。'],
     ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」か詳細画面の「技構成をかえる」（5金貨）で新しい技を覚えられます（必殺技は固定です）。技には、自分の攻撃を大きく上げるバフ技や、相手の能力を大きく下げるデバフ技もあります。'],
-    ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：2ターン動けません。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下し、1段階ごとに1.3倍ずつ変わります。<br>素早さが高い方が先に攻撃します。素早さが相手より高いと、差が大きいほど攻撃をかわしやすくなります（最大25%）。'],
+    ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：動けません。自分の番が来るたびに25%の確率で目を覚まし、そのまま行動できます。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下し、1段階ごとに1.3倍ずつ変わります。<br>素早さが高い方が先に攻撃します。素早さが相手より高いと、差が大きいほど攻撃をかわしやすくなります（最大25%）。'],
     ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、急所に当たりやすい、倒れそうでHP1で耐える、毎ターン必殺技ゲージがたまる、受けるダメージが大きく減る、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
     ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士・Z同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれ、Z＋ZでもランダムなZランクが生まれます。「配合表」ボタンで特定の組み合わせも確認できます。合成でしか生まれない「合成限定」モンスターもいます。'],
-    ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.5%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
+    ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.2%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
     ['level', 'レベルと育成', 'レベルの上限は100。バトルに勝つと経験値が入り、相手が強いほど多くもらえます。高ランクのモンスターほどレベルが上がりにくくなっています。「経験値の書」でも育てられます。「特訓の書」で好きな能力を+8、おやつでなつき度アップ（必殺技が強くなり、たまに瀕死で耐えます）。なつき度が高いモンスターは、バトルでもらえる経験値も少し増えます（最大+25%）。'],
     ['online', 'オンライン・フレンド', 'タイトル画面でGoogleログインすると使えます。オンライン対戦（ルームの合言葉／ランダムマッチ）、協力ボス戦（2人で1体ずつ出して強敵に挑む）、フレンド追加（8桁のIDで検索）ができます。'],
     ['trade', '交換', 'フレンドとモンスターを交換できます。交換できるのは同じランクか、前後1ランクまで（例：CランクならB・C・D）。SランクとZランクは交換できません。推しロック中のモンスターは出せません。'],
@@ -3624,7 +3675,7 @@
     else if (othersSection === 'password') body.innerHTML = passwordHtml();
     else if (othersSection === 'guide') body.innerHTML = guideHtml();
     root.querySelectorAll('[data-osec]').forEach(b => b.addEventListener('click', () => {
-      othersSection = b.dataset.osec; profileEdit = false; renderOthers();
+      othersSection = b.dataset.osec; profileEdit = false; profEditSection = null; renderOthers();
     }));
     document.getElementById('osec-settings').addEventListener('click', openSettings);
     document.getElementById('osec-zukan').addEventListener('click', () => {
@@ -3632,9 +3683,12 @@
     });
     if (othersSection === 'profile'){
       const eb = document.getElementById('prof-edit-btn');
-      if (eb) eb.addEventListener('click', () => { profileEdit = true; renderOthers(); });
+      if (eb) eb.addEventListener('click', () => { profileEdit = true; profEditSection = null; renderOthers(); });
       const dn = document.getElementById('prof-edit-done');
-      if (dn) dn.addEventListener('click', () => { profileEdit = false; renderOthers(); });
+      if (dn) dn.addEventListener('click', () => { profileEdit = false; profEditSection = null; renderOthers(); });
+      root.querySelectorAll('[data-pedit]').forEach(b => b.addEventListener('click', () => { profEditSection = b.dataset.pedit; renderOthers(); }));
+      const pbk = document.getElementById('prof-edit-back');
+      if (pbk) pbk.addEventListener('click', () => { profEditSection = null; renderOthers(); });
       const ps = document.getElementById('prof-save');
       if (ps) ps.addEventListener('click', () => {
         const v = document.getElementById('prof-name').value.trim();
@@ -3767,6 +3821,7 @@
       (p && p.comment ? '<div class="fr-comment">💬 ' + p.comment + '</div>' : '') + '</div>' +
       '<span class="fr-btns"><button class="btn-3d btn-blue" data-fprof="' + f.id + '" style="padding:5px 10px;font-size:12px">プロフィール</button>' +
       '<button class="btn-3d btn-purple" data-finvite="' + f.id + '" style="padding:5px 10px;font-size:12px">⚔ 招待</button>' +
+      '<button class="btn-3d btn-gold" data-ftrade="' + f.id + '" style="padding:5px 10px;font-size:12px">交換</button>' +
       '<button class="btn-3d btn-red" data-fdel="' + f.id + '" style="padding:5px 10px;font-size:12px">削除</button></span></div>';
   }
   function bindFriendList(){
@@ -3777,6 +3832,11 @@
       persist(); renderFriends();
     }));
     root.querySelectorAll('[data-fprof]').forEach(b => b.addEventListener('click', () => showFriendProfile(b.dataset.fprof)));
+    root.querySelectorAll('[data-ftrade]').forEach(b => b.addEventListener('click', () => {
+      tradeTarget = b.dataset.ftrade; tradePick = null; renderTradeArea();
+      const ta = document.getElementById('trade-area');
+      if (ta) ta.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
     root.querySelectorAll('[data-finvite]').forEach(b => b.addEventListener('click', () => {
       if (!(window.MT_ONLINE && window.MT_ONLINE.ready && window.MT_ONLINE.inviteFriend)){
         alert('対戦の招待には、タイトル画面でのGoogleログインが必要です');
@@ -3886,7 +3946,9 @@
     }
     area.innerHTML = '<div class="box-count" style="margin-top:8px">読み込み中…</div>';
     let p = null;
+    if (window.MT_setLoading) window.MT_setLoading(true, 'プロフィールをよみこみ中…');
     try { p = await window.MT_ONLINE.lookupPlayer(pid); } catch(e) { console.warn(e); }
+    if (window.MT_setLoading) window.MT_setLoading(false);
     if (!p){
       area.innerHTML = '<div class="detail-msg err" style="margin-top:8px">相手のデータがまだ見つかりません。相手がGoogleログインして遊び始めると表示されます</div>';
       return;
@@ -3907,7 +3969,14 @@
         (favs.length ? '<div class="box-count" style="margin-top:10px">👑 推しモンスター</div>' +
           '<div style="display:flex;gap:8px;margin-top:6px">' + favs.map(id =>
             '<img src="assets/' + id + '.jpg" alt="" style="width:56px;height:56px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 5px rgba(160,110,255,.7))">').join('') + '</div>' : '') +
+        '<button class="btn-3d btn-gold" id="prof-trade-btn" style="width:100%;margin-top:12px;padding:11px">このフレンドと交換する</button>' +
       '</div>';
+    const ptb = document.getElementById('prof-trade-btn');
+    if (ptb) ptb.addEventListener('click', () => {
+      tradeTarget = pid; tradePick = null; renderTradeArea();
+      const ta = document.getElementById('trade-area');
+      if (ta) ta.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
   async function addFriend(){
     const v = document.getElementById('friend-id').value.trim();
@@ -3958,6 +4027,7 @@
   }
   // ===== 交換（同ランク同士のみ／送受信は online.js が Firestore 経由で担当） =====
   let tradePick = null;
+  let tradeTarget = null;
   let tradeSort = 'level';
   function renderTradeArea(){
     const area = document.getElementById('trade-area');
@@ -3967,8 +4037,9 @@
       return;
     }
     const mine = tradePick ? save.monsters.find(m => m.uid === tradePick) : null;
+    const tFriend = tradeTarget ? save.friends.find(f => f.id === tradeTarget) : null;
     area.innerHTML =
-      '<div style="font-size:13px;color:#cfe0ff">出すモンスターを選んでね（交換は同じランクか、前後1ランクまでOK。例：CならB・C・D。S・Zランクは交換できません）</div>' +
+      '<div style="font-size:13px;color:#cfe0ff">' + (tFriend ? '<b style="color:#ffd94d">' + tFriend.name + 'さんへの交換</b>：' : '') + '出すモンスターを選んでね（交換は同じランクか、前後1ランクまでOK。例：CならB・C・D。S・Zランクは交換できません）</div>' +
       '<div style="margin-top:8px"><select id="trade-sort">' + SORT_OPTIONS_HTML + '</select></div>' +
       '<div class="party-pick" style="margin-top:8px">' + sortMonsterList(save.monsters.filter(m => !m.locked && !['S','Z'].includes(speciesById(m.speciesId)[3])), tradeSort).map(m => {
         const sp = speciesById(m.speciesId);
@@ -3987,6 +4058,8 @@
     }));
     const ts = document.getElementById('trade-sort');
     if (ts){ ts.value = tradeSort; ts.addEventListener('change', e => { tradeSort = e.target.value; renderTradeArea(); }); }
+    const tfSel = document.getElementById('trade-friend');
+    if (tfSel && tradeTarget) tfSel.value = tradeTarget;
     const send = document.getElementById('trade-send');
     if (send) send.addEventListener('click', () => {
       const fid = document.getElementById('trade-friend').value;
@@ -4006,6 +4079,7 @@
   renderFriends();
   renderHome();
   applyLang();
+  MT_setLoading(false);
   mtObs.observe(document.body, { childList: true, subtree: true, characterData: true });
 </script>
 <noscript><div style="padding:20px;font-family:sans-serif;line-height:1.8"><h1>モンスタータッグ</h1><p>モンスタータッグは、355体のモンスターを集めて、育てて、配合して強くする無料のブラウザゲームです。ガチャでモンスターを集め、配合で新しいモンスターを生み出し、ステージや無限回廊（全100階）に挑戦できます。フレンドとのオンライン対戦や、最大3人で挑む協力ボス戦も楽しめます。このゲームを遊ぶにはJavaScriptを有効にしてください。</p></div></noscript>
