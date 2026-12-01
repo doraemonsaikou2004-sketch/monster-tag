@@ -836,6 +836,49 @@
     const app = document.getElementById('app');
     if (app) app.dataset.font = (save.settings && save.settings.fontSize) || 'medium';
   }
+
+  // ===== 言語設定（UIの文字を翻訳。モンスター名・技名は日本語のまま） =====
+  const I18N = {
+    en: { 'ホーム':'Home','バトル':'Battle','モンスター':'Monsters','ショップ':'Shop','ガチャ':'Gacha','その他':'More','設定':'Settings','⚙ 設定':'⚙ Settings','もどる':'Back','閉じる':'Close','このメンバーで戦う':'Battle with this team','決定':'Confirm','保存する':'Save','削除':'Delete','追加':'Add','モンスターガチャ':'Monster Gacha','タイプ相性表':'Type Chart','フレンド':'Friends','合言葉':'Passwords','ゲームの説明':'How to Play','アイテム':'Items','プロフィール':'Profile','モンスター図鑑':'Monster Guide','ステージバトル':'Stage Battle','無限回廊':'Endless Tower','オンライン対戦':'Online Battle','オンライン':'Online','対戦':'Versus','協力ボス':'Co-op Boss','文字の大きさ':'Text Size','画面テーマ':'Theme','言語':'Language','データをリセット':'Reset Data','小':'Small','中':'Medium','大':'Large','むらさき':'Purple','あお':'Blue','あか':'Red','みどり':'Green','ピンク':'Pink','攻撃':'Attack','防御':'Defense','速さ':'Speed','体力':'HP','経験値':'EXP','金貨':'Gold','交換':'Trade','合成':'Fusion','詳細':'Details','勝利！':'Victory!','逃げる':'Run','回復':'Heal','蘇生':'Revive','所持':'Owned','自分のID':'My ID','相手のID（数字）':'Friend ID (numbers)','モンスター交換':'Monster Trade','出すモンスターを選んでね':'Choose a monster to trade','受ける':'Accept','断る':'Decline','交換の申し込みが届いています':'You have trade offers','この編成を保存する':'Save this team','保存した編成：':'Saved teams:','相手選択に戻る':'Back to floor select','ホームに戻る':'Back to Home','バトルメニューへ':'To Battle Menu','次の階へ進む':'Next Floor','タイトルに戻る':'To Title','ログイン':'Log in','ログアウト':'Log out','Googleでログイン':'Log in with Google','並び替え':'Sort','売る':'Sell','買う':'Buy','使う':'Use','装備':'Equip','ニックネーム':'Nickname','推しモンスター':'Favorites','あなたの推し':'Your Favorites','今日のログインボーナス':'Daily Login Bonus','相性表':'Type Chart','説明':'Guide','ステージ':'Stage','階':'F','レベル':'Level','ランク':'Rank','タイプ':'Type','とくせい':'Ability','技':'Moves','必殺技':'Special','状態異常と能力変化':'Status & Stat Changes','バトルの基本':'Battle Basics','タイプ相性':'Type Matchups','ガチャの天井':'Gacha Pity','オンライン・フレンド':'Online & Friends' },
+    ko: { 'ホーム':'홈','バトル':'배틀','モンスター':'몬스터','ショップ':'상점','ガチャ':'가챠','その他':'기타','設定':'설정','⚙ 設定':'⚙ 설정','もどる':'뒤로','閉じる':'닫기','このメンバーで戦う':'이 멤버로 싸우기','決定':'결정','保存する':'저장','削除':'삭제','追加':'추가','モンスターガチャ':'몬스터 가챠','タイプ相性表':'타입 상성표','フレンド':'친구','合言葉':'암호','ゲームの説明':'게임 설명','アイテム':'아이템','プロフィール':'프로필','モンスター図鑑':'몬스터 도감','ステージバトル':'스테이지 배틀','無限回廊':'무한 회랑','オンライン対戦':'온라인 대전','オンライン':'온라인','対戦':'대전','協力ボス':'협력 보스','文字の大きさ':'글자 크기','画面テーマ':'화면 테마','言語':'언어','データをリセット':'데이터 초기화','小':'작게','中':'보통','大':'크게','むらさき':'보라','あお':'파랑','あか':'빨강','みどり':'초록','ピンク':'분홍','攻撃':'공격','防御':'방어','速さ':'속도','体力':'체력','経験値':'경험치','金貨':'골드','交換':'교환','合成':'합성','詳細':'상세','勝利！':'승리!','逃げる':'도망','回復':'회복','蘇生':'부활','所持':'보유','自分のID':'내 ID','モンスター交換':'몬스터 교환','出すモンスターを選んでね':'내보낼 몬스터를 선택하세요','受ける':'수락','断る':'거절','この編成を保存する':'이 편성 저장','保存した編成：':'저장한 편성:','相手選択に戻る':'상대 선택으로','ホームに戻る':'홈으로','バトルメニューへ':'배틀 메뉴로','タイトルに戻る':'타이틀로','ログイン':'로그인','ログアウト':'로그아웃','Googleでログイン':'Google로 로그인','並び替え':'정렬','売る':'팔기','買う':'사기','使う':'사용','ニックネーム':'닉네임','推しモンスター':'최애 몬스터','あなたの推し':'당신의 최애','相性表':'상성표','説明':'설명','ステージ':'스테이지','階':'층','レベル':'레벨','ランク':'랭크','タイプ':'타입','とくせい':'특성','技':'기술','必殺技':'필살기','状態異常と能力変化':'상태 이상과 능력 변화','バトルの基本':'배틀 기본','タイプ相性':'타입 상성','オンライン・フレンド':'온라인·친구' },
+    zh: { 'ホーム':'主页','バトル':'战斗','モンスター':'怪物','ショップ':'商店','ガチャ':'抽卡','その他':'其他','設定':'设置','⚙ 設定':'⚙ 设置','もどる':'返回','閉じる':'关闭','このメンバーで戦う':'用这个队伍战斗','決定':'决定','保存する':'保存','削除':'删除','追加':'添加','モンスターガチャ':'怪物抽卡','タイプ相性表':'属性克制表','フレンド':'好友','合言葉':'暗号','ゲームの説明':'游戏说明','アイテム':'道具','プロフィール':'个人资料','モンスター図鑑':'怪物图鉴','ステージバトル':'关卡战斗','無限回廊':'无尽回廊','オンライン対戦':'在线对战','オンライン':'在线','対戦':'对战','協力ボス':'合作Boss','文字の大きさ':'文字大小','画面テーマ':'画面主题','言語':'语言','データをリセット':'重置数据','小':'小','中':'中','大':'大','むらさき':'紫色','あお':'蓝色','あか':'红色','みどり':'绿色','ピンク':'粉色','攻撃':'攻击','防御':'防御','速さ':'速度','体力':'体力','経験値':'经验值','金貨':'金币','交換':'交换','合成':'合成','詳細':'详情','勝利！':'胜利！','逃げる':'逃跑','回復':'恢复','蘇生':'复活','所持':'持有','自分のID':'我的ID','モンスター交換':'怪物交换','出すモンスターを選んでね':'选择要交换的怪物','受ける':'接受','断る':'拒绝','この編成を保存する':'保存这个队伍','保存した編成：':'已保存队伍：','相手選択に戻る':'返回选择对手','ホームに戻る':'返回主页','バトルメニューへ':'去战斗菜单','タイトルに戻る':'返回标题','ログイン':'登录','ログアウト':'登出','Googleでログイン':'用Google登录','並び替え':'排序','売る':'出售','買う':'购买','使う':'使用','ニックネーム':'昵称','推しモンスター':'最爱怪物','あなたの推し':'你的最爱','相性表':'克制表','説明':'说明','ステージ':'关卡','階':'层','レベル':'等级','ランク':'等级','タイプ':'属性','とくせい':'特性','技':'技能','必殺技':'必杀技','状態異常と能力変化':'状态异常与能力变化','バトルの基本':'战斗基础','タイプ相性':'属性克制','オンライン・フレンド':'在线与好友' }
+  };
+  function mtLang(){ return (save.settings && save.settings.lang) || 'ja'; }
+  let mtTranslating = false;
+  function mtTranslateRoot(root){
+    if (!root) return;
+    const lang = mtLang();
+    const dict = I18N[lang];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes){
+      const p = node.parentElement;
+      if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') continue;
+      if (node.__orig === undefined) node.__orig = node.nodeValue;
+      const orig = node.__orig;
+      if (lang === 'ja' || !dict){ if (node.nodeValue !== orig) node.nodeValue = orig; continue; }
+      const t = orig.trim();
+      if (t && dict[t]) node.nodeValue = orig.replace(t, dict[t]);
+      else if (node.nodeValue !== orig) node.nodeValue = orig;
+    }
+  }
+  function applyLang(){
+    if (mtTranslating) return;
+    mtTranslating = true;
+    try {
+      mtTranslateRoot(document.getElementById('app'));
+      mtTranslateRoot(document.getElementById('settings-modal'));
+      mtTranslateRoot(document.getElementById('toast'));
+      mtTranslateRoot(document.getElementById('trade-inbox'));
+    } finally { mtTranslating = false; }
+  }
+  let mtTimer = null;
+  const mtObs = new MutationObserver(() => {
+    if (mtTranslating || mtLang() === 'ja') return;
+    if (mtTimer) return;
+    mtTimer = setTimeout(() => { mtTimer = null; applyLang(); }, 120);
+  });
   function persist(){ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
   function applyTheme(){
     const app = document.getElementById('app');
@@ -1788,7 +1831,37 @@
     { name:'ステージ17 てんくうの城',  reward:120, team:[['garuuda',42],['varukirii',42],['kirin',43]] },
     { name:'ステージ18 ふかい海の底',  reward:140, team:[['shanburaa',44],['tiamato',44],['yamataorochi',45]] },
     { name:'ステージ19 まおうの門',    reward:160, team:[['kinguhyakuashi',46],['supaidaakuiin',46],['behiimosu',47]] },
-    { name:'ステージ20 ラスボスの玉座', reward:200, team:[['bahamuuto',50],['shinryuu',50],['ketsuarukoatoru',50]] }
+    { name:'ステージ20 ラスボスの玉座', reward:200, team:[['bahamuuto',50],['shinryuu',50],['ketsuarukoatoru',50]] },
+    { name:'ステージ21 うらぎりの回廊', reward:225, team:[['enma',52],['yukionna',52],['furosutomanmosu',53]] },
+    { name:'ステージ22 まよいの大図書館', reward:250, team:[['kuromofu',53],['ryuuguunotsukai',53],['shaakuroodo',54]] },
+    { name:'ステージ23 ほしくずの観測所', reward:275, team:[['shidenryuu',55],['furosutomanmosu',55],['gureisharunaito',56]] },
+    { name:'ステージ24 しずくの聖堂', reward:300, team:[['fubukidoragon',57],['shaakuroodo',57],['diipuhoweeru',58]] },
+    { name:'ステージ25 かぜの回廊', reward:325, team:[['goorudengurifon',58],['inferunodragon',58],['raiteikurou',59]] },
+    { name:'ステージ26 ひかりの迷宮', reward:350, team:[['saabertaigaa',60],['gureisharunaito',60],['enouryuu',61]] },
+    { name:'ステージ27 やみの市場', reward:375, team:[['shaakuroodo',62],['kaenkoutei',62],['fenikkusu',63]] },
+    { name:'ステージ28 ゆめの遊園地', reward:400, team:[['abisudoragon',63],['seijurou',63],['rivaiasan',64]] },
+    { name:'ステージ29 とけいの塔', reward:425, team:[['igunisudoragon',65],['raikou',65],['kuraaken',66]] },
+    { name:'ステージ30 りゅうの墓場', reward:450, team:[['diipuhoweeru',67],['sekaiju',67],['takemikazuchi',68]] },
+    { name:'ステージ31 こおりの王宮', reward:475, team:[['seijurou',68],['gureisharudoragon',68],['serafimu',69]] },
+    { name:'ステージ32 ほのおの闘技場', reward:500, team:[['midoriryuu',70],['gaiagooremu',70],['ririsu',71]] },
+    { name:'ステージ33 うみの神殿', reward:525, team:[['raikou',72],['kagutsuchi',72],['yamataorochi',73]] },
+    { name:'ステージ34 そらの浮島', reward:550, team:[['denkouhouou',73],['yugudorashiru',73],['behiimosu',74]] },
+    { name:'ステージ35 まかいの門前', reward:575, team:[['yukinojoou',75],['behiimosu',75],['enouryuu',76]] },
+    { name:'ステージ36 しんくの大聖堂', reward:600, team:[['ririsu',77],['kinguhyakuashi',77],['kuraaken',78]] },
+    { name:'ステージ37 でんきの要塞', reward:625, team:[['ketsuarukoatoru',78],['supaidaakuiin',78],['gureisharudoragon',79]] },
+    { name:'ステージ38 いわの巨像', reward:650, team:[['fenriru',80],['fenikkusu',80],['kimera',81]] },
+    { name:'ステージ39 くさの楽園', reward:675, team:[['shanburaa',82],['sekaiju',82],['yugudorashiru',83]] },
+    { name:'ステージ40 つきの裏側', reward:700, team:[['enouryuu',83],['raguna',83],['serafimu',84]] },
+    { name:'ステージ41 たいようの神殿', reward:725, team:[['kuraaken',85],['kagutsuchi',85],['bahamuuto',86]] },
+    { name:'ステージ42 あめの滝', reward:750, team:[['gureisharudoragon',87],['takemikazuchi',87],['behiimosu',88]] },
+    { name:'ステージ43 ゆきの決戦場', reward:775, team:[['kimera',88],['gekkoutei',88],['kinguhyakuashi',89]] },
+    { name:'ステージ44 まおうの書斎', reward:800, team:[['yugudorashiru',90],['yamataorochi',90],['supaidaakuiin',91]] },
+    { name:'ステージ45 てんしの階段', reward:825, team:[['serafimu',92],['shanburaa',92],['omegadoragon',93]] },
+    { name:'ステージ46 あくまの契約部屋', reward:850, team:[['ririsu',93],['raiteikurou',93],['abisuzero',94]] },
+    { name:'ステージ47 しんかいの玉座', reward:875, team:[['yamataorochi',95],['fenikkusu',95],['shinrabanshou',96]] },
+    { name:'ステージ48 うちゅうの果て', reward:900, team:[['behiimosu',97],['kuraaken',97],['jinraishin',98]] },
+    { name:'ステージ49 はじまりの扉', reward:925, team:[['fenriru',98],['raijinou',98],['abusoryuutozero',99]] },
+    { name:'ステージ50 真・ラスボスの玉座', reward:950, team:[['kosumoendo',100],['infinitifenikkusu',100],['omegadoragon',100]] }
   ];
   // 技の性能は名前から決定的に決まる（回復系／状態異常つき／通常）
   // MOVE_POOL（技の教科書で覚える技）に名前があれば、その定義を優先する
@@ -2486,7 +2559,7 @@
       persist(); refreshHeader(); renderBox();
       renderWinResult(
         '勝利！ ' + floor + '階クリア！ ' + coins + '金貨獲得' + (frontier && floor < 100 ? '（次の階が開かれた）' : floor >= 100 ? '（無限回廊 制覇！）' : ''),
-        expGain, snaps, 'ホームに戻る', goHomeAfterBattle, dropName);
+        expGain, snaps, '相手選択に戻る', () => { B = null; renderTowerList(); }, dropName);
       if (floor < 100){
         const nb = document.createElement('button');
         nb.className = 'btn-3d btn-purple modal-close';
@@ -3064,6 +3137,11 @@
         [['small','小'],['medium','中'],['large','大']].map(([v, label]) =>
           '<button class="btn-3d ' + (((save.settings.fontSize || 'medium') === v) ? 'btn-gold' : 'btn-blue') + '" data-font-pick="' + v + '" style="flex:1">' + label + '</button>').join('') +
       '</div>' +
+      '<div style="font-size:13px;font-weight:800;margin-top:14px">言語 / Language</div>' +
+      '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">' +
+        [['ja','日本語'],['en','English'],['ko','한국어'],['zh','中文']].map(([v, label]) =>
+          '<button class="btn-3d ' + (((save.settings.lang || 'ja') === v) ? 'btn-gold' : 'btn-blue') + '" data-lang-pick="' + v + '" style="flex:1;min-width:56px">' + label + '</button>').join('') +
+      '</div>' +
       '<div style="font-size:13px;font-weight:800;margin-top:14px">画面テーマ</div>' +
       '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">' +
         [['purple','むらさき'],['blue','あお'],['red','あか'],['green','みどり'],['pink','ピンク']].map(([k, label]) =>
@@ -3079,6 +3157,9 @@
     }));
     body.querySelectorAll('[data-font-pick]').forEach(b => b.addEventListener('click', () => {
       save.settings.fontSize = b.dataset.fontPick; persist(); applyFontSize(); renderSettings();
+    }));
+    body.querySelectorAll('[data-lang-pick]').forEach(b => b.addEventListener('click', () => {
+      save.settings.lang = b.dataset.langPick; persist(); renderSettings(); applyLang();
     }));
     document.getElementById('set-login').addEventListener('click', () => {
       if (window.MT_ONLINE && window.MT_ONLINE.toggleLogin) window.MT_ONLINE.toggleLogin();
@@ -3287,6 +3368,8 @@
   renderOthers();
   renderFriends();
   renderHome();
+  applyLang();
+  mtObs.observe(document.body, { childList: true, subtree: true, characterData: true });
 </script>
 </body>
 </html>
