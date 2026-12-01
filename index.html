@@ -1087,7 +1087,7 @@
     if (!box || detailUid == null) return;
     box.innerHTML = '<div class="detail-sec"><b>経験値の書</b></div>' + (() => {
       const dm = save.monsters.find(x => x.uid === detailUid);
-      if (dm && dm.level >= 50) return '<div class="detail-msg">このモンスターはレベルMAX（Lv.50）なので、経験値の書はもう使えません</div>';
+      if (dm && dm.level >= LEVEL_CAP) return '<div class="detail-msg">このモンスターはレベルMAX（Lv.100）なので、経験値の書はもう使えません</div>';
       return '';
     })() + EXP_ITEMS.map(it => {
       const own = save.items[it.key] || 0;
@@ -1246,22 +1246,22 @@
     const it = EXP_ITEMS.find(x => x.key === key);
     const m = save.monsters.find(x => x.uid === detailUid);
     if (!it || !m) return;
-    if (m.level >= 50){
+    if (m.level >= LEVEL_CAP){
       const msg0 = document.getElementById('detail-msg');
-      if (msg0) msg0.innerHTML = '<div class="detail-msg err">レベルMAX（Lv.50）なので使えません</div>';
+      if (msg0) msg0.innerHTML = '<div class="detail-msg err">レベルMAX（Lv.100）なので使えません</div>';
       return;
     }
     let n = Math.min(expSel[key], save.items[key] || 0);
     if (n <= 0) return;
     // レベル上限までに必要な分だけ使う（余分に消費しない）
     let need = -m.exp;
-    for (let l = m.level; l < 50; l++) need += expNeedFor(l, speciesById(m.speciesId)[3]);
+    for (let l = m.level; l < LEVEL_CAP; l++) need += expNeedFor(l, speciesById(m.speciesId)[3]);
     n = Math.min(n, Math.max(1, Math.ceil(need / it.exp)));
     save.items[key] -= n;
     m.exp += it.exp * n;
     let ups = 0;
-    while (m.level < 50 && m.exp >= expNeedFor(m.level, speciesById(m.speciesId)[3])){ m.exp -= expNeedFor(m.level, speciesById(m.speciesId)[3]); m.level++; ups++; }
-    if (m.level >= 50) m.exp = 0;
+    while (m.level < LEVEL_CAP && m.exp >= expNeedFor(m.level, speciesById(m.speciesId)[3])){ m.exp -= expNeedFor(m.level, speciesById(m.speciesId)[3]); m.level++; ups++; }
+    if (m.level >= LEVEL_CAP) m.exp = 0;
     persist();
     openDetail(detailUid);
     if (ups > 0) se('levelup');
@@ -2360,7 +2360,7 @@
       snaps.push({ mon: m, sp: f.sp, oldLevel: m.level, oldExp: m.exp });
       m.affection = Math.min(100, (m.affection || 0) + 1);
       m.exp += expGain;
-      while (m.level < 50 && m.exp >= expNeedFor(m.level, f.sp[3])){
+      while (m.level < LEVEL_CAP && m.exp >= expNeedFor(m.level, f.sp[3])){
         m.exp -= expNeedFor(m.level, f.sp[3]); m.level++;
       }
       const s = snaps[snaps.length - 1];
@@ -2388,8 +2388,8 @@
       '<div style="font-size:11px;color:#9fc2ff;margin-top:4px">タップで演出をスキップ</div>' +
       '<button class="btn-3d btn-gold modal-close" id="win-back">' + backLabel + '</button>';
     document.getElementById('win-back').addEventListener('click', onBack);
-    const prog = s => s.newLevel >= 50 ? 50 : s.newLevel + s.newExp / expNeedFor(s.newLevel, s.sp[3]);
-    const oldProg = s => s.oldLevel >= 50 ? 50 : s.oldLevel + s.oldExp / expNeedFor(s.oldLevel, s.sp[3]);
+    const prog = s => s.newLevel >= LEVEL_CAP ? LEVEL_CAP : s.newLevel + s.newExp / expNeedFor(s.newLevel, s.sp[3]);
+    const oldProg = s => s.oldLevel >= LEVEL_CAP ? LEVEL_CAP : s.oldLevel + s.oldExp / expNeedFor(s.oldLevel, s.sp[3]);
     const totalUp = snaps.reduce((a, s) => a + (s.newLevel - s.oldLevel), 0);
     const dur = Math.min(2800, 900 + totalUp * 500);
     let start = null, done = false;
@@ -2400,14 +2400,14 @@
     const drawWinMon = (i, s, p, gainShown) => {
       const el = document.getElementById('wm-' + i);
       if (!el) return;
-      const lv = Math.min(50, Math.floor(p));
-      const frac = lv >= 50 ? 1 : Math.min(1, p - Math.floor(p));
+      const lv = Math.min(LEVEL_CAP, Math.floor(p));
+      const frac = lv >= LEVEL_CAP ? 1 : Math.min(1, p - Math.floor(p));
       el.querySelector('.wm-lv').textContent = 'Lv.' + lv;
       el.querySelector('.exp-bar i').style.width = Math.round(frac * 100) + '%';
       el.querySelector('.wm-gain').textContent = gainShown;
       const nx = el.querySelector('.wm-next');
       if (nx){
-        if (lv >= 50) nx.textContent = 'レベルMAX';
+        if (lv >= LEVEL_CAP) nx.textContent = 'レベルMAX';
         else {
           const need = expNeedFor(lv, s.sp[3]);
           nx.textContent = '次のレベルまで あと ' + Math.max(0, need - Math.round(frac * need));
@@ -2710,7 +2710,8 @@
       '<div class="box-count" style="margin-top:14px">素材を選んでね（Lv.10以上）</div>' +
       (save.monsters.some(m => m.level >= 10) ? '' :
         '<div class="detail-msg" style="margin-top:8px">まだLv.10以上のモンスターがいません。ステージバトルで勝つか、モンスター詳細の「経験値の書」で育てると合成できるようになります。</div>') +
-      '<div class="party-pick">' + save.monsters.filter(m => m.level >= 10 && !m.locked && !fusePick.includes(m.uid)).map(m => {
+      '<div style="margin-top:8px"><select id="fuse-sort">' + SORT_OPTIONS_HTML + '</select></div>' +
+      '<div class="party-pick">' + sortMonsterList(save.monsters.filter(m => m.level >= 10 && !m.locked && !fusePick.includes(m.uid)), fuseSort).map(m => {
         const sp = speciesById(m.speciesId);
         return '<div class="box-cell" data-fuse="' + m.uid + '"><img src="assets/' + sp[0] + '.jpg" alt="">' +
           '<span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span>' +
@@ -2724,6 +2725,8 @@
     root.querySelectorAll('[data-unpick]').forEach(c => c.addEventListener('click', () => {
       fusePick.splice(Number(c.dataset.unpick), 1); renderFusion();
     }));
+    const fs = document.getElementById('fuse-sort');
+    if (fs){ fs.value = fuseSort; fs.addEventListener('change', e => { fuseSort = e.target.value; renderFusion(); }); }
     const go = document.getElementById('fuse-go');
     if (go) go.addEventListener('click', doFusion);
     document.getElementById('recipe-btn').addEventListener('click', () => {
@@ -2755,9 +2758,7 @@
       const pool = SPECIES.filter(s => s[3] === NEXT_RANK[rank]);
       childSp = pool[Math.floor(Math.random() * pool.length)];
     }
-    const maxLv = Math.max(m1.level, m2.level);
-    const avgLv = Math.floor((m1.level + m2.level) / 2);
-    const childLevel = Math.min(50, maxLv + Math.floor(avgLv / 10));
+    const childLevel = 1; // 合成後はレベル1から
     const isS = childSp[3] === 'S';
     const isZ = childSp[3] === 'Z';
     const bonus = {};
@@ -2861,15 +2862,62 @@
     '</div>';
   }
   function chartHtml(){
+    const types = Object.keys(TYPE_CHART);
+    const cell = (a, d) => {
+      if (TYPE_CHART[a].includes(d)) return '<td style="background:#1d5c2e;color:#b6ffb6;font-weight:900;padding:5px 2px">◎</td>';
+      if (TYPE_CHART[d].includes(a)) return '<td style="background:#5c1d1d;color:#ffb6b6;font-weight:900;padding:5px 2px">✕</td>';
+      return '<td style="color:#8fa8d8;padding:5px 2px">－</td>';
+    };
+    const matrix =
+      '<div style="overflow-x:auto;margin-top:8px"><table style="border-collapse:collapse;width:100%;text-align:center;font-size:13px">' +
+      '<tr><th style="padding:4px;font-size:11px;color:#9fc2ff">攻撃＼防御</th>' + types.map(d => '<th style="padding:4px"><span class="type-badge type-' + d + '">' + d + '</span></th>').join('') + '</tr>' +
+      types.map(a => '<tr><th style="padding:4px"><span class="type-badge type-' + a + '">' + a + '</span></th>' + types.map(d => cell(a, d)).join('') + '</tr>').join('') +
+      '</table></div>' +
+      '<div style="font-size:12px;color:#cfe0ff;margin-top:6px">◎＝強い（ダメージ1.5倍）　✕＝弱い（0.75倍）　－＝ふつう（1倍）</div>';
     return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
       '<div style="font-weight:900;font-size:16px">タイプ相性表</div>' +
-      '<div style="font-size:12px;color:#cfe0ff;margin-top:4px">攻撃が強い相手にはダメージ1.5倍、弱い相手には0.75倍</div>' +
-      '<div style="margin-top:8px">' + Object.keys(TYPE_CHART).map(t => {
+      matrix +
+      '<div style="margin-top:10px">' + Object.keys(TYPE_CHART).map(t => {
         const weak = Object.keys(TYPE_CHART).filter(u => TYPE_CHART[u].includes(t));
         return '<div class="move-row" style="margin-top:6px"><b>' + t + '</b>タイプ<br>' +
           '<span style="font-size:12px">強い相手：' + TYPE_CHART[t].join('・') + '</span><br>' +
           '<span style="font-size:12px;color:#9fc2ff">弱い相手：' + (weak.length ? weak.join('・') : 'なし') + '</span></div>';
       }).join('') + '</div>' +
+    '</div>';
+  }
+  function passwordHtml(){
+    return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
+      '<div style="font-weight:900;font-size:16px">合言葉</div>' +
+      '<div style="font-size:12px;color:#cfe0ff;margin-top:4px">合言葉を入力するとボーナスがもらえます（各1回まで）</div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px">' +
+        '<input id="pw-input" type="text" placeholder="合言葉を入力" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
+        '<button class="btn-3d btn-purple" id="pw-go" style="padding:8px 14px">送信</button>' +
+      '</div><div id="pw-msg"></div>' +
+    '</div>';
+  }
+  const GUIDE_TOPICS = [
+    ['battle', 'バトルの基本', '3体編成のターン制バトル。速さの高い順に行動し、倒れたら次のモンスターに交代します。会心の一撃（1/16）でダメージ1.5倍。バトル中は他の画面に移動できません（逃げるか決着まで）。'],
+    ['type', 'タイプ相性', 'タイプは火・水・草・電気・氷・岩の6つ。技のタイプが相手に強いとダメージ1.5倍、弱いと0.75倍になります。詳しくは「相性表」ボタンを見てね。'],
+    ['stab', 'タイプ一致', '技のタイプと自分のタイプが同じだと、威力が1.2倍になります（「タイプ一致！」と表示されます）。必殺技にも適用されます。'],
+    ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」を使うと新しい技を覚えられます。'],
+    ['status', '状態異常と能力変化', 'どく・のろい・やどりぎ＝毎ターンダメージ（やどりぎは吸収）。やけど＝毎ターンダメージ＋攻撃ダウン。まひ＝たまに動けない＋速さダウン。こおり・ねむり＝動けない（ねむりは数ターン）。こんらん＝自分を攻撃することがあります。能力変化は攻撃・防御・速さが最大3段階まで上下します。'],
+    ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
+    ['fusion', '合成', '同じランク同士・両方Lv.10以上・推しロックなしで合成できます。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれます。'],
+    ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.09%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
+    ['level', 'レベルと育成', 'レベルの上限は100。バトルに勝つと経験値が入り、相手が強いほど多くもらえます。高ランクのモンスターほどレベルが上がりにくくなっています。「経験値の書」でも育てられます。「特訓の書」で好きな能力を+8、おやつでなつき度アップ（必殺技が強くなり、たまに瀕死で耐えます）。'],
+    ['online', 'オンライン・フレンド', 'タイトル画面でGoogleログインすると使えます。オンライン対戦（ルームの合言葉／ランダムマッチ）、協力ボス戦（2人で1体ずつ出して強敵に挑む）、フレンド追加（8桁のIDで検索）ができます。'],
+    ['trade', '交換', 'フレンドとモンスターを交換できます。交換できるのは同じランクか、前後1ランクまで（例：CランクならB・C・D）。推しロック中のモンスターは出せません。'],
+    ['money', '金貨の稼ぎ方', 'ステージの初クリア報酬、無限回廊のフロア報酬、ログインボーナス（タイトル画面で1日1回50金貨）、モンスターの売却（E：2金貨〜Z：400金貨）。合言葉でももらえることがあります。']
+  ];
+  let guideTopic = null;
+  function guideHtml(){
+    return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
+      '<div style="font-weight:900;font-size:16px">ゲームの説明</div>' +
+      '<div style="font-size:12px;color:#cfe0ff;margin-top:4px">知りたい項目のボタンを押すと詳細が見れます</div>' +
+      GUIDE_TOPICS.map(([key, title, body]) =>
+        '<button class="btn-3d ' + (guideTopic === key ? 'btn-gold' : 'btn-blue') + '" data-guide="' + key + '" style="width:100%;margin-top:8px;padding:10px">' + title + '</button>' +
+        (guideTopic === key ? '<div style="font-size:13px;line-height:1.8;margin-top:6px;padding:10px;background:rgba(8,14,34,.55);border-radius:10px">' + body + '</div>' : '')
+      ).join('') +
     '</div>';
   }
   function renderOthers(){
@@ -2885,6 +2933,8 @@
         menuBtn('friends', '👥 フレンド') +
         menuBtn('items', '🎒 アイテム') +
         menuBtn('chart', '⚔ 相性表') +
+        menuBtn('password', '🔑 合言葉') +
+        menuBtn('guide', '📖 説明') +
       '</div>' +
       '<div id="osec-body"></div>';
     const body = document.getElementById('osec-body');
@@ -2892,6 +2942,8 @@
     else if (othersSection === 'friends') body.innerHTML = '<div id="friends-root"></div>';
     else if (othersSection === 'items') body.innerHTML = itemsHtml();
     else if (othersSection === 'chart') body.innerHTML = chartHtml();
+    else if (othersSection === 'password') body.innerHTML = passwordHtml();
+    else if (othersSection === 'guide') body.innerHTML = guideHtml();
     root.querySelectorAll('[data-osec]').forEach(b => b.addEventListener('click', () => {
       othersSection = b.dataset.osec; profileEdit = false; renderOthers();
     }));
@@ -2937,6 +2989,15 @@
         persist(); refreshHeader(); renderOthers();
       }));
     }
+    if (othersSection === 'password'){
+      document.getElementById('pw-go').addEventListener('click', () => usePassword('pw-input', 'pw-msg'));
+    }
+    if (othersSection === 'guide'){
+      root.querySelectorAll('[data-guide]').forEach(b => b.addEventListener('click', () => {
+        guideTopic = (guideTopic === b.dataset.guide) ? null : b.dataset.guide;
+        renderOthers();
+      }));
+    }
     if (othersSection === 'friends') renderFriends();
   }
   // 設定画面のログインボタンの表示をログイン状態に合わせる
@@ -2968,14 +3029,8 @@
           '<button class="btn-3d ' + ((save.theme || 'purple') === k ? 'btn-gold' : 'btn-blue') + '" data-theme-pick="' + k + '" style="flex:1;min-width:56px">' + label + '</button>').join('') +
       '</div>' +
       '<button class="btn-3d btn-blue" id="set-login" style="width:100%;margin-top:12px">Googleでログイン</button>' +
-      '<div style="font-size:13px;font-weight:800;margin-top:16px">合言葉</div>' +
-      '<div style="display:flex;gap:8px;margin-top:6px">' +
-        '<input id="pw-input-s" type="text" placeholder="合言葉を入力" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
-        '<button class="btn-3d btn-purple" id="pw-go-s" style="padding:8px 14px">送信</button>' +
-      '</div><div id="pw-msg-s"></div>' +
       '<button class="btn-3d btn-red" id="set-reset" style="width:100%;margin-top:14px">データをリセット</button>' +
       '<div id="reset-area"></div>';
-    document.getElementById('pw-go-s').addEventListener('click', () => usePassword('pw-input-s', 'pw-msg-s'));
     document.getElementById('set-bgm').addEventListener('click', () => { save.settings.bgm = !save.settings.bgm; persist(); renderSettings(); });
     document.getElementById('set-se').addEventListener('click', () => { save.settings.se = !save.settings.se; persist(); renderSettings(); });
     body.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => {
@@ -3144,6 +3199,8 @@
   }
   // ===== 交換（同ランク同士のみ／送受信は online.js が Firestore 経由で担当） =====
   let tradePick = null;
+  let tradeSort = 'level';
+  let fuseSort = 'level';
   function renderTradeArea(){
     const area = document.getElementById('trade-area');
     if (!area) return;
@@ -3154,7 +3211,8 @@
     const mine = tradePick ? save.monsters.find(m => m.uid === tradePick) : null;
     area.innerHTML =
       '<div style="font-size:13px;color:#cfe0ff">出すモンスターを選んでね（交換は同じランクか、前後1ランクまでOK。例：CならB・C・D）</div>' +
-      '<div class="party-pick" style="margin-top:8px">' + save.monsters.filter(m => !m.locked).map(m => {
+      '<div style="margin-top:8px"><select id="trade-sort">' + SORT_OPTIONS_HTML + '</select></div>' +
+      '<div class="party-pick" style="margin-top:8px">' + sortMonsterList(save.monsters.filter(m => !m.locked), tradeSort).map(m => {
         const sp = speciesById(m.speciesId);
         return '<div class="box-cell' + (tradePick === m.uid ? ' picked' : '') + '" data-trade="' + m.uid + '">' +
           '<img src="assets/' + sp[0] + '.jpg" alt=""><span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span>' +
@@ -3169,6 +3227,8 @@
     area.querySelectorAll('[data-trade]').forEach(c => c.addEventListener('click', () => {
       tradePick = Number(c.dataset.trade); renderTradeArea();
     }));
+    const ts = document.getElementById('trade-sort');
+    if (ts){ ts.value = tradeSort; ts.addEventListener('change', e => { tradeSort = e.target.value; renderTradeArea(); }); }
     const send = document.getElementById('trade-send');
     if (send) send.addEventListener('click', () => {
       const fid = document.getElementById('trade-friend').value;

@@ -686,7 +686,7 @@ const FIREBASE_CONFIG = {
       const m = save.monsters.find(x => x.uid === uid);
       if (!m) continue;
       m.exp += expGain; m.affection = Math.min(100, (m.affection || 0) + 2);
-      while (m.level < 50 && m.exp >= expNeedFor(m.level, speciesById(m.speciesId)[3])){ m.exp -= expNeedFor(m.level, speciesById(m.speciesId)[3]); m.level++; }
+      while (m.level < LEVEL_CAP && m.exp >= expNeedFor(m.level, speciesById(m.speciesId)[3])){ m.exp -= expNeedFor(m.level, speciesById(m.speciesId)[3]); m.level++; }
     }
     persist();
     if (O.uploadSave) O.uploadSave();
@@ -745,8 +745,10 @@ const FIREBASE_CONFIG = {
     }));
     bar.querySelectorAll('[data-tacc]').forEach(b => b.addEventListener('click', () => pickGive(trades.find(t => t.id === b.dataset.tacc))));
   }
+  let giveSort = 'level', giveTrade = null;
   function pickGive(t){
     if (!t) return;
+    giveTrade = t;
     const bar = document.getElementById('trade-inbox');
     const ORDER = ['E','D','C','B','A','S','Z'];
     const ti = ORDER.indexOf(t.rank);
@@ -756,12 +758,16 @@ const FIREBASE_CONFIG = {
         '<button class="btn-3d btn-blue" style="width:100%;margin-top:8px" onclick="document.getElementById(\'trade-inbox\').remove()">閉じる</button>';
       return;
     }
+    const sortedC = window.MT_sortMonsters ? window.MT_sortMonsters(candidates, giveSort) : candidates;
     bar.innerHTML = '<div style="font-weight:900">出すモンスターを選んでね（' + t.rank + 'ランクの前後1ランクまで）</div>' +
-      '<div class="party-pick" style="margin-top:8px">' + candidates.map(m => {
+      '<div style="margin-top:8px"><select id="give-sort">' + (window.MT_SORT_OPTIONS || '') + '</select></div>' +
+      '<div class="party-pick" style="margin-top:8px">' + sortedC.map(m => {
         const sp = speciesById(m.speciesId);
         return '<div class="box-cell" data-give="' + m.uid + '"><img src="assets/' + sp[0] + '.jpg" alt="">' +
           '<span class="box-lv">Lv.' + m.level + '</span></div>';
       }).join('') + '</div>';
+    const gs = document.getElementById('give-sort');
+    if (gs){ gs.value = giveSort; gs.addEventListener('change', e => { giveSort = e.target.value; pickGive(giveTrade); }); }
     bar.querySelectorAll('[data-give]').forEach(c => c.addEventListener('click', async () => {
       const m = save.monsters.find(x => x.uid === Number(c.dataset.give));
       if (!m) return;

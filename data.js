@@ -344,6 +344,7 @@ function statOf(sp, level){
     spd: Math.round((base.spd + v(6)) * grow)
   };
 }
+const LEVEL_CAP = 100; // レベルの上限
 function expNeed(level){ return 40 + level * 30; } // 次のレベルまでに必要な経験値
 const RANK_EXP_MUL = { E:1, D:1.1, C:1.25, B:1.45, A:1.7, S:2, Z:2.4 }; // 高ランクほどレベルが上がりにくい
 function expNeedFor(level, rank){ return Math.round(expNeed(level) * (RANK_EXP_MUL[rank] || 1)); }
