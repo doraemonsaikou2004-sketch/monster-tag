@@ -3,7 +3,7 @@
 // 未設定の間はローカルプレイのみ（ゲーム本体はそのまま動く）。
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyARvYiK-KNOsM0iUAeB4xRO-rKCPiWb_2k",
-  authDomain: "monster-tag.vercel.app",
+  authDomain: "monster-tag-21f4d.firebaseapp.com",
   projectId: "monster-tag-21f4d",
   storageBucket: "monster-tag-21f4d.firebasestorage.app",
   messagingSenderId: "753868121802",
