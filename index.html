@@ -28,13 +28,15 @@
       radial-gradient(rgba(160,220,255,.4) 1px, transparent 1.6px);
     background-size:auto,auto,auto,90px 90px,140px 140px;
     background-position:0 0,0 0,0 0,0 0,45px 60px;
-    animation:nebula 26s ease-in-out infinite alternate, twinkle 3.4s ease-in-out infinite alternate; }
-  @keyframes nebula { from { transform:translate3d(0,0,0) scale(1); } to { transform:translate3d(-2.5%,1.8%,0) scale(1.06); } }
+    animation:twinkle 3.4s ease-in-out infinite alternate; }
   @keyframes twinkle { from { opacity:.55; } to { opacity:1; } }
-  #app::after { content:""; position:absolute; left:-20%; right:-20%; top:-12%; height:46%; z-index:0; pointer-events:none;
+  #app::after { content:""; position:absolute; left:0; right:0; top:0; height:46%; z-index:0; pointer-events:none;
     background:linear-gradient(100deg, transparent 20%, rgba(120,255,210,.10) 38%, rgba(140,160,255,.13) 52%, rgba(255,130,230,.10) 66%, transparent 82%);
+    background-size:220% 100%;
     filter:blur(14px); animation:aurora 11s ease-in-out infinite alternate; }
-  @keyframes aurora { from { transform:translateX(-3%) skewX(-4deg); opacity:.6; } to { transform:translateX(3%) skewX(3deg); opacity:1; } }
+  @keyframes aurora { from { background-position:0% 0; opacity:.6; } to { background-position:100% 0; opacity:1; } }
+  #app { overflow:hidden; }
+  input, select, textarea { font-size:16px !important; }
   #app > header, #app > main, #app > nav { position:relative; z-index:1; }
   #app[data-theme="blue"] { background:radial-gradient(ellipse at 85% -10%, rgba(40,140,255,.32), transparent 55%),
       radial-gradient(ellipse at -10% 30%, rgba(0,200,255,.20), transparent 50%),
@@ -198,6 +200,13 @@
   .box-cell img { width:100%; height:100%; object-fit:cover; display:block; }
   .zukan-unknown img { filter:brightness(0) opacity(.5); }
   .win-mon { display:flex; gap:10px; align-items:center; background:rgba(10,18,44,.65); border:1px solid #3f66b0; border-radius:12px; padding:8px 10px; margin-top:8px; }
+  .friend-row { display:flex; gap:10px; align-items:center; background:rgba(10,18,44,.65); border:1px solid #3f66b0; border-radius:12px; padding:8px 10px; margin-top:8px; }
+  .friend-row img { width:52px; height:52px; object-fit:cover; border-radius:10px; border:2px solid #7a4fd0; }
+  .fr-info { flex:1; min-width:0; }
+  .fr-name { font-weight:900; font-size:15px; }
+  .fr-sub { font-size:11px; color:#9fc2ff; }
+  .fr-comment { font-size:12px; color:#e8f1ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fr-btns { display:flex; flex-direction:column; gap:6px; }
   .win-mon img { width:52px; height:52px; object-fit:cover; border-radius:10px; }
   .win-mon.lvup { border-color:#ffd94d; box-shadow:0 0 14px rgba(255,217,77,.55); }
   .win-mon.lvup img { box-shadow:0 0 12px rgba(255,217,77,.8); }
@@ -207,13 +216,17 @@
   .wm-up { margin-left:8px; color:#ffd94d; font-size:12px; animation:stfloat 1s ease-in-out infinite; }
   .wm-exp { font-size:12px; color:#9fc2ff; margin-top:2px; }
   .wm-next { font-size:12px; color:#ffe082; margin-top:1px; }
-  #gear-btn { margin-left:8px; width:42px; height:42px; border-radius:50%; border:2px solid #7a4fd0;
-    background:linear-gradient(180deg,#4a2f8f,#241254); color:#fff; font-size:20px; cursor:pointer;
-    box-shadow:0 0 12px rgba(150,90,255,.4); flex:none; }
-  #gear-btn:active { transform:rotate(40deg); }
+  #gear-btn { margin-left:8px; height:42px; padding:0 14px; border-radius:21px; border:2px solid #ffd94d;
+    background:linear-gradient(180deg,#6a3fd4,#3a1a7a); color:#fff; font-size:15px; font-weight:900; cursor:pointer;
+    box-shadow:0 0 14px rgba(255,217,77,.45); flex:none; }
   #settings-modal { position:fixed; inset:0; z-index:200; background:rgba(4,4,18,.72);
     display:flex; align-items:flex-start; justify-content:center; padding:70px 14px 14px; }
   .set-card { width:100%; max-width:430px; padding:16px; max-height:82vh; overflow-y:auto; }
+  #toast { position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px); z-index:300;
+    background:rgba(10,8,30,.94); border:2px solid #ffd94d; color:#fff; font-weight:800; font-size:14px;
+    padding:10px 16px; border-radius:12px; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+    max-width:88vw; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   .lock-mark { position:absolute; right:3px; bottom:16px; font-size:11px; z-index:2; }
   .box-lv { position:absolute; left:0; right:0; bottom:0; padding:1px 4px; font-size:11px; font-weight:900;
     color:#fff; background:linear-gradient(180deg,transparent,rgba(0,0,0,.78) 45%); text-shadow:0 1px 2px #000; }
@@ -432,6 +445,43 @@
   nav button.active::before { content:""; position:absolute; top:0; left:22%; right:22%; height:3px;
     border-radius:0 0 4px 4px; background:linear-gradient(90deg,#b06bff,#ff6bd5);
     box-shadow:0 0 10px rgba(200,110,255,.9); }
+  /* ===== ゲーミング感アップ ===== */
+  body::after { content:""; position:fixed; inset:0; z-index:3; pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 4px); }
+  header { border-bottom:2px solid rgba(140,90,255,.75) !important; box-shadow:0 4px 22px rgba(140,60,255,.35); }
+  #bottom-nav { border-top:2px solid rgba(140,90,255,.8); box-shadow:0 -6px 26px rgba(120,50,255,.35); }
+  #bottom-nav button.active { color:#fff; text-shadow:0 0 12px rgba(190,140,255,.95); }
+  .gold-panel { border:2px solid rgba(255,217,77,.85); box-shadow:0 0 18px rgba(255,190,40,.28), inset 0 0 22px rgba(120,60,255,.14); }
+  .btn-3d { box-shadow:0 4px 0 rgba(0,0,0,.35), 0 0 14px rgba(120,90,255,.35); }
+  .btn-gold { box-shadow:0 4px 0 #9a7410, 0 0 18px rgba(255,205,50,.55); }
+  .btn-purple { box-shadow:0 4px 0 #341a6e, 0 0 16px rgba(170,90,255,.55); }
+  .btn-blue { box-shadow:0 4px 0 #14346e, 0 0 14px rgba(80,160,255,.5); }
+  .btn-green { box-shadow:0 4px 0 #14532a, 0 0 14px rgba(90,255,160,.45); }
+  .btn-red { box-shadow:0 4px 0 #6e1420, 0 0 14px rgba(255,90,110,.5); }
+  .battle-stage { border:2px solid rgba(120,200,255,.7); box-shadow:0 0 26px rgba(70,150,255,.4), inset 0 0 34px rgba(40,80,220,.35); }
+  .fighter img { filter:drop-shadow(0 0 14px rgba(160,200,255,.55)); }
+  .stage-row, .move-row { border:1px solid rgba(120,160,255,.4); box-shadow:inset 0 0 12px rgba(80,60,220,.15); }
+  .rainbow-text { filter:drop-shadow(0 0 10px rgba(255,120,240,.65)) drop-shadow(0 3px 0 rgba(30,10,70,.8)); }
+  /* ===== PC・タブレット対応 ===== */
+  @media (min-width: 900px){
+    body { background:radial-gradient(1000px 600px at 50% -10%, #2a1660, #070a1c 70%); }
+    #app { max-width:1060px; margin:0 auto; border-left:2px solid rgba(140,90,255,.5); border-right:2px solid rgba(140,90,255,.5);
+      box-shadow:0 0 60px rgba(110,50,255,.35); }
+    .box-grid, .gacha-grid { grid-template-columns:repeat(8, 1fr); }
+    .party-pick { grid-template-columns:repeat(8, 1fr); }
+    .tower-grid { grid-template-columns:repeat(10, 1fr); }
+    .home-cards { grid-template-columns:repeat(4, 1fr); }
+    .stat-grid { grid-template-columns:repeat(4, 1fr); }
+    .battle-stage { min-height:400px; }
+    .fighter { width:29%; }
+    .home-hero img { height:240px !important; }
+    .modal { max-width:660px; }
+    #toast { bottom:110px; }
+  }
+  @media (min-width: 1400px){
+    #app { max-width:1220px; }
+    .box-grid, .gacha-grid { grid-template-columns:repeat(10, 1fr); }
+  }
 </style>
 </head>
 <body>
@@ -457,7 +507,7 @@
       <div class="player-id">ID: <span id="player-id">--------</span></div>
     </div>
     <div class="coin-box"><span class="coin-ico"></span><span id="coin-count">100</span></div>
-    <button id="gear-btn" aria-label="設定">⚙</button>
+    <button id="gear-btn" aria-label="設定">⚙ 設定</button>
   </header>
   <div id="settings-modal" style="display:none">
     <div class="set-card gold-panel">
@@ -468,6 +518,7 @@
       <div id="settings-body"></div>
     </div>
   </div>
+  <div id="toast"></div>
 
   <!-- メイン -->
   <main id="main">
@@ -584,7 +635,27 @@
   // ===== 画面遷移 =====
   const screens = document.querySelectorAll('.screen');
   const navBtns = document.querySelectorAll('#bottom-nav button');
+  function battleLocked(){
+    if (window.MT_IN_BATTLE) return true;
+    if (typeof B !== 'undefined' && B && B.phase === 'fight') return true;
+    if (typeof V !== 'undefined' && V && V.team1 && V.phase !== 'done') return true;
+    return false;
+  }
+  let toastTimer = null;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
   function showScreen(name){
+    if (name !== 'battle' && battleLocked()){
+      showToast('バトル中は移動できないよ。逃げるか、決着がつくまでバトル画面のままだよ');
+      return;
+    }
+    if (name !== 'monsters') zukanMode = false;
     screens.forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
     navBtns.forEach(b => b.classList.toggle('active', b.dataset.screen === name));
     document.getElementById('main').scrollTop = 0;
@@ -631,7 +702,7 @@
   title.addEventListener('click', () => {
     title.classList.add('hidden');
     try { ac(); } catch(e) {}
-    startBgm('home');
+    startBgm('title');
     se('select');
     checkLoginBonus();
     updatePityLabel();
@@ -833,6 +904,8 @@
     });
   }
   function renderBox(){
+    const zb0 = document.getElementById('zukan-btn');
+    if (zb0) zb0.textContent = zukanMode ? 'もどる（BOX）' : '図鑑';
     if (zukanMode){ renderZukan(); return; }
     renderBulkSell();
     const sort = document.getElementById('box-sort').value;
@@ -1264,7 +1337,9 @@
     fusion:[196,247,294,247, 185,233,278,233, 196,247,294,370, 294,247,233,196],
     others:[330,392,330,294, 262,330,262,247, 294,349,294,262, 247,294,247,220],
     battle:[196,196,262,196, 220,220,294,220, 175,175,233,175, 196,262,196,294],
-    boss:  [165,165,208,165, 175,175,220,175, 156,156,196,156, 185,185,233,185]
+    boss:  [165,165,208,165, 175,175,220,175, 156,156,196,156, 185,185,233,185],
+    title: [262,392,330,392, 349,523,440,349, 262,392,330,392, 587,523,440,392],
+    tower: [147,147,175,147, 156,156,185,156, 139,139,165,139, 147,175,147,196]
   };
   // ===== 楽器シンセ（BGM用：ピアノ／バイオリン／太鼓／ベル） =====
   let bgmGain = null, noiseBuf = null;
@@ -1316,6 +1391,93 @@
       o.start(t); o2.start(t); o.stop(t + 1.1); o2.stop(t + 1.1);
     } catch(e) {}
   }
+  function fluteNote(freq, vol, dur){
+    try {
+      const c = ac(), t = c.currentTime, d = dur || 0.4;
+      const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      o2.type = 'triangle'; o2.frequency.value = freq * 2;
+      const g2 = c.createGain(); g2.gain.value = 0.12;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.06);
+      g.gain.setValueAtTime(vol, t + Math.max(0.06, d - 0.07));
+      g.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bgmOut());
+      o.start(t); o2.start(t); o.stop(t + d); o2.stop(t + d);
+    } catch(e) {}
+  }
+  function brassNote(freq, vol, dur){
+    try {
+      const c = ac(), t = c.currentTime, d = dur || 0.3;
+      const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = freq;
+      o2.type = 'square'; o2.frequency.value = freq;
+      const g2 = c.createGain(); g2.gain.value = 0.25;
+      fl.type = 'lowpass';
+      fl.frequency.setValueAtTime(900, t);
+      fl.frequency.linearRampToValueAtTime(2600, t + 0.08);
+      fl.frequency.linearRampToValueAtTime(1200, t + d);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.05);
+      g.gain.setValueAtTime(vol, t + Math.max(0.05, d - 0.06));
+      g.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(fl); o2.connect(g2); g2.connect(fl); fl.connect(g); g.connect(bgmOut());
+      o.start(t); o2.start(t); o.stop(t + d); o2.stop(t + d);
+    } catch(e) {}
+  }
+  function padNote(freq, vol, dur){
+    try {
+      const c = ac(), t = c.currentTime, d = dur || 1.6;
+      const g = c.createGain(), fl = c.createBiquadFilter();
+      fl.type = 'lowpass'; fl.frequency.value = 1100;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.35);
+      g.gain.setValueAtTime(vol, t + Math.max(0.35, d - 0.4));
+      g.gain.linearRampToValueAtTime(0, t + d);
+      for (const det of [-6, 0, 6]){
+        const o = c.createOscillator();
+        o.type = 'sawtooth'; o.frequency.value = freq; o.detune.value = det;
+        o.connect(fl); o.start(t); o.stop(t + d);
+      }
+      fl.connect(g); g.connect(bgmOut());
+    } catch(e) {}
+  }
+  function pluckNote(freq, vol){
+    try {
+      const c = ac(), t = c.currentTime;
+      const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle'; o.frequency.value = freq;
+      o2.type = 'sine'; o2.frequency.value = freq * 3;
+      const g2 = c.createGain(); g2.gain.value = 0.18;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bgmOut());
+      o.start(t); o2.start(t); o.stop(t + 0.3); o2.stop(t + 0.3);
+    } catch(e) {}
+  }
+  let noiseBuf2 = null;
+  function noiseHit(vol, freq, dur, type){
+    try {
+      const c = ac(), t = c.currentTime;
+      if (!noiseBuf2){
+        noiseBuf2 = c.createBuffer(1, Math.floor(c.sampleRate * 0.3), c.sampleRate);
+        const d = noiseBuf2.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const ns = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain();
+      ns.buffer = noiseBuf2; nf.type = type || 'bandpass'; nf.frequency.value = freq;
+      ng.gain.setValueAtTime(vol, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      ns.connect(nf); nf.connect(ng); ng.connect(bgmOut());
+      ns.start(t); ns.stop(t + dur + 0.02);
+    } catch(e) {}
+  }
+  function fanfare(){
+    if (!save.settings.bgm) return;
+    const base = [523, 659, 784, 1046];
+    base.forEach((f, i) => setTimeout(() => { brassNote(f, 0.06, 0.34); bellNote(f * 2, 0.012); }, i * 95));
+    setTimeout(() => { brassNote(784, 0.055, 0.5); brassNote(1046, 0.055, 0.55); taiko(0.12, true); }, 400);
+  }
   function guitarNote(freq, vol, dur){
     try {
       const c = ac(), t = c.currentTime, d = dur || 0.16;
@@ -1363,44 +1525,67 @@
       const pat = BGM_PATTERNS[bgmMode] || BGM_PATTERNS.home;
       const s = bgmStep, f = pat[s % pat.length];
       switch (bgmMode){
+        case 'title':
+          pianoNote(f, 0.055, 1.0);
+          if (s % 4 === 0) padNote(f / 2, 0.016, 1.9);
+          if (s % 8 === 4) bellNote(f * 2, 0.014);
+          if (s % 16 === 0) taiko(0.06, true);
+          break;
         case 'box':
           if (s % 2 === 0) violinNote(f, 0.5, 0.05);
           if (s % 4 === 0) pianoNote(f / 2, 0.05, 0.9);
+          if (s % 8 === 6) fluteNote(f * 2, 0.02, 0.3);
           break;
         case 'gacha':
           pianoNote(f, 0.055, 0.7);
+          pluckNote(f * 2, 0.02);
           if (s % 4 === 2) bellNote(f * 2, 0.02);
           if (s % 4 === 0) pianoNote(f / 2, 0.045, 0.9);
           break;
         case 'fusion':
           if (s % 2 === 0) violinNote(f, 0.55, 0.045);
           if (s % 4 === 0) taiko(0.10, true);
+          if (s % 2 === 1) pluckNote(f, 0.025);
           if (s % 8 === 4) bellNote(f * 1.5, 0.015);
           break;
         case 'battle':
-          // 戦ってる感：太鼓の連打＋歪みギターのリフ＋バイオリンの旋律
-          taiko(s % 4 === 0 ? 0.22 : s % 2 === 0 ? 0.15 : 0.09, s % 4 === 0);
+          // 戦ってる感：ドラムキット（キック/スネア/ハット）＋歪みギター＋ブラス＋バイオリン
+          if (s % 2 === 0) taiko(s % 4 === 0 ? 0.22 : 0.15, true);
+          if (s % 8 === 4) noiseHit(0.10, 1800, 0.12);
+          noiseHit(0.028, 7000, 0.04, 'highpass');
           guitarNote(f / 2, 0.075, 0.17);
-          if (s % 2 === 0) violinNote(f, 0.42, 0.04);
-          if (s % 8 === 0) bellNote(f * 2, 0.012);
+          if (s % 2 === 0) violinNote(f, 0.42, 0.038);
+          if (s % 16 === 0) brassNote(f, 0.05, 0.4);
           break;
         case 'boss':
           taiko(s % 2 === 0 ? 0.26 : 0.18, true);
+          if (s % 8 === 4) noiseHit(0.13, 1700, 0.13);
+          noiseHit(0.034, 7000, 0.04, 'highpass');
           guitarNote(f / 2, 0.09, 0.18);
           if (s % 4 === 2) guitarNote(f / 4, 0.08, 0.3);
           if (s % 2 === 0) violinNote(f, 0.5, 0.05);
-          if (s % 16 === 0) bellNote(f * 2, 0.02);
+          if (s % 8 === 0) brassNote(f * 2, 0.045, 0.35);
+          if (s % 32 === 0) noiseHit(0.10, 6000, 0.5, 'highpass');
+          break;
+        case 'tower':
+          if (s % 2 === 0) pianoNote(f, 0.05, 0.8);
+          if (s % 4 === 0) taiko(0.13, true);
+          if (s % 8 === 0) padNote(f / 2, 0.02, 1.8);
+          if (s % 8 === 4) brassNote(f, 0.04, 0.3);
           break;
         case 'others':
-          pianoNote(f, 0.045, 0.85);
+          if (s % 2 === 0) fluteNote(f, 0.045, 0.5);
+          if (s % 4 === 0) pianoNote(f / 2, 0.035, 0.9);
           if (s % 8 === 4) bellNote(f * 1.5, 0.014);
-          if (s % 4 === 0) pianoNote(f / 2, 0.038, 0.9);
+          if (s % 16 === 0) padNote(f / 2, 0.014, 1.9);
           break;
         default:
           pianoNote(f, 0.05, 0.85);
           if (s % 4 === 0) pianoNote(f / 2, 0.042, 1.0);
           if (s % 8 === 0) taiko(0.07, true);
           if (s % 8 === 4) bellNote(f * 1.5, 0.012);
+          if (s % 16 === 8) padNote(pat[(s - 8 + pat.length) % pat.length] / 2, 0.013, 1.9);
+          if (s % 8 === 6) fluteNote(f * 2, 0.016, 0.3);
       }
       bgmStep++;
     }, 240);
@@ -1747,7 +1932,7 @@
       B.enemy = enemy;
       B.mine.forEach(f => f.side = 'mine');
       B.enemy.forEach(f => f.side = 'enemy');
-      startBgm(B.mode === 'tower' && B.stageIdx >= 100 ? 'boss' : 'battle');
+      startBgm(B.mode === 'tower' ? (B.stageIdx >= 100 ? 'boss' : 'tower') : 'battle');
       B.myIdx = 0; B.enIdx = 0; B.phase = 'fight';
       B.log = [B.mode === 'tower' ? '無限回廊 ' + B.stageIdx + '階 バトル開始！' : 'バトル開始！'];
       renderBattle();
@@ -2136,6 +2321,7 @@
   }
   function winBattle(){
     B.phase = 'done';
+    fanfare();
     if (B.mode === 'tower'){
       const floor = B.stageIdx;
       const frontier = floor === (save.towerCleared || 0) + 1;
@@ -2591,8 +2777,14 @@
           '<button class="btn-3d ' + ((save.theme || 'purple') === k ? 'btn-gold' : 'btn-blue') + '" data-theme-pick="' + k + '" style="flex:1;min-width:56px">' + label + '</button>').join('') +
       '</div>' +
       '<button class="btn-3d btn-blue" id="set-login" style="width:100%;margin-top:12px">Googleでログイン</button>' +
-      '<button class="btn-3d btn-red" id="set-reset" style="width:100%;margin-top:10px">データをリセット</button>' +
+      '<div style="font-size:13px;font-weight:800;margin-top:16px">合言葉</div>' +
+      '<div style="display:flex;gap:8px;margin-top:6px">' +
+        '<input id="pw-input-s" type="text" placeholder="合言葉を入力" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
+        '<button class="btn-3d btn-purple" id="pw-go-s" style="padding:8px 14px">送信</button>' +
+      '</div><div id="pw-msg-s"></div>' +
+      '<button class="btn-3d btn-red" id="set-reset" style="width:100%;margin-top:14px">データをリセット</button>' +
       '<div id="reset-area"></div>';
+    document.getElementById('pw-go-s').addEventListener('click', () => usePassword('pw-input-s', 'pw-msg-s'));
     document.getElementById('set-bgm').addEventListener('click', () => { save.settings.bgm = !save.settings.bgm; persist(); renderSettings(); });
     document.getElementById('set-se').addEventListener('click', () => { save.settings.se = !save.settings.se; persist(); renderSettings(); });
     body.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => {
@@ -2619,6 +2811,47 @@
     document.getElementById('settings-modal').style.display = 'none';
   }
   // ===== フレンド画面（フレンド追加・モンスター交換） =====
+  function friendRowHtml(f){
+    const p = (save.friendProfiles || {})[f.id];
+    const icon = p && p.iconSpecies ? p.iconSpecies : 'hinokoguma';
+    const name = p && p.name ? p.name : f.name;
+    return '<div class="friend-row">' +
+      '<img src="assets/' + icon + '.jpg" alt="">' +
+      '<div class="fr-info"><div class="fr-name">' + name + '</div>' +
+      '<div class="fr-sub">ID：' + f.id + (p ? ' / モンスター ' + (p.monsterCount || 0) + '体 / ステージ ' + (p.clearedCount || 0) + '/' + STAGES.length : '') + '</div>' +
+      (p && p.comment ? '<div class="fr-comment">💬 ' + p.comment + '</div>' : '') + '</div>' +
+      '<span class="fr-btns"><button class="btn-3d btn-blue" data-fprof="' + f.id + '" style="padding:5px 10px;font-size:12px">プロフィール</button>' +
+      '<button class="btn-3d btn-red" data-fdel="' + f.id + '" style="padding:5px 10px;font-size:12px">削除</button></span></div>';
+  }
+  function bindFriendList(){
+    const root = document.getElementById('friends-root');
+    if (!root) return;
+    root.querySelectorAll('[data-fdel]').forEach(b => b.addEventListener('click', () => {
+      save.friends = save.friends.filter(f => f.id !== b.dataset.fdel);
+      persist(); renderFriends();
+    }));
+    root.querySelectorAll('[data-fprof]').forEach(b => b.addEventListener('click', () => showFriendProfile(b.dataset.fprof)));
+  }
+  async function refreshFriendProfiles(){
+    if (!(window.MT_ONLINE && window.MT_ONLINE.ready && window.MT_ONLINE.lookupPlayer)) return;
+    if (!save.friendProfiles) save.friendProfiles = {};
+    let changed = false;
+    for (const f of save.friends){
+      try {
+        const p = await window.MT_ONLINE.lookupPlayer(f.id);
+        if (p){
+          save.friendProfiles[f.id] = { name: p.name, iconSpecies: p.iconSpecies, comment: p.comment, monsterCount: p.monsterCount, clearedCount: p.clearedCount, favorites: p.favorites };
+          if (p.name && f.name !== p.name) f.name = p.name;
+          changed = true;
+        }
+      } catch(e) {}
+    }
+    if (changed){
+      persist();
+      const list = document.getElementById('friend-list');
+      if (list){ list.innerHTML = save.friends.map(friendRowHtml).join(''); bindFriendList(); }
+    }
+  }
   function renderFriends(){
     const root = document.getElementById('friends-root');
     if (!root) return;
@@ -2633,20 +2866,14 @@
           '<button class="btn-3d btn-gold" id="friend-add" style="padding:8px 14px">追加</button>' +
         '</div>' +
         '<div id="friend-msg"></div>' +
-        '<div id="friend-list" style="margin-top:8px">' + save.friends.map(f =>
-          '<div class="move-row" style="display:flex;justify-content:space-between;align-items:center"><span>' + f.name + '（ID：' + f.id + '）</span>' +
-          '<span style="display:flex;gap:6px"><button class="btn-3d btn-blue" data-fprof="' + f.id + '" style="padding:5px 10px;font-size:12px">プロフィール</button>' +
-          '<button class="btn-3d btn-red" data-fdel="' + f.id + '" style="padding:5px 10px;font-size:12px">削除</button></span></div>').join('') + '</div>' +
+        '<div id="friend-list" style="margin-top:8px">' + (save.friends.length ? save.friends.map(friendRowHtml).join('') : '<div style="font-size:13px;color:#cfe0ff">まだフレンドがいません。相手のIDを入れて追加してね</div>') + '</div>' +
         '<div id="friend-profile"></div>' +
-        '<div class="box-count" style="margin-top:12px">モンスター交換（同じランク同士のみ）</div>' +
+        '<div class="box-count" style="margin-top:12px">モンスター交換（同じランクか、前後1ランクまで）</div>' +
         '<div id="trade-area"></div>' +
       '</div>';
     document.getElementById('friend-add').addEventListener('click', addFriend);
-    root.querySelectorAll('[data-fdel]').forEach(b => b.addEventListener('click', () => {
-      save.friends = save.friends.filter(f => f.id !== b.dataset.fdel);
-      persist(); renderFriends();
-    }));
-    root.querySelectorAll('[data-fprof]').forEach(b => b.addEventListener('click', () => showFriendProfile(b.dataset.fprof)));
+    bindFriendList();
+    refreshFriendProfiles();
     renderTradeArea();
   }
   async function showFriendProfile(pid){
@@ -2671,7 +2898,7 @@
           '<img src="assets/' + icon + '.jpg" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid #ffd94d">' +
           '<div><div style="font-size:18px;font-weight:900">' + (p.name || 'プレイヤー') + '</div>' +
           '<div style="font-size:12px;color:#cfe0ff">ID：' + pid + '</div>' +
-          '<div style="font-size:12px;color:#cfe0ff">所持モンスター ' + (p.monsterCount || 0) + '体 / ステージクリア ' + (p.clearedCount || 0) + '/10</div></div>' +
+          '<div style="font-size:12px;color:#cfe0ff">所持モンスター ' + (p.monsterCount || 0) + '体 / ステージクリア ' + (p.clearedCount || 0) + '/' + STAGES.length + '</div></div>' +
         '</div>' +
         (p.comment ? '<div style="font-size:14px;margin-top:10px">💬 ' + p.comment + '</div>' : '') +
         (favs.length ? '<div class="box-count" style="margin-top:10px">推しモンスター</div>' +
@@ -2701,9 +2928,9 @@
     save.friends.push({ id: v, name: 'プレイヤー' + v.slice(-4) });
     persist(); renderFriends();
   }
-  function usePassword(){
-    const v = document.getElementById('pw-input').value.trim();
-    const msg = document.getElementById('pw-msg');
+  function usePassword(inputId, msgId){
+    const v = document.getElementById(inputId || 'pw-input').value.trim();
+    const msg = document.getElementById(msgId || 'pw-msg');
     const show = (t, err) => msg.innerHTML = '<div class="detail-msg' + (err ? ' err' : '') + '" style="margin-top:8px">' + t + '</div>';
     const pw = PASSWORDS[v];
     if (!pw) return show('その合言葉は違います', true);
@@ -2725,7 +2952,7 @@
     }
     const mine = tradePick ? save.monsters.find(m => m.uid === tradePick) : null;
     area.innerHTML =
-      '<div style="font-size:13px;color:#cfe0ff">出すモンスターを選んでね（交換は同じランク同士のみOK）</div>' +
+      '<div style="font-size:13px;color:#cfe0ff">出すモンスターを選んでね（交換は同じランクか、前後1ランクまでOK。例：CならB・C・D）</div>' +
       '<div class="party-pick" style="margin-top:8px">' + save.monsters.filter(m => !m.locked).map(m => {
         const sp = speciesById(m.speciesId);
         return '<div class="box-cell' + (tradePick === m.uid ? ' picked' : '') + '" data-trade="' + m.uid + '">' +
@@ -2733,7 +2960,7 @@
           '<span class="box-lv">Lv.' + m.level + '</span></div>';
       }).join('') + '</div>' +
       (mine ? '<div style="font-size:13px;margin-top:8px">出すモンスター：<b>' + speciesById(mine.speciesId)[1] + '（' + speciesById(mine.speciesId)[3] + 'ランク）</b><br>' +
-        '相手からは同じ' + speciesById(mine.speciesId)[3] + 'ランクのモンスターが届きます。</div>' +
+        '相手からは' + speciesById(mine.speciesId)[3] + 'ランクの前後1ランクまでのモンスターが届きます。</div>' +
         '<select id="trade-friend" style="margin-top:8px;background:#22345f;color:#fff;border:1px solid #4f74c4;border-radius:8px;height:34px;font-weight:800;padding:0 8px">' +
           save.friends.map(f => '<option value="' + f.id + '">' + f.name + '（ID：' + f.id + '）</option>').join('') + '</select>' +
         '<button class="btn-3d btn-gold modal-close" id="trade-send">交換を申し込む</button>' +

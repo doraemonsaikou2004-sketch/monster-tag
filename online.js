@@ -362,6 +362,7 @@ const FIREBASE_CONFIG = {
     roomRef = null; roomCode = null;
   }
   function exitToMenu(){
+    window.MT_IN_BATTLE = false;
     cleanupRoom();
     if (window.MT_renderBattleMenu) window.MT_renderBattleMenu();
     else location.reload();
@@ -546,6 +547,7 @@ const FIREBASE_CONFIG = {
       '<div class="gauge-bar"><i style="width:' + f.gauge + '%"></i></div></div>';
   }
   function renderRoom(d){
+    window.MT_IN_BATTLE = d.status === 'fighting';
     if (d.mode === 'versus') renderVersusRoom(d); else renderBossRoom(d);
   }
   function myActive(d){
@@ -746,13 +748,15 @@ const FIREBASE_CONFIG = {
   function pickGive(t){
     if (!t) return;
     const bar = document.getElementById('trade-inbox');
-    const candidates = save.monsters.filter(m => speciesById(m.speciesId)[3] === t.rank);
+    const ORDER = ['E','D','C','B','A','S','Z'];
+    const ti = ORDER.indexOf(t.rank);
+    const candidates = save.monsters.filter(m => !m.locked && Math.abs(ORDER.indexOf(speciesById(m.speciesId)[3]) - ti) <= 1);
     if (!candidates.length){
-      bar.innerHTML = '<div style="font-weight:800">同じ' + t.rank + 'ランクのモンスターを持っていません</div>' +
+      bar.innerHTML = '<div style="font-weight:800">' + t.rank + 'ランクの前後1ランクまでのモンスターを持っていません</div>' +
         '<button class="btn-3d btn-blue" style="width:100%;margin-top:8px" onclick="document.getElementById(\'trade-inbox\').remove()">閉じる</button>';
       return;
     }
-    bar.innerHTML = '<div style="font-weight:900">出すモンスターを選んでね（' + t.rank + 'ランク）</div>' +
+    bar.innerHTML = '<div style="font-weight:900">出すモンスターを選んでね（' + t.rank + 'ランクの前後1ランクまで）</div>' +
       '<div class="party-pick" style="margin-top:8px">' + candidates.map(m => {
         const sp = speciesById(m.speciesId);
         return '<div class="box-cell" data-give="' + m.uid + '"><img src="assets/' + sp[0] + '.jpg" alt="">' +
