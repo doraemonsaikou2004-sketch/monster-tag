@@ -315,6 +315,8 @@
   .item-use { padding:11px 16px; font-size:15px; margin-left:auto; min-width:88px; }
   .item-use:disabled { filter:grayscale(.8); opacity:.5; }
   .back-btn { margin:2px 0 10px; padding:8px 16px; font-size:14px; }
+  .fx-chip { background:linear-gradient(180deg,#ffe082,#ffb300); color:#3a2703; font-weight:900;
+    font-size:13px; padding:3px 10px; border-radius:999px; box-shadow:0 1px 4px rgba(0,0,0,.4); white-space:nowrap; }
   #loading-overlay { position:fixed; inset:0; z-index:20000; background:#0b1026;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
   .loading-spinner { width:54px; height:54px; border-radius:50%;
@@ -427,13 +429,14 @@
   @keyframes hitflash { 0%,60%{filter:brightness(2.4) saturate(.2)} 30%{transform:translateX(-7px)} 70%{transform:translateX(6px)} }
   .fighter.faint img { animation:faintdown .6s ease forwards; }
   @keyframes faintdown { to{transform:translateY(16px); opacity:.25; filter:grayscale(.8)} }
-  .dmg-num { position:absolute; z-index:5; font-size:42px; font-weight:900; color:#fff;
-    text-shadow:0 0 6px #e5482e, 0 2px 0 #7a1400; animation:dmgpop .8s ease forwards; pointer-events:none; }
-  @keyframes dmgpop { 0%{transform:translateY(6px) scale(.6); opacity:0} 25%{opacity:1; transform:scale(1.25)}
-    100%{transform:translateY(-34px) scale(1); opacity:0} }
-  .dmg-num.dmg-big { font-size:54px; color:#ffb74d; text-shadow:0 0 10px #ff6d00, 0 2px 0 #7a1400; }
-  .dmg-num.dmg-small { font-size:27px; color:#cfd8dc; text-shadow:0 0 4px #455a64, 0 1px 0 #263238; }
-  .dmg-num.dmg-crit { font-size:64px; color:#ffe082; text-shadow:0 0 14px #ff1744, 0 2px 0 #7a1400; }
+  .dmg-num { position:absolute; z-index:5; font-size:46px; font-weight:900; color:#fff;
+    text-shadow:0 0 6px #e5482e, 0 2px 0 #7a1400, 2px 0 0 #7a1400, -2px 0 0 #7a1400, 0 -2px 0 #7a1400; animation:dmgpop 1.5s ease forwards; pointer-events:none; }
+  @keyframes dmgpop { 0%{transform:translateY(6px) scale(.6); opacity:0} 16%{opacity:1; transform:scale(1.28)}
+    30%{transform:translateY(-10px) scale(1.08); opacity:1} 68%{transform:translateY(-24px) scale(1.05); opacity:1}
+    100%{transform:translateY(-42px) scale(1); opacity:0} }
+  .dmg-num.dmg-big { font-size:60px; color:#ffb74d; text-shadow:0 0 10px #ff6d00, 0 2px 0 #7a1400, 2px 0 0 #7a1400, -2px 0 0 #7a1400, 0 -2px 0 #7a1400; }
+  .dmg-num.dmg-small { font-size:30px; color:#cfd8dc; text-shadow:0 0 4px #455a64, 0 1px 0 #263238, 1px 0 0 #263238, -1px 0 0 #263238; }
+  .dmg-num.dmg-crit { font-size:74px; color:#ffe082; text-shadow:0 0 16px #ff1744, 0 2px 0 #7a1400, 3px 0 0 #7a1400, -3px 0 0 #7a1400, 0 -3px 0 #7a1400; }
   .dmg-num.heal-num { color:#a5d6a7; text-shadow:0 0 8px #2e7d32, 0 2px 0 #1b5e20; }
   .fighter .lv-badge { position:absolute; left:4px; bottom:4px; z-index:3; background:rgba(5,10,30,.82); color:#ffe082;
     font-size:11px; font-weight:900; padding:2px 7px; border-radius:20px; border:1px solid rgba(255,224,130,.7); }
@@ -441,9 +444,9 @@
     text-shadow:0 0 6px #4527a0; animation:stfloat 1.6s ease-in-out infinite; }
   @keyframes stfloat { 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-5px) rotate(6deg)} }
   .fx-burst { position:absolute; left:50%; top:45%; width:0; height:0; z-index:4; pointer-events:none; }
-  .fx-burst span { position:absolute; width:15px; height:15px; border-radius:50%; box-shadow:0 0 8px currentColor;
-    animation:burst .6s ease-out forwards; transform:rotate(var(--a)) translateX(0); }
-  @keyframes burst { to { transform:rotate(var(--a)) translateX(52px) scale(.4); opacity:0; } }
+  .fx-burst span { position:absolute; width:19px; height:19px; border-radius:50%; box-shadow:0 0 10px currentColor;
+    animation:burst .95s ease-out forwards; transform:rotate(var(--a)) translateX(0); }
+  @keyframes burst { to { transform:rotate(var(--a)) translateX(76px) scale(.4); opacity:0; } }
   .fighter.healing img { filter:brightness(1.25) saturate(1.3); }
   .fighter.st-どく img { box-shadow:0 0 0 3px rgba(171,71,188,.85), 0 0 18px rgba(171,71,188,.7); }
   .fighter.st-やけど img { box-shadow:0 0 0 3px rgba(255,112,67,.85), 0 0 18px rgba(255,87,34,.7); }
@@ -819,7 +822,7 @@
         <div style="font-size:24px;font-weight:900">モンスターガチャ</div>
         <div style="font-size:13px;color:#cfe0ff;margin-top:6px;line-height:1.7">
           1回 10金貨<br>
-          Sランク 0.2% / Aランク 1% / Bランク 2%<br>
+          Sランク 0.2% / Aランク 0.5% / Bランク 2%<br>
           Cランク 12% / Dランク 27% / Eランク 32.91% / アイテム 25%
         </div>
         <div style="display:flex;gap:10px;margin-top:14px">
@@ -1432,7 +1435,7 @@
       const own = save.items[it.key] || 0;
       const sel = Math.min(expSel[it.key], Math.max(own, 1));
       return '<div class="item-row">' +
-        '<div class="item-info"><div>' + it.name + '</div><small>所持 ' + own + '個 / 1個 ' + it.exp + 'EXP</small></div>' +
+        '<div class="item-info"><div>' + it.name + '</div><small>所持 ' + own + '個</small><span class="fx-chip">1個 +' + it.exp + ' EXP</span></div>' +
         '<div class="stepper">' +
           '<button data-act="minus" data-key="' + it.key + '">−</button>' +
           '<input type="number" class="stepper-input" data-einput="' + it.key + '" min="1" max="' + Math.max(own, 1) + '" value="' + sel + '" inputmode="numeric" aria-label="個数">' +
@@ -1448,19 +1451,20 @@
       return '<div style="font-size:12px;color:#9fc2ff;margin:0 0 6px">特訓で上げられる上限（モンスターごとに決まっています）<br>' +
       [['hp','HP'],['atk','攻撃'],['def','防御'],['spd','速さ']].map(([k, lb]) => lb + ' あと' + trainRemain(m, k)).join(' ／ ') + '</div>'; })() +
     '<div class="item-row">' +
-      '<div class="item-info"><div>特訓アイテム</div><small>所持 ' + (save.items.train || 0) + '個 / 選んだ能力 +3</small></div>' +
+      '<div class="item-info"><div>特訓アイテム</div><small>所持 ' + (save.items.train || 0) + '個</small><span class="fx-chip">選んだ能力 +3</span></div>' +
       '<select id="train-stat"><option value="hp">HP</option><option value="atk">攻撃</option><option value="def">防御</option><option value="spd">速さ</option></select>' +
       trainStepper('train') +
       '<button class="btn-3d btn-purple item-use" id="train-use"' + ((save.items.train || 0) === 0 ? ' disabled' : '') + '>使う</button>' +
     '</div>' +
+    '<div class="detail-sec"><b>特訓の書</b></div>' +
     [['trainAtk','特訓の書・攻撃','atk','攻撃'],['trainDef','特訓の書・防御','def','防御'],['trainSpd','特訓の書・スピード','spd','スピード'],['trainHp','特訓の書・体力','hp','HP']].map(([key, nm, stat, label]) =>
       '<div class="item-row">' +
-        '<div class="item-info"><div>' + nm + '</div><small>所持 ' + (save.items[key] || 0) + '個 / ' + label + ' +8</small></div>' +
+        '<div class="item-info"><div>' + nm + '</div><small>所持 ' + (save.items[key] || 0) + '個</small><span class="fx-chip">' + label + ' +8</span></div>' +
         trainStepper(key) +
         '<button class="btn-3d btn-purple item-use" data-book="' + key + '" data-stat="' + stat + '"' + ((save.items[key] || 0) === 0 ? ' disabled' : '') + '>使う</button>' +
       '</div>').join('') +
     '<div class="item-row">' +
-      '<div class="item-info"><div>おやつ</div><small>所持 ' + (save.items.snack || 0) + '個 / なつき度 +5</small></div>' +
+      '<div class="item-info"><div>おやつ</div><small>所持 ' + (save.items.snack || 0) + '個</small><span class="fx-chip">なつき度 +5</span></div>' +
       trainStepper('snack') +
       '<button class="btn-3d btn-red item-use" id="snack-use"' + ((save.items.snack || 0) === 0 ? ' disabled' : '') + '>あげる</button>' +
     '</div>' +
@@ -1551,11 +1555,13 @@
     }
     if (!learnCands.length){ area.innerHTML = '<div class="detail-msg" style="margin-top:8px">覚えられる技は全部覚えています</div>'; return; }
     area.innerHTML = html;
+    setTimeout(() => { try { area.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e) {} }, 30);
     area.querySelectorAll('[data-learn]').forEach(b => b.addEventListener('click', () => {
       const name = learnCands[Number(b.dataset.learn)];
       area.innerHTML = '<div class="detail-sec" style="margin-top:10px"><b>「' + name + '」を覚えるよ。どちらの技と入れ替える？</b></div>' +
         known.map((n, i) => '<button class="btn-3d btn-red modal-close" data-forget="' + i + '">' + n + ' を忘れる</button>').join('') +
         '<button class="btn-3d btn-blue modal-close" id="learn-cancel">やめる</button>';
+      try { area.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e) {}
       area.querySelectorAll('[data-forget]').forEach(fb => fb.addEventListener('click', () => {
         if (learnMode === 'coin'){
           if (save.coins < 5){ area.innerHTML = '<div class="detail-msg" style="margin-top:8px">金貨が足りないよ（5金貨必要です）</div>'; return; }
@@ -1747,7 +1753,7 @@
 
   // ===== ガチャ =====
   const GACHA_RATES = [ // [ランク, 確率%] 合計100
-    ['S', 0.2], ['A', 1], ['B', 2], ['C', 12], ['D', 27], ['E', 32.8], ['ITEM', 25]
+    ['S', 0.2], ['A', 0.5], ['B', 2], ['C', 12], ['D', 27], ['E', 33.3], ['ITEM', 25]
   ];
   const GACHA_ITEMS = [ // アイテム内訳（重み）
     ['expS','経験値の書（小）',28], ['heal','回復アイテム',20], ['snack','おやつ',14],
@@ -2275,14 +2281,14 @@
         const burst = document.createElement('div');
         burst.className = 'fx-burst';
         const col = TYPE_COLORS[att.sp[2]] || '#fff';
-        for (let i = 0; i < (isSpecial ? 30 : 16); i++){
+        for (let i = 0; i < (isSpecial ? 46 : 26); i++){
           const p = document.createElement('span');
           p.style.background = col;
-          p.style.setProperty('--a', (i * (360 / (isSpecial ? 30 : 16)) + 15) + 'deg');
+          p.style.setProperty('--a', (i * (360 / (isSpecial ? 46 : 26)) + 15) + 'deg');
           burst.appendChild(p);
         }
         defEl.appendChild(burst);
-        setTimeout(() => burst.remove(), 650);
+        setTimeout(() => burst.remove(), 1000);
         const num = document.createElement('div');
         num.className = 'dmg-num' + (crit ? ' dmg-crit' : mult > 1 ? ' dmg-big' : mult < 1 ? ' dmg-small' : '');
         num.textContent = dmg;

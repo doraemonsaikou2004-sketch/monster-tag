@@ -731,20 +731,20 @@ const FIREBASE_CONFIG = {
     pop.style.left = '50%'; pop.style.top = '30%'; pop.style.marginLeft = '-30px';
     pop.textContent = text;
     el.appendChild(pop);
-    setTimeout(() => pop.remove(), 950);
+    setTimeout(() => pop.remove(), 1550);
   }
   function oFxBurst(el, n, color){
     if (!el) return;
     for (let i = 0; i < n; i++){
       const p = document.createElement('div');
-      const sz = 6 + Math.random() * 9;
+      const sz = 9 + Math.random() * 11;
       p.style.cssText = 'position:absolute;z-index:6;left:50%;top:45%;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + color + ';pointer-events:none';
       el.appendChild(p);
-      const ang = (Math.PI * 2 * i) / n + Math.random() * .5, dist = 44 + Math.random() * 55;
+      const ang = (Math.PI * 2 * i) / n + Math.random() * .5, dist = 55 + Math.random() * 75;
       if (p.animate){
-        const anim = p.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + (Math.cos(ang) * dist).toFixed(0) + 'px,' + (Math.sin(ang) * dist).toFixed(0) + 'px)', opacity: 0 }], { duration: 600 + Math.random() * 260, easing: 'ease-out' });
+        const anim = p.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + (Math.cos(ang) * dist).toFixed(0) + 'px,' + (Math.sin(ang) * dist).toFixed(0) + 'px)', opacity: 0 }], { duration: 850 + Math.random() * 350, easing: 'ease-out' });
         anim.onfinish = () => p.remove();
-      } else setTimeout(() => p.remove(), 650);
+      } else setTimeout(() => p.remove(), 1250);
     }
   }
   function oFxApply(d, elems){
@@ -763,7 +763,7 @@ const FIREBASE_CONFIG = {
           const img = el.querySelector('img');
           if (img){ img.style.animation = 'none'; void img.offsetWidth; img.style.animation = 'hitflash .45s ease'; }
           oFxNum(el, String(-diff), -diff >= 120 ? 'dmg-big' : -diff < 25 ? 'dmg-small' : '');
-          oFxBurst(el, specialUsed ? 22 : 12, specialUsed ? '#ffd54f' : '#90caf9');
+          oFxBurst(el, specialUsed ? 40 : 22, specialUsed ? '#ffd54f' : '#90caf9');
           if (cur[k] <= 0 && el.classList.contains('fighter')) el.classList.add('faint');
         } else if (diff > 0){
           oFxNum(el, '+' + diff, 'heal-num');
