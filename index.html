@@ -2852,6 +2852,7 @@
   let fusePick = [];
   let fuseSort = 'level';
   const NEXT_RANK = { E:'D', D:'C', C:'B', B:'A' };
+  function fuseNeedLv(rank){ return rank === 'A' ? 50 : rank === 'S' ? 100 : 10; }
   function renderFusion(){
     const root = document.getElementById('fusion-root');
     const slots = [0, 1].map(i => {
@@ -2866,7 +2867,7 @@
     if (fusePick.length === 2){
       const [m1, m2] = fusePick.map(uid => save.monsters.find(x => x.uid === uid));
       const r1 = speciesById(m1.speciesId)[3], r2 = speciesById(m2.speciesId)[3];
-      if (m1.level < 10 || m2.level < 10) predict = '素材は両方Lv.10以上が必要です';
+      if (m1.level < fuseNeedLv(r1) || m2.level < fuseNeedLv(r2)) predict = 'レベルが足りません（A同士はLv.50以上、S同士はLv.100以上、それ以外はLv.10以上）';
       else if (r1 !== r2) predict = '同じランク同士でしか合成できません';
       else if (r1 === 'Z') predict = 'Zランクはこれ以上合成できません';
       else if (r1 === 'S'){ predict = '結果：Zランクのどれか（ランダム）'; canFuse = true; }
@@ -2879,16 +2880,16 @@
       }
     }
     root.innerHTML =
-      '<div class="box-count">同じランク同士・Lv.10以上で合成。素材は消えます</div>' +
+      '<div class="box-count">同じランク同士で合成（A同士：Lv.50以上／S同士：Lv.100以上／他：Lv.10以上）。素材は消えます</div>' +
       '<div class="fuse-slots">' + slots + '</div>' +
       (predict ? '<div class="detail-msg' + (canFuse ? '' : ' err') + '" style="margin-top:10px">' + predict + '</div>' : '') +
       '<button class="btn-3d btn-gold modal-close" id="fuse-go"' + (canFuse ? '' : ' disabled') + '>合成する</button>' +
       '<div id="fuse-result"></div>' +
-      '<div class="box-count" style="margin-top:14px">素材を選んでね（Lv.10以上）</div>' +
-      (save.monsters.some(m => m.level >= 10) ? '' :
-        '<div class="detail-msg" style="margin-top:8px">まだLv.10以上のモンスターがいません。ステージバトルで勝つか、モンスター詳細の「経験値の書」で育てると合成できるようになります。</div>') +
+      '<div class="box-count" style="margin-top:14px">素材を選んでね（A：Lv.50〜／S：Lv.100〜／他：Lv.10〜）</div>' +
+      (save.monsters.some(m => m.level >= fuseNeedLv(speciesById(m.speciesId)[3])) ? '' :
+        '<div class="detail-msg" style="margin-top:8px">まだ合成できるモンスターがいません。ステージバトルで勝つか、モンスター詳細の「経験値の書」で育てると合成できるようになります。</div>') +
       '<div style="margin-top:8px"><select id="fuse-sort">' + SORT_OPTIONS_HTML + '</select></div>' +
-      '<div class="party-pick">' + sortMonsterList(save.monsters.filter(m => m.level >= 10 && !m.locked && !fusePick.includes(m.uid)), fuseSort).map(m => {
+      '<div class="party-pick">' + sortMonsterList(save.monsters.filter(m => !m.locked && !fusePick.includes(m.uid) && m.level >= fuseNeedLv(speciesById(m.speciesId)[3])), fuseSort).map(m => {
         const sp = speciesById(m.speciesId);
         return '<div class="box-cell" data-fuse="' + m.uid + '"><img src="assets/' + sp[0] + '.jpg" alt="">' +
           '<span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span>' +
@@ -2919,6 +2920,7 @@
   function doFusion(){
     const [m1, m2] = fusePick.map(uid => save.monsters.find(x => x.uid === uid));
     if (!m1 || !m2) return;
+    if (m1.level < fuseNeedLv(speciesById(m1.speciesId)[3]) || m2.level < fuseNeedLv(speciesById(m2.speciesId)[3])) return;
     const rank = speciesById(m1.speciesId)[3];
     let childSp;
     if (rank === 'A'){
@@ -3079,11 +3081,11 @@
     ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」を使うと新しい技を覚えられます。'],
     ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：2ターン動けません。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下します。'],
     ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
-    ['fusion', '合成', '同じランク同士・両方Lv.10以上・推しロックなしで合成できます。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれます。'],
+    ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれます。'],
     ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.09%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
     ['level', 'レベルと育成', 'レベルの上限は100。バトルに勝つと経験値が入り、相手が強いほど多くもらえます。高ランクのモンスターほどレベルが上がりにくくなっています。「経験値の書」でも育てられます。「特訓の書」で好きな能力を+8、おやつでなつき度アップ（必殺技が強くなり、たまに瀕死で耐えます）。'],
     ['online', 'オンライン・フレンド', 'タイトル画面でGoogleログインすると使えます。オンライン対戦（ルームの合言葉／ランダムマッチ）、協力ボス戦（2人で1体ずつ出して強敵に挑む）、フレンド追加（8桁のIDで検索）ができます。'],
-    ['trade', '交換', 'フレンドとモンスターを交換できます。交換できるのは同じランクか、前後1ランクまで（例：CランクならB・C・D）。推しロック中のモンスターは出せません。'],
+    ['trade', '交換', 'フレンドとモンスターを交換できます。交換できるのは同じランクか、前後1ランクまで（例：CランクならB・C・D）。SランクとZランクは交換できません。推しロック中のモンスターは出せません。'],
     ['money', '金貨の稼ぎ方', 'ステージの初クリア報酬、無限回廊のフロア報酬、ログインボーナス（タイトル画面で1日1回50金貨）、モンスターの売却（E：2金貨〜Z：400金貨）。合言葉でももらえることがあります。']
   ];
   let guideTopic = null;
@@ -3394,9 +3396,9 @@
     }
     const mine = tradePick ? save.monsters.find(m => m.uid === tradePick) : null;
     area.innerHTML =
-      '<div style="font-size:13px;color:#cfe0ff">出すモンスターを選んでね（交換は同じランクか、前後1ランクまでOK。例：CならB・C・D）</div>' +
+      '<div style="font-size:13px;color:#cfe0ff">出すモンスターを選んでね（交換は同じランクか、前後1ランクまでOK。例：CならB・C・D。S・Zランクは交換できません）</div>' +
       '<div style="margin-top:8px"><select id="trade-sort">' + SORT_OPTIONS_HTML + '</select></div>' +
-      '<div class="party-pick" style="margin-top:8px">' + sortMonsterList(save.monsters.filter(m => !m.locked), tradeSort).map(m => {
+      '<div class="party-pick" style="margin-top:8px">' + sortMonsterList(save.monsters.filter(m => !m.locked && !['S','Z'].includes(speciesById(m.speciesId)[3])), tradeSort).map(m => {
         const sp = speciesById(m.speciesId);
         return '<div class="box-cell' + (tradePick === m.uid ? ' picked' : '') + '" data-trade="' + m.uid + '">' +
           '<img src="assets/' + sp[0] + '.jpg" alt=""><span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span>' +

@@ -721,6 +721,7 @@ const FIREBASE_CONFIG = {
       if (o.sentId) continue;
       const m = save.monsters.find(x => x.uid === o.uid);
       if (!m){ o.sentId = 'dropped'; continue; }
+      if (['S','Z'].includes(speciesById(m.speciesId)[3])){ o.sentId = 'dropped'; continue; }
       const ref = await O.db.collection('trades').add({
         from: save.playerId, fromName: save.name, to: o.to,
         offer: monsterData(m), rank: o.rank, status: 'open', createdAt: Date.now(), give: null
@@ -759,7 +760,7 @@ const FIREBASE_CONFIG = {
     const bar = document.getElementById('trade-inbox');
     const ORDER = ['E','D','C','B','A','S','Z'];
     const ti = ORDER.indexOf(t.rank);
-    const candidates = save.monsters.filter(m => !m.locked && Math.abs(ORDER.indexOf(speciesById(m.speciesId)[3]) - ti) <= 1);
+    const candidates = save.monsters.filter(m => !m.locked && !['S','Z'].includes(speciesById(m.speciesId)[3]) && Math.abs(ORDER.indexOf(speciesById(m.speciesId)[3]) - ti) <= 1);
     if (!candidates.length){
       bar.innerHTML = '<div style="font-weight:800">' + t.rank + 'ランクの前後1ランクまでのモンスターを持っていません</div>' +
         '<button class="btn-3d btn-blue" style="width:100%;margin-top:8px" onclick="document.getElementById(\'trade-inbox\').remove()">閉じる</button>';
