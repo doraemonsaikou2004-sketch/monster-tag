@@ -2232,7 +2232,7 @@
     if (floor >= 100){
       const zs = SPECIES.filter(s => s[3] === 'Z' && !FUSION_ONLY.has(s[0]));
       const team = [];
-      for (let i = 0; i < 3; i++) team.push(makeFighter(zs[Math.floor(rnd() * zs.length)], 50, null));
+      for (let i = 0; i < 3; i++) team.push(makeFighter(zs[Math.floor(rnd() * zs.length)], 100, null));
       return team;
     }
     let ranks;
@@ -2243,7 +2243,7 @@
     else if (floor <= 75) ranks = ['A'];
     else if (floor <= 90) ranks = ['A','S'];
     else ranks = ['S'];
-    const lv = Math.min(50, 2 + Math.round(floor * 0.48));
+    const lv = floor > 90 ? 50 + (floor - 90) * 5 : Math.min(50, 2 + Math.round(floor * 0.48));
     const n = floor < 31 ? 2 : 3;
     const team = [];
     for (let i = 0; i < n; i++) team.push(makeFighter(pick(ranks), Math.max(1, lv + Math.floor(rnd() * 3) - 1), null));
