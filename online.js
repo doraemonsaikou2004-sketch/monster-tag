@@ -380,6 +380,8 @@ const FIREBASE_CONFIG = {
     root().innerHTML =
       '<div class="gold-panel" style="padding:16px;text-align:center">' +
       '<div style="font-size:19px;font-weight:900">' + (m === 'versus' ? 'オンライン対戦' : 'オンライン協力ボス戦') + '</div>' +
+      (m === 'boss' ? '<div style="margin-top:10px"><div style="font-size:12px;color:#9fc2ff">ボスの強さ（ルームを作る人が選べます）</div><div style="display:flex;gap:6px;margin-top:6px">' +
+        BOSS_TIERS.map(t => '<button class="btn-3d ' + (bossTier === t.level ? 'btn-gold' : 'btn-blue') + '" data-boss-tier="' + t.level + '" style="flex:1;padding:8px 2px;font-size:12px">【' + t.label + '】<br>Lv.' + t.level + '</button>').join('') + '</div></div>' : '') +
       '<button class="btn-3d btn-gold modal-close" id="ol-create">ルームを作る</button>' +
       (m === 'versus' ? '<button class="btn-3d btn-purple modal-close" id="ol-quick">ランダムマッチ（すぐ対戦）</button>' : '') +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
@@ -390,6 +392,7 @@ const FIREBASE_CONFIG = {
     document.getElementById('ol-back').addEventListener('click', () => {
       if (window.MT_renderBattleMenu) window.MT_renderBattleMenu(); else location.reload();
     });
+    document.querySelectorAll('[data-boss-tier]').forEach(b => b.addEventListener('click', () => { bossTier = Number(b.dataset.bossTier); O.openOnlineLobby(mode); }));
     document.getElementById('ol-create').addEventListener('click', () => pickTeam(true));
     const quickBtn = document.getElementById('ol-quick');
     if (quickBtn) quickBtn.addEventListener('click', () => pickTeam('quick'));
@@ -470,9 +473,19 @@ const FIREBASE_CONFIG = {
       return O.oFighter(speciesById(m.speciesId), m.level, m);
     });
   }
-  const BOSSES = [
-    { id:'raiteikurou', level:30 }, { id:'rivaiasan', level:32 }, { id:'gaiagooremu', level:34 }, { id:'sekaiju', level:36 }
+  const BOSS_TIERS = [
+    { level: 30, label: '強敵級' }, { level: 50, label: '魔王級' },
+    { level: 80, label: '終焉級' }, { level: 100, label: '神話級' }
   ];
+  const BOSS_POOL_S = ['bahamuuto', 'shinryuu', 'enma', 'nekuromansaa', 'hekatonkeiru', 'uroborosu', 'ririsu', 'banshii'];
+  const BOSS_POOL_Z = ['omegadoragon', 'abisuzero', 'shinrabanshou', 'jinraishin', 'abusoryuutozero', 'kosumoendo', 'infinitifenikkusu'];
+  let bossTier = 50;
+  function bossForTier(tier){
+    const pool = tier >= 80 ? BOSS_POOL_Z : BOSS_POOL_S;
+    const id = pool[Math.floor(Math.random() * pool.length)];
+    const t = BOSS_TIERS.find(x => x.level === tier) || BOSS_TIERS[1];
+    return { id, level: tier, label: t.label, hpMul: tier >= 80 ? 1.5 : 2.2 };
+  }
   async function createRoom(quick){
     if (!O.ready) return msg('ログイン中です…少し待ってね', true);
     roomCode = code6(); isHost = true; roomGone = false;
@@ -481,9 +494,10 @@ const FIREBASE_CONFIG = {
     const data = { mode, status:'waiting', host: me, guest: null, quick: !!quick, seenH: Date.now(), seenG: null, log:['ルームが作られました'], createdAt: Date.now() };
     if (mode === 'versus'){ data.teamH = myFighters(); data.teamG = null; data.iH = 0; data.iG = 0; data.actions = { host:null, guest:null }; data.winner = null; }
     else {
-      const b = BOSSES[Math.floor(Math.random() * BOSSES.length)];
+      const b = bossForTier(bossTier);
       data.boss = O.oFighter(speciesById(b.id), b.level, null);
-      data.boss.maxHp = Math.floor(data.boss.maxHp * 2.2); data.boss.hp = data.boss.maxHp;
+      data.boss.maxHp = Math.floor(data.boss.maxHp * b.hpMul); data.boss.hp = data.boss.maxHp;
+      data.log.push('【' + b.label + '】Lv.' + b.level + ' ' + data.boss.name + ' が現れた！');
       data.pH = { team: myFighters(), idx: 0 }; data.pG = null;
       data.actions = { host:null, guest:null }; data.winner = null;
     }
@@ -688,7 +702,7 @@ const FIREBASE_CONFIG = {
   }
   function rewardBoss(boss){
     // 自分の参加モンスターに経験値（ボスの強さに応じて）、コイン100（各プレイヤーが自分の端末で受け取る）
-    save.coins += 100;
+    save.coins += boss ? boss.level * 5 : 100;
     const RANK_EXP = { E:14, D:22, C:36, B:58, A:95, S:160, Z:300 };
     const expGain = boss ? Math.round((RANK_EXP[boss.rank] || 58) * (0.6 + boss.level / 12)) : 80;
     for (const uid of myTeamSel){
