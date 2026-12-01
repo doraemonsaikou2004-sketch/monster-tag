@@ -3,7 +3,7 @@
 // 未設定の間はローカルプレイのみ（ゲーム本体はそのまま動く）。
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyARvYiK-KNOsM0iUAeB4xRO-rKCPiWb_2k",
-  authDomain: "monster-tag-21f4d.firebaseapp.com",
+  authDomain: "monster-tag.vercel.app",
   projectId: "monster-tag-21f4d",
   storageBucket: "monster-tag-21f4d.firebasestorage.app",
   messagingSenderId: "753868121802",
@@ -106,6 +106,10 @@ const FIREBASE_CONFIG = {
   // ログイン／ログアウト（ポップアップが使えない環境ではリダイレクト方式に切り替える）
   function toggleLogin(){
     if (user){ auth.signOut().then(() => location.reload()); return; }
+    // LINEなどのアプリ内ブラウザはログインが失敗しやすいので、先に案内を出す
+    if (/Line\/|FBAN|FBAV|Instagram|Twitter for|; wv\)/i.test(navigator.userAgent || '')){
+      alert('アプリ内ブラウザではGoogleログインが失敗することがあります。\nメニューの「ブラウザで開く」からSafariやChromeで開いてからログインしてね。\n（このまま続けることもできます）');
+    }
     const provider = new firebase.auth.GoogleAuthProvider();
     auth.signInWithPopup(provider).catch(err => {
       console.warn('popup sign-in failed', err);

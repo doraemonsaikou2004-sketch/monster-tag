@@ -1,0 +1,1 @@
+{"rewrites":[{"destination":"https://monster-tag-21f4d.firebaseapp.com/__/auth/:path*","source":"/__/auth/:path*"}]}
