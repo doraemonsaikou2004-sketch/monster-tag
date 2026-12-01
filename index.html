@@ -634,6 +634,39 @@
   .monster-card, .gacha-cell { border-color:#7186d8; box-shadow:0 0 10px rgba(110,120,255,.22), inset 0 1px 0 rgba(255,255,255,.14); }
 
   .stepper-input { width:64px; text-align:center; padding:5px 4px; border-radius:8px; border:1.5px solid #3f66b0; background:rgba(8,14,34,.9); color:#fff; font-weight:800; }
+
+  /* ===== 八角フレーム第3弾（豪華見本デザイン） ===== */
+  #app { background:linear-gradient(180deg, rgba(7,5,26,.42), rgba(7,5,26,.62)), url('assets/app-bg.jpg') center/cover no-repeat; }
+  .btn-3d { clip-path:polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+    border:none; box-shadow:inset 0 0 0 2px rgba(190,205,255,.9), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.35);
+    filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 7px rgba(110,130,255,.55)); }
+  .btn-gold { box-shadow:inset 0 0 0 2px #ffe9a8, inset 0 1px 0 rgba(255,255,255,.85), inset 0 -3px 6px rgba(120,70,0,.5);
+    filter:drop-shadow(0 3px 0 rgba(60,35,0,.6)) drop-shadow(0 0 10px rgba(255,190,40,.7)); }
+  .btn-purple { box-shadow:inset 0 0 0 2px #d9b8ff, inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.35);
+    filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(180,110,255,.65)); }
+  .btn-red { box-shadow:inset 0 0 0 2px #ffc4b8, inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.35);
+    filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,110,90,.6)); }
+  .btn-green { box-shadow:inset 0 0 0 2px #b8ffc9, inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.35);
+    filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(110,255,150,.55)); }
+  .gold-panel { clip-path:polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+    filter:drop-shadow(0 0 12px rgba(130,110,255,.4)); }
+  .gold-panel::after { top:3px; }
+  #bottom-nav button { clip-path:polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    filter:drop-shadow(0 0 6px rgba(110,130,255,.5)); }
+  #bottom-nav button.active { filter:drop-shadow(0 0 10px rgba(255,190,40,.75)); }
+  .coin-box, .coin-pill { clip-path:polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+    filter:drop-shadow(0 0 8px rgba(255,190,40,.55)); }
+  .coin-box { background:linear-gradient(180deg, #ffedb0 0%, #ffc93c 38%, #f39c12 62%, #a86e04 100%); color:#3a2403; border:none;
+    box-shadow:inset 0 0 0 2px #7c4d03, inset 0 1px 0 rgba(255,255,255,.85), inset 0 -3px 6px rgba(120,70,0,.45); }
+  #gear-btn { clip-path:polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+    filter:drop-shadow(0 0 6px rgba(110,130,255,.55)); }
+  #profile-icon { clip-path:polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+    border:none; filter:drop-shadow(0 0 7px rgba(255,190,40,.65)); }
+  .home-hero { clip-path:polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+    filter:drop-shadow(0 0 14px rgba(130,110,255,.5)); }
+  .pd-banner { clip-path:polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    filter:drop-shadow(0 0 10px rgba(120,110,255,.4)); }
+  .monster-card, .gacha-cell { clip-path:polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px); }
 </style>
 </head>
 <body>
@@ -3261,15 +3294,15 @@
     if (!profileEdit){
       return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
         '<div style="display:flex;gap:12px;align-items:center">' +
-          '<img src="assets/' + iconSp[0] + '.jpg" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid #ffd94d">' +
+          '<img src="assets/' + iconSp[0] + '.jpg" alt="" style="width:64px;height:64px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 6px rgba(255,190,40,.75))">' +
           '<div><div style="font-size:18px;font-weight:900">' + save.name + '</div>' +
           '<div style="font-size:12px;color:#cfe0ff">ID：' + save.playerId + '</div>' +
           '<div style="font-size:12px;color:#cfe0ff">所持モンスター ' + save.monsters.length + '体 / ステージクリア ' + save.clearedStages.length + '/' + STAGES.length + ' / フレンド ' + save.friends.length + '人</div></div>' +
         '</div>' +
         (save.profile.comment ? '<div style="font-size:14px;margin-top:10px">💬 ' + save.profile.comment + '</div>' : '') +
-        (favs.length ? '<div class="box-count" style="margin-top:10px">推しモンスター</div>' +
+        (favs.length ? '<div class="box-count" style="margin-top:10px">👑 推しモンスター</div>' +
           '<div style="display:flex;gap:8px;margin-top:6px">' + favs.map(id =>
-            '<img src="assets/' + id + '.jpg" alt="" style="width:56px;height:56px;border-radius:10px;object-fit:cover;border:2px solid #7a4fd0">').join('') + '</div>' : '') +
+            '<img src="assets/' + id + '.jpg" alt="" style="width:56px;height:56px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 5px rgba(160,110,255,.7))">').join('') + '</div>' : '') +
         '<button class="btn-3d btn-gold" id="prof-edit-btn" style="width:100%;margin-top:14px;padding:11px">プロフィールを編集</button>' +
       '</div>';
     }
@@ -3287,7 +3320,7 @@
     });
     return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
       '<div style="display:flex;gap:12px;align-items:center">' +
-        '<img src="assets/' + iconSp[0] + '.jpg" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid #ffd94d">' +
+        '<img src="assets/' + iconSp[0] + '.jpg" alt="" style="width:64px;height:64px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 6px rgba(255,190,40,.75))">' +
         '<div style="font-size:16px;font-weight:900">プロフィール編集</div>' +
       '</div>' +
       '<div style="margin-top:10px;display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:#9fc2ff">並び替え</span><select id="prof-sort">' +
@@ -3635,15 +3668,15 @@
     area.innerHTML =
       '<div class="gold-panel" style="padding:14px;margin-top:10px">' +
         '<div style="display:flex;gap:12px;align-items:center">' +
-          '<img src="assets/' + icon + '.jpg" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid #ffd94d">' +
+          '<img src="assets/' + icon + '.jpg" alt="" style="width:64px;height:64px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 6px rgba(255,190,40,.75))">' +
           '<div><div style="font-size:18px;font-weight:900">' + (p.name || 'プレイヤー') + '</div>' +
           '<div style="font-size:12px;color:#cfe0ff">ID：' + pid + '</div>' +
           '<div style="font-size:12px;color:#cfe0ff">所持モンスター ' + (p.monsterCount || 0) + '体 / ステージクリア ' + (p.clearedCount || 0) + '/' + STAGES.length + '</div></div>' +
         '</div>' +
         (p.comment ? '<div style="font-size:14px;margin-top:10px">💬 ' + p.comment + '</div>' : '') +
-        (favs.length ? '<div class="box-count" style="margin-top:10px">推しモンスター</div>' +
+        (favs.length ? '<div class="box-count" style="margin-top:10px">👑 推しモンスター</div>' +
           '<div style="display:flex;gap:8px;margin-top:6px">' + favs.map(id =>
-            '<img src="assets/' + id + '.jpg" alt="" style="width:56px;height:56px;border-radius:10px;object-fit:cover;border:2px solid #7a4fd0">').join('') + '</div>' : '') +
+            '<img src="assets/' + id + '.jpg" alt="" style="width:56px;height:56px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 5px rgba(160,110,255,.7))">').join('') + '</div>' : '') +
       '</div>';
   }
   async function addFriend(){
