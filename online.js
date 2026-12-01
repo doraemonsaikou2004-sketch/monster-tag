@@ -83,6 +83,7 @@ const FIREBASE_CONFIG = {
       await db.collection('players').doc(save.playerId).set({
         uid: u.uid, name: save.name, iconSpecies: save.iconSpecies, updatedAt: Date.now(),
         monsterCount: save.monsters.length, clearedCount: (save.clearedStages || []).length,
+        zukanCount: new Set(save.monsters.map(m => m.speciesId)).size, towerCleared: save.towerCleared || 0, tradeOpen: save.tradeOpen !== false,
         comment: (save.profile && save.profile.comment) || '',
         favorites: (save.profile && save.profile.favorites) || []
       }, { merge: true });
@@ -100,6 +101,7 @@ const FIREBASE_CONFIG = {
       await db.collection('players').doc(save.playerId).set({
         uid: user.uid, name: save.name, iconSpecies: save.iconSpecies, updatedAt: Date.now(),
         monsterCount: save.monsters.length, clearedCount: (save.clearedStages || []).length,
+        zukanCount: new Set(save.monsters.map(m => m.speciesId)).size, towerCleared: save.towerCleared || 0, tradeOpen: save.tradeOpen !== false,
         comment: (save.profile && save.profile.comment) || '',
         favorites: (save.profile && save.profile.favorites) || []
       }, { merge: true });
@@ -502,6 +504,7 @@ const FIREBASE_CONFIG = {
   const BOSS_POOL_S = ['bahamuuto', 'shinryuu', 'enma', 'nekuromansaa', 'hekatonkeiru', 'uroborosu', 'ririsu', 'banshii'];
   const BOSS_POOL_Z = ['omegadoragon', 'abisuzero', 'shinrabanshou', 'jinraishin', 'abusoryuutozero', 'kosumoendo', 'infinitifenikkusu'];
   let bossTier = 50;
+  let pendingInvitePid = null;
   function bossForTier(tier){
     const pool = tier >= 80 ? BOSS_POOL_Z : BOSS_POOL_S;
     const id = pool[Math.floor(Math.random() * pool.length)];
@@ -511,6 +514,7 @@ const FIREBASE_CONFIG = {
   async function createRoom(quick){
     if (!O.ready) return msg('ログイン中です…少し待ってね', true);
     roomCode = code6(); isHost = true; roomGone = false; myRole = 'host'; pendingAct = null;
+    const invitedPid = pendingInvitePid; pendingInvitePid = null;
     roomRef = O.db.collection('rooms').doc(roomCode);
     const me = { uid: O.uid, name: save.name, playerId: save.playerId };
     const data = { mode, status:'waiting', host: me, guest: null, quick: !!quick, seenH: Date.now(), seenG: null, log:['ルームが作られました'], createdAt: Date.now() };
@@ -527,6 +531,9 @@ const FIREBASE_CONFIG = {
       data.actions = { host:null, guest:null, guest2:null }; data.winner = null;
     }
     await roomRef.set(data);
+    if (invitedPid){
+      try { await O.db.collection('trades').add({ kind: 'mail', mtype: 'invite', to: String(invitedPid), from: save.playerId, fromName: save.name, room: roomCode, at: Date.now() }); } catch(e) { console.warn('invite mail failed', e); }
+    }
     watchRoom();
     startHeartbeat();
     root().innerHTML = '<div class="gold-panel" style="padding:22px;text-align:center">' +
@@ -535,7 +542,8 @@ const FIREBASE_CONFIG = {
           '<div style="font-size:13px;margin-top:8px">対戦相手を探しています…</div>'
         : '<div style="font-size:15px;color:#cfe0ff">ルームコード</div>' +
           '<div style="font-size:34px;font-weight:900;letter-spacing:4px;color:#ffd94d">' + roomCode + '</div>' +
-          '<div style="font-size:13px;margin-top:8px">相手が参加するのを待っています…</div>') +
+          '<div style="font-size:13px;margin-top:8px">相手が参加するのを待っています…</div>' +
+          (invitedPid ? '<div style="font-size:13px;margin-top:6px;color:#ffd94d">フレンドに招待メールを送りました</div>' : '')) +
       '<button class="btn-3d btn-blue modal-close" id="ol-cancel">やめる（もどる）</button></div>';
     document.getElementById('ol-cancel').addEventListener('click', exitToMenu);
   }
@@ -938,10 +946,72 @@ const FIREBASE_CONFIG = {
       bar.innerHTML = '<div style="font-weight:800">交換を承諾しました。相手の完了を待っています…</div>';
     }));
   }
+  // ===== メール（フレンド申請・対戦招待） tradesコレクションに kind:'mail' で保存 =====
+  let mailCache = [];
+  let mailStarted = false;
+  function mailChanged(){
+    window.MT_MAILS = mailCache;
+    if (window.MT_onMails) window.MT_onMails();
+  }
+  function startMail(){
+    if (mailStarted || !O.ready) return;
+    mailStarted = true;
+    O.db.collection('trades').where('to', '==', save.playerId).where('kind', '==', 'mail')
+      .onSnapshot(snap => {
+        const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        let changedFriends = false;
+        for (const m of docs.filter(x => x.mtype === 'friendok')){
+          if (!save.friends.some(f => f.id === m.from) && save.friends.length < 30){
+            save.friends.push({ id: m.from, name: m.fromName || ('プレイヤー' + String(m.from).slice(-4)) });
+            changedFriends = true;
+          }
+          O.db.collection('trades').doc(m.id).delete().catch(() => {});
+        }
+        if (changedFriends) persist();
+        mailCache = docs.filter(x => x.mtype !== 'friendok');
+        mailChanged();
+      });
+  }
+  O.sendFriendRequest = async (toPid) => {
+    if (!O.ready) return { ok: false, msg: 'ログイン中です…少し待ってね' };
+    try {
+      const qs = await O.db.collection('trades')
+        .where('from', '==', save.playerId).where('kind', '==', 'mail').where('mtype', '==', 'friend').where('to', '==', String(toPid))
+        .get();
+      if (!qs.empty) return { ok: false, msg: 'もう申請を送っています。相手の返事を待ってね' };
+      await O.db.collection('trades').add({ kind: 'mail', mtype: 'friend', to: String(toPid), from: save.playerId, fromName: save.name, at: Date.now() });
+      return { ok: true };
+    } catch(e) { console.warn('sendFriendRequest failed', e); return { ok: false, msg: '申請を送れませんでした' }; }
+  };
+  O.acceptFriendMail = async (id) => {
+    const m = mailCache.find(x => x.id === id);
+    if (!m || m.mtype !== 'friend') return;
+    if (!save.friends.some(f => f.id === m.from) && save.friends.length < 30){
+      save.friends.push({ id: m.from, name: m.fromName || ('プレイヤー' + String(m.from).slice(-4)) });
+      persist();
+    }
+    try { await O.db.collection('trades').add({ kind: 'mail', mtype: 'friendok', to: String(m.from), from: save.playerId, fromName: save.name, at: Date.now() }); } catch(e) {}
+    try { await O.db.collection('trades').doc(id).delete(); } catch(e) {}
+  };
+  O.deleteMail = async (id) => {
+    try { await O.db.collection('trades').doc(id).delete(); } catch(e) {}
+  };
+  O.inviteFriend = (pid) => {
+    if (!O.ready) return;
+    pendingInvitePid = String(pid);
+    mode = 'versus';
+    pickTeam(true);
+  };
+  O.joinInvite = (code) => {
+    if (!O.ready) return;
+    mode = 'versus';
+    pickTeam(false, String(code).toUpperCase());
+  };
   function start(){
     if (started || !O.ready) return;
     started = true;
     flushOffers();
+    startMail();
     setInterval(flushOffers, 10000);
     O.db.collection('trades').where('to', '==', save.playerId).where('status', '==', 'open')
       .onSnapshot(snap => showIncoming(snap.docs.map(d => ({ id: d.id, ...d.data() }))));

@@ -988,6 +988,7 @@
   }
   if (Array.isArray(save.monsters)) for (const mm of save.monsters){ if (!mm.ability){ const ssp = speciesById(mm.speciesId); if (ssp) mm.ability = rollAbilityFor(ssp); } }
   if (typeof save.towerCleared !== 'number') save.towerCleared = 0;
+  if (save.tradeOpen === undefined) save.tradeOpen = true;
   if (!Array.isArray(save.parties)) save.parties = [];
   if (typeof save.gachaSinceA !== 'number') save.gachaSinceA = 0;
   if (!save.settings) save.settings = { bgm: true, se: true };
@@ -1852,6 +1853,7 @@
     if (name === 'attack'){ beep(220, .12, 'sawtooth', .06); beep(140, .15, 'sawtooth', .05, .05); }
     if (name === 'hit'){ beep(90, .18, 'square', .08); }
     if (name === 'select'){ beep(660, .07, 'square', .04); }
+    if (name === 'tap'){ beep(540, .05, 'square', .02); }
     if (name === 'levelup'){
       [523,659,784,1046].forEach((f,i) => setTimeout(() => { pianoNote(f, 0.06, 0.5); bellNote(f * 2, 0.014); }, i * 85));
       setTimeout(() => { brassNote(1046, 0.05, 0.45); bellNote(2093, 0.012); }, 370);
@@ -1864,6 +1866,8 @@
     if (name === 'fusion'){ [330,415,494,659,830,988].forEach((f,i) => beep(f, .14, 'sawtooth', .04, i * .07)); }
     if (name === 'down'){ [392,330,262,196].forEach((f,i) => beep(f, .15, 'triangle', .05, i * .08)); }
   }
+  // どのボタンでも押した時に軽い効果音を鳴らす
+  document.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('button')) se('tap'); }, true);
   const BGM_PATTERNS = {
     home:  [262,330,392,330, 294,349,440,349, 262,330,392,330, 392,330,294,262],
     box:   [220,262,330,262, 247,294,370,294, 220,262,330,262, 330,294,262,220],
@@ -3444,7 +3448,8 @@
           '<img src="assets/' + iconSp[0] + '.jpg" alt="" style="width:64px;height:64px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 6px rgba(255,190,40,.75))">' +
           '<div><div style="font-size:18px;font-weight:900">' + save.name + '</div>' +
           '<div style="font-size:12px;color:#cfe0ff">ID：' + save.playerId + '</div>' +
-          '<div style="font-size:12px;color:#cfe0ff">所持モンスター ' + save.monsters.length + '体 / ステージクリア ' + save.clearedStages.length + '/' + STAGES.length + ' / フレンド ' + save.friends.length + '人</div></div>' +
+          '<div style="font-size:12px;color:#cfe0ff">所持モンスター ' + save.monsters.length + '体 / ステージクリア ' + save.clearedStages.length + '/' + STAGES.length + ' / フレンド ' + save.friends.length + '人</div>' +
+          '<div style="font-size:12px;color:#cfe0ff">図鑑 ' + (new Set(save.monsters.map(m => m.speciesId)).size) + '種 / 無限回廊 ' + (save.towerCleared || 0) + '階まで / 交換 ' + (save.tradeOpen !== false ? 'する' : 'しない') + '</div></div>' +
         '</div>' +
         (save.profile.comment ? '<div style="font-size:14px;margin-top:10px">💬 ' + save.profile.comment + '</div>' : '') +
         (favs.length ? '<div class="box-count" style="margin-top:10px">👑 推しモンスター</div>' +
@@ -3501,6 +3506,8 @@
         return '<div class="box-cell' + (save.profile.favorites.includes(id) ? ' picked' : '') + '" data-fav="' + id + '">' +
           '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
       }).join('') + '</div>' +
+      '<div class="box-count" style="margin-top:12px">モンスター交換（フレンドとの交換を受けるか）</div>' +
+      '<button class="btn-3d ' + (save.tradeOpen !== false ? 'btn-gold' : 'btn-blue') + '" id="prof-trade-toggle" style="width:100%;margin-top:6px;padding:10px">交換：' + (save.tradeOpen !== false ? 'する' : 'しない') + '</button>' +
       '<button class="btn-3d btn-gold" id="prof-edit-done" style="width:100%;margin-top:14px;padding:11px">編集を終わる</button>' +
     '</div>';
   }
@@ -3588,6 +3595,7 @@
         '<button class="btn-3d btn-blue" id="osec-settings" style="flex:1;min-width:30%;padding:12px 6px">⚙ 設定</button>' +
         '<button class="btn-3d btn-blue" id="osec-zukan" style="flex:1;min-width:30%;padding:12px 6px">📖 モンスター図鑑</button>' +
         menuBtn('friends', '👥 フレンド') +
+        menuBtn('mail', '✉ メール' + ((window.MT_MAILS && window.MT_MAILS.length) ? '（' + window.MT_MAILS.length + '）' : '')) +
         menuBtn('items', '🎒 アイテム') +
         menuBtn('chart', '⚔ 相性表') +
         menuBtn('password', '🔑 合言葉') +
@@ -3597,6 +3605,7 @@
     const body = document.getElementById('osec-body');
     if (othersSection === 'profile') body.innerHTML = profileHtml(iconSp);
     else if (othersSection === 'friends') body.innerHTML = '<div id="friends-root"></div>';
+    else if (othersSection === 'mail') body.innerHTML = '<div id="mail-root"></div>';
     else if (othersSection === 'items') body.innerHTML = itemsHtml();
     else if (othersSection === 'chart') body.innerHTML = chartHtml();
     else if (othersSection === 'password') body.innerHTML = passwordHtml();
@@ -3618,6 +3627,8 @@
         const v = document.getElementById('prof-name').value.trim();
         if (v){ save.name = v; persist(); document.getElementById('player-name').textContent = v; renderOthers(); }
       });
+      const tt = document.getElementById('prof-trade-toggle');
+      if (tt) tt.addEventListener('click', () => { save.tradeOpen = !(save.tradeOpen !== false); persist(); renderOthers(); });
       const psort = document.getElementById('prof-sort');
       if (psort){ psort.value = profSort; psort.addEventListener('change', e => { profSort = e.target.value; renderOthers(); }); }
       root.querySelectorAll('[data-hero]').forEach(c => c.addEventListener('click', () => {
@@ -3662,6 +3673,7 @@
       }));
     }
     if (othersSection === 'friends') renderFriends();
+    if (othersSection === 'mail') renderMail();
   }
   // 設定画面のログインボタンの表示をログイン状態に合わせる
   function refreshLoginBtn(){
@@ -3738,9 +3750,10 @@
     return '<div class="friend-row">' +
       '<img src="assets/' + icon + '.jpg" alt="">' +
       '<div class="fr-info"><div class="fr-name">' + name + '</div>' +
-      '<div class="fr-sub">ID：' + f.id + (p ? ' / モンスター ' + (p.monsterCount || 0) + '体 / ステージ ' + (p.clearedCount || 0) + '/' + STAGES.length : '') + '</div>' +
+      '<div class="fr-sub">ID：' + f.id + (p ? ' / モンスター ' + (p.monsterCount || 0) + '体 / ステージ ' + (p.clearedCount || 0) + '/' + STAGES.length + (p.zukanCount != null ? ' / 図鑑 ' + p.zukanCount + '種' : '') + ' / 回廊 ' + (p.towerCleared || 0) + '階 / ' + (p.tradeOpen === false ? '交換しない' : '交換OK') : '') + '</div>' +
       (p && p.comment ? '<div class="fr-comment">💬 ' + p.comment + '</div>' : '') + '</div>' +
       '<span class="fr-btns"><button class="btn-3d btn-blue" data-fprof="' + f.id + '" style="padding:5px 10px;font-size:12px">プロフィール</button>' +
+      '<button class="btn-3d btn-purple" data-finvite="' + f.id + '" style="padding:5px 10px;font-size:12px">⚔ 招待</button>' +
       '<button class="btn-3d btn-red" data-fdel="' + f.id + '" style="padding:5px 10px;font-size:12px">削除</button></span></div>';
   }
   function bindFriendList(){
@@ -3751,6 +3764,14 @@
       persist(); renderFriends();
     }));
     root.querySelectorAll('[data-fprof]').forEach(b => b.addEventListener('click', () => showFriendProfile(b.dataset.fprof)));
+    root.querySelectorAll('[data-finvite]').forEach(b => b.addEventListener('click', () => {
+      if (!(window.MT_ONLINE && window.MT_ONLINE.ready && window.MT_ONLINE.inviteFriend)){
+        alert('対戦の招待には、タイトル画面でのGoogleログインが必要です');
+        return;
+      }
+      showScreen('battle');
+      window.MT_ONLINE.inviteFriend(b.dataset.finvite);
+    }));
   }
   async function refreshFriendProfiles(){
     if (!(window.MT_ONLINE && window.MT_ONLINE.ready && window.MT_ONLINE.lookupPlayer)) return;
@@ -3760,7 +3781,7 @@
       try {
         const p = await window.MT_ONLINE.lookupPlayer(f.id);
         if (p){
-          save.friendProfiles[f.id] = { name: p.name, iconSpecies: p.iconSpecies, comment: p.comment, monsterCount: p.monsterCount, clearedCount: p.clearedCount, favorites: p.favorites };
+          save.friendProfiles[f.id] = { name: p.name, iconSpecies: p.iconSpecies, comment: p.comment, monsterCount: p.monsterCount, clearedCount: p.clearedCount, favorites: p.favorites, zukanCount: p.zukanCount, towerCleared: p.towerCleared, tradeOpen: p.tradeOpen };
           if (p.name && f.name !== p.name) f.name = p.name;
           changed = true;
         }
@@ -3772,6 +3793,53 @@
       if (list){ list.innerHTML = save.friends.map(friendRowHtml).join(''); bindFriendList(); }
     }
   }
+  // ===== メール画面（フレンド申請・対戦招待） =====
+  function mailRowHtml(m){
+    const name = m.fromName || 'プレイヤー';
+    if (m.mtype === 'invite'){
+      return '<div class="friend-row"><div class="fr-info"><div class="fr-name">⚔ ' + name + 'さんから対戦の招待</div>' +
+        '<div class="fr-sub">オンライン対戦に誘われています</div></div>' +
+        '<span class="fr-btns"><button class="btn-3d btn-gold" data-mjoin="' + m.id + '" style="padding:5px 10px;font-size:12px">参加する</button>' +
+        '<button class="btn-3d btn-red" data-mdel="' + m.id + '" style="padding:5px 10px;font-size:12px">消去</button></span></div>';
+    }
+    return '<div class="friend-row"><div class="fr-info"><div class="fr-name">👥 ' + name + 'さんからフレンド申請</div>' +
+      '<div class="fr-sub">ID：' + m.from + '</div></div>' +
+      '<span class="fr-btns"><button class="btn-3d btn-gold" data-maccept="' + m.id + '" style="padding:5px 10px;font-size:12px">追加する</button>' +
+      '<button class="btn-3d btn-red" data-mdel="' + m.id + '" style="padding:5px 10px;font-size:12px">消去</button></span></div>';
+  }
+  function renderMail(){
+    const root = document.getElementById('mail-root');
+    if (!root) return;
+    const ready = !!(window.MT_ONLINE && window.MT_ONLINE.ready);
+    if (!ready){
+      root.innerHTML = '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
+        '<div style="font-weight:900;font-size:16px">✉ メール</div>' +
+        '<div style="font-size:13px;color:#ffd94d;margin-top:6px">メールを使うには、タイトル画面でGoogleログインしてね</div></div>';
+      return;
+    }
+    const mails = (window.MT_MAILS || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+    root.innerHTML = '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
+      '<div style="font-weight:900;font-size:16px">✉ メール</div>' +
+      (mails.length ? mails.map(mailRowHtml).join('') : '<div style="font-size:13px;color:#cfe0ff;margin-top:8px">メールは届いていません</div>') +
+      '</div>';
+    root.querySelectorAll('[data-maccept]').forEach(b => b.addEventListener('click', () => { window.MT_ONLINE.acceptFriendMail(b.dataset.maccept); }));
+    root.querySelectorAll('[data-mdel]').forEach(b => b.addEventListener('click', () => { window.MT_ONLINE.deleteMail(b.dataset.mdel); }));
+    root.querySelectorAll('[data-mjoin]').forEach(b => b.addEventListener('click', () => {
+      const m = (window.MT_MAILS || []).find(x => x.id === b.dataset.mjoin);
+      if (!m || !m.room) return;
+      window.MT_ONLINE.deleteMail(m.id);
+      showScreen('battle');
+      window.MT_ONLINE.joinInvite(m.room);
+    }));
+  }
+  window.MT_onMails = function(){
+    if (document.getElementById('mail-root')){ renderMail(); return; }
+    const btn = document.querySelector('[data-osec="mail"]');
+    if (btn){
+      const n = (window.MT_MAILS || []).length;
+      btn.textContent = '✉ メール' + (n ? '（' + n + '）' : '');
+    }
+  };
   function renderFriends(){
     const root = document.getElementById('friends-root');
     if (!root) return;
@@ -3783,10 +3851,10 @@
         (ready ? '' : '<div style="font-size:12px;color:#ffd94d;margin-top:6px">※相手の名前表示と交換の送信には、タイトル画面でのGoogleログインが必要です</div>') +
         '<div style="display:flex;gap:8px;margin-top:10px">' +
           '<input id="friend-id" type="number" placeholder="相手のID（数字）" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
-          '<button class="btn-3d btn-gold" id="friend-add" style="padding:8px 14px">追加</button>' +
+          '<button class="btn-3d btn-gold" id="friend-add" style="padding:8px 14px">申請</button>' +
         '</div>' +
         '<div id="friend-msg"></div>' +
-        '<div id="friend-list" style="margin-top:8px">' + (save.friends.length ? save.friends.map(friendRowHtml).join('') : '<div style="font-size:13px;color:#cfe0ff">まだフレンドがいません。相手のIDを入れて追加してね</div>') + '</div>' +
+        '<div id="friend-list" style="margin-top:8px">' + (save.friends.length ? save.friends.map(friendRowHtml).join('') : '<div style="font-size:13px;color:#cfe0ff">まだフレンドがいません。相手のIDを入れて申請を送ってね。届いた申請は「メール」で確認できます</div>') + '</div>' +
         '<div id="friend-profile"></div>' +
         '<div class="box-count" style="margin-top:12px">モンスター交換（同じランクか、前後1ランクまで）</div>' +
         '<div id="trade-area"></div>' +
@@ -3818,7 +3886,9 @@
           '<img src="assets/' + icon + '.jpg" alt="" style="width:64px;height:64px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 6px rgba(255,190,40,.75))">' +
           '<div><div style="font-size:18px;font-weight:900">' + (p.name || 'プレイヤー') + '</div>' +
           '<div style="font-size:12px;color:#cfe0ff">ID：' + pid + '</div>' +
-          '<div style="font-size:12px;color:#cfe0ff">所持モンスター ' + (p.monsterCount || 0) + '体 / ステージクリア ' + (p.clearedCount || 0) + '/' + STAGES.length + '</div></div>' +
+          '<div style="font-size:12px;color:#cfe0ff">所持モンスター ' + (p.monsterCount || 0) + '体</div>' +
+          '<div style="font-size:12px;color:#cfe0ff">図鑑 ' + (p.zukanCount != null ? p.zukanCount + '種' : '？') + ' / ステージクリア ' + (p.clearedCount || 0) + '/' + STAGES.length + '</div>' +
+          '<div style="font-size:12px;color:#cfe0ff">無限回廊 ' + (p.towerCleared != null ? (p.towerCleared || 0) + '階まで' : '？') + ' / モンスター交換：' + (p.tradeOpen === false ? 'しない' : 'する') + '</div></div>' +
         '</div>' +
         (p.comment ? '<div style="font-size:14px;margin-top:10px">💬 ' + p.comment + '</div>' : '') +
         (favs.length ? '<div class="box-count" style="margin-top:10px">👑 推しモンスター</div>' +
@@ -3834,19 +3904,18 @@
     if (v === save.playerId) return show('自分のIDは追加できません', true);
     if (save.friends.some(f => f.id === v)) return show('すでに追加されています', true);
     if (save.friends.length >= 30) return show('フレンドは30人までです', true);
-    // ログイン中は相手の実データと照合する（存在しないIDは追加しない）
-    if (window.MT_ONLINE && window.MT_ONLINE.ready && window.MT_ONLINE.lookupPlayer){
-      show('相手をさがしています…');
-      try {
-        const p = await window.MT_ONLINE.lookupPlayer(v);
-        if (!p) return show('そのIDのプレイヤーが見つかりませんでした。相手がこのゲームでGoogleログインして遊び始めているか確認してね', true);
-        save.friends.push({ id: v, name: p.name || ('プレイヤー' + v.slice(-4)) });
-        persist(); renderFriends();
-        return;
-      } catch(e) { console.warn('friend lookup failed', e); }
+    // フレンド申請を送る（相手のメールに届き、相手が「追加する」を押すとフレンドになる）
+    if (!(window.MT_ONLINE && window.MT_ONLINE.ready && window.MT_ONLINE.lookupPlayer && window.MT_ONLINE.sendFriendRequest)){
+      return show('フレンド申請には、タイトル画面でのGoogleログインが必要です', true);
     }
-    save.friends.push({ id: v, name: 'プレイヤー' + v.slice(-4) });
-    persist(); renderFriends();
+    show('相手をさがしています…');
+    try {
+      const p = await window.MT_ONLINE.lookupPlayer(v);
+      if (!p) return show('そのIDのプレイヤーが見つかりませんでした。相手がこのゲームでGoogleログインして遊び始めているか確認してね', true);
+      const r = await window.MT_ONLINE.sendFriendRequest(v);
+      if (r && r.ok) return show((p.name || '相手') + 'さんにフレンド申請を送ったよ。相手の「メール」に届きます');
+      return show((r && r.msg) || '申請を送れませんでした', true);
+    } catch(e) { console.warn('friend request failed', e); return show('申請を送れませんでした', true); }
   }
   function usePassword(inputId, msgId){
     const v = document.getElementById(inputId || 'pw-input').value.trim();
