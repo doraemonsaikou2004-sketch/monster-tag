@@ -345,6 +345,8 @@ function statOf(sp, level){
   };
 }
 function expNeed(level){ return 40 + level * 30; } // 次のレベルまでに必要な経験値
+const RANK_EXP_MUL = { E:1, D:1.1, C:1.25, B:1.45, A:1.7, S:2, Z:2.4 }; // 高ランクほどレベルが上がりにくい
+function expNeedFor(level, rank){ return Math.round(expNeed(level) * (RANK_EXP_MUL[rank] || 1)); }
 // ===== Sランク合成レシピ（2026-11-30 ユーザー追加ルール） =====
 // Sは「決まったAランク同士」の合成でのみ生まれる。それ以外のA+Aは合成不可。
 const S_RECIPES = [

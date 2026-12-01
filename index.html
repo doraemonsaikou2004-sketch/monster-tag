@@ -1018,7 +1018,7 @@
     if (!m) return;
     const sp = speciesById(m.speciesId);
     const st = statOf(sp, m.level);
-    const need = expNeed(m.level);
+    const need = expNeedFor(m.level, sp[3]);
     const hearts = Math.min(5, Math.floor((m.affection || 0) / 10));
     const moveNames = (Array.isArray(m.moves) && m.moves.length === 2) ? m.moves : [sp[4], sp[5]];
     const mvLabel = n => {
@@ -1253,15 +1253,16 @@
     if (n <= 0) return;
     // レベル上限までに必要な分だけ使う（余分に消費しない）
     let need = -m.exp;
-    for (let l = m.level; l < 50; l++) need += expNeed(l);
+    for (let l = m.level; l < 50; l++) need += expNeedFor(l, speciesById(m.speciesId)[3]);
     n = Math.min(n, Math.max(1, Math.ceil(need / it.exp)));
     save.items[key] -= n;
     m.exp += it.exp * n;
     let ups = 0;
-    while (m.level < 50 && m.exp >= expNeed(m.level)){ m.exp -= expNeed(m.level); m.level++; ups++; }
+    while (m.level < 50 && m.exp >= expNeedFor(m.level, speciesById(m.speciesId)[3])){ m.exp -= expNeedFor(m.level, speciesById(m.speciesId)[3]); m.level++; ups++; }
     if (m.level >= 50) m.exp = 0;
     persist();
     openDetail(detailUid);
+    if (ups > 0) se('levelup');
     const msg = document.getElementById('detail-msg');
     if (msg) msg.innerHTML = '<div class="detail-msg">' + it.name + 'を' + n + '個使った！' +
       (ups > 0 ? '<br>レベルアップ！ Lv.' + m.level + 'になった！' : '') + '</div>';
@@ -1273,8 +1274,8 @@
   }
 
   // ===== ガチャ =====
-  const GACHA_RATES = [ // [ランク, 確率%] 合計100 / Sは出ない
-    ['A', 1], ['B', 2], ['C', 12], ['D', 27], ['E', 40], ['ITEM', 18]
+  const GACHA_RATES = [ // [ランク, 確率%] 合計100 / Sは0.09%のシークレット
+    ['S', 0.09], ['A', 1], ['B', 2], ['C', 12], ['D', 27], ['E', 39.91], ['ITEM', 18]
   ];
   const GACHA_ITEMS = [ // アイテム内訳（重み）
     ['expS','経験値の書（小）',28], ['heal','回復アイテム',20], ['snack','おやつ',14],
@@ -1316,7 +1317,7 @@
         r = { kind:'monster', sp: pool[Math.floor(Math.random() * pool.length)] };
         pityUsed = true;
       }
-      if (r.kind === 'monster' && r.sp[3] === 'A') save.gachaSinceA = 0;
+      if (r.kind === 'monster' && (r.sp[3] === 'A' || r.sp[3] === 'S')) save.gachaSinceA = 0;
       else save.gachaSinceA = (save.gachaSinceA || 0) + 1;
       if (r.kind === 'monster'){
         save.monsters.push({ uid: save.nextUid++, speciesId: r.sp[0], level: 1, exp: 0, affection: 0, bonus: {hp:0, atk:0, def:0, spd:0} });
@@ -1330,14 +1331,18 @@
     playGachaShow(results);
   }
   function revealGachaResults(results){
-    if (results.some(r => r.kind === 'monster' && r.sp[3] === 'A')) se('rare');
+    if (results.some(r => r.kind === 'monster' && (r.sp[3] === 'A' || r.sp[3] === 'S'))) se('rare');
     document.getElementById('gacha-result').innerHTML =
       '<div class="box-count">結果</div><div class="gacha-grid">' + results.map(r =>
         r.kind === 'monster'
-          ? '<div class="gacha-cell r-' + r.sp[3] + '"><img src="assets/' + r.sp[0] + '.jpg" alt="' + r.sp[1] + '">' +
-            '<span class="rank-badge rank-' + r.sp[3] + '">' + r.sp[3] + '</span><span class="gname">' + r.sp[1] + '</span></div>'
+          ? (r.sp[3] === 'S'
+            ? '<div class="gacha-cell r-S"><img src="assets/' + r.sp[0] + '.jpg" alt="シークレット" style="filter:brightness(0) opacity(.55)">' +
+              '<span class="rank-badge rank-S">S</span><span class="gname">？？？（シークレット）</span></div>'
+            : '<div class="gacha-cell r-' + r.sp[3] + '"><img src="assets/' + r.sp[0] + '.jpg" alt="' + r.sp[1] + '">' +
+              '<span class="rank-badge rank-' + r.sp[3] + '">' + r.sp[3] + '</span><span class="gname">' + r.sp[1] + '</span></div>')
           : '<div class="gacha-cell gacha-item">' + r.name + '</div>'
-      ).join('') + '</div>';
+      ).join('') + '</div>' +
+      (results.some(r => r.kind === 'monster' && r.sp[3] === 'S') ? '<div class="detail-msg" style="margin-top:8px">シークレットが出た！ 何が出たかはモンスターBOXで確認してね</div>' : '');
   }
   let gachaShowTimer = null;
   function playGachaShow(results){
@@ -1345,12 +1350,13 @@
     const capsule = document.getElementById('gacha-capsule');
     const teaser = document.getElementById('gacha-teaser');
     const ranks = results.filter(r => r.kind === 'monster').map(r => r.sp[3]);
-    const best = ranks.includes('A') ? 'A' : (ranks.includes('B') ? 'B' : (ranks.includes('C') ? 'C' : 'E'));
-    const colors = { A:'#f5b301', B:'#8b3fd9', C:'#2277ee', E:'#e5482e' };
+    const best = ranks.includes('S') ? 'S' : (ranks.includes('A') ? 'A' : (ranks.includes('B') ? 'B' : (ranks.includes('C') ? 'C' : 'E')));
+    const colors = { S:'#ff5fd2', A:'#f5b301', B:'#8b3fd9', C:'#2277ee', E:'#e5482e' };
     capsule.style.setProperty('--cap', colors[best]);
     capsule.classList.remove('pop');
-    teaser.innerHTML = (ranks.includes('A') || ranks.includes('B'))
-      ? '<div class="rainbow-text">高レア確定！</div>' : '';
+    teaser.innerHTML = ranks.includes('S')
+      ? '<div class="rainbow-text">シークレット確定！</div>'
+      : ((ranks.includes('A') || ranks.includes('B')) ? '<div class="rainbow-text">高レア確定！</div>' : '');
     overlay.classList.add('open');
     const finish = () => {
       if (gachaShowTimer){ clearTimeout(gachaShowTimer); gachaShowTimer = null; }
@@ -1368,6 +1374,10 @@
     const rateOf = {};
     for (const [rk, p] of GACHA_RATES) rateOf[rk] = p;
     let html = '';
+    html += '<div class="box-count" style="margin-top:12px">？ランク 合計' + rateOf['S'] + '%（シークレット）</div>' +
+      '<div class="gacha-grid">' + SPECIES.filter(s => s[3] === 'S').map(sp =>
+        '<div class="gacha-cell r-S"><img src="assets/' + sp[0] + '.jpg" alt="シークレット" loading="lazy" style="filter:brightness(0) opacity(.55)">' +
+        '<span class="gname">？？？</span></div>').join('') + '</div>';
     for (const rk of ['A','B','C','D','E']){
       const pool = SPECIES.filter(s => s[3] === rk);
       const each = (rateOf[rk] / pool.length);
@@ -1379,7 +1389,7 @@
     html += '<div class="box-count" style="margin-top:12px">アイテム 合計' + rateOf['ITEM'] + '%</div>' +
       '<div style="font-size:13px;line-height:1.9">' + GACHA_ITEMS.map(([key, name, w]) =>
         name + '：' + (rateOf['ITEM'] * w / 100).toFixed(2) + '%').join('<br>') + '</div>' +
-      '<div style="font-size:12px;color:#9fc2ff;margin-top:8px">※Sランクは合成でのみ入手できます</div>';
+      '<div style="font-size:12px;color:#9fc2ff;margin-top:8px">※Sランクは合成でも入手できます。ガチャで出た時はシークレット表示になります</div>';
     document.getElementById('gacha-detail').innerHTML = html;
   }
   renderGachaDetail();
@@ -1408,7 +1418,10 @@
     if (name === 'attack'){ beep(220, .12, 'sawtooth', .06); beep(140, .15, 'sawtooth', .05, .05); }
     if (name === 'hit'){ beep(90, .18, 'square', .08); }
     if (name === 'select'){ beep(660, .07, 'square', .04); }
-    if (name === 'levelup'){ [523,659,784,1046].forEach((f,i) => beep(f, .14, 'square', .05, i * .09)); }
+    if (name === 'levelup'){
+      [523,659,784,1046].forEach((f,i) => setTimeout(() => { pianoNote(f, 0.06, 0.5); bellNote(f * 2, 0.014); }, i * 85));
+      setTimeout(() => { brassNote(1046, 0.05, 0.45); bellNote(2093, 0.012); }, 370);
+    }
     if (name === 'gacha'){ [392,523,659,784].forEach((f,i) => beep(f, .12, 'triangle', .06, i * .07)); }
     if (name === 'special'){ [196,262,392,523,784].forEach((f,i) => beep(f, .16, 'sawtooth', .05, i * .06)); }
     if (name === 'crit'){ beep(160, .1, 'sawtooth', .09); beep(1200, .16, 'square', .07, .03); beep(70, .25, 'square', .1, .02); }
@@ -2348,18 +2361,19 @@
       snaps.push({ mon: m, sp: f.sp, oldLevel: m.level, oldExp: m.exp });
       m.affection = Math.min(100, (m.affection || 0) + 1);
       m.exp += expGain;
-      while (m.level < 50 && m.exp >= expNeed(m.level)){
-        m.exp -= expNeed(m.level); m.level++;
+      while (m.level < 50 && m.exp >= expNeedFor(m.level, f.sp[3])){
+        m.exp -= expNeedFor(m.level, f.sp[3]); m.level++;
       }
       const s = snaps[snaps.length - 1];
       s.newLevel = m.level; s.newExp = m.exp;
     }
     return snaps;
   }
-  function renderWinResult(titleHtml, expGain, snaps, backLabel, onBack){
+  function renderWinResult(titleHtml, expGain, snaps, backLabel, onBack, dropName){
     const box = document.getElementById('battle-actions');
     box.innerHTML =
       '<div class="detail-msg">' + titleHtml + '</div>' +
+      (dropName ? '<div class="detail-msg">🎁 アイテムを手に入れた！ ' + dropName + '</div>' : '') +
       '<div id="win-mons">' + snaps.map((s, i) =>
         '<div class="win-mon" id="wm-' + i + '">' +
           '<img src="assets/' + s.sp[0] + '.jpg" alt="">' +
@@ -2367,15 +2381,16 @@
             '<div class="wm-name">' + (s.mon.nickname || s.sp[1]) +
               ' <span class="wm-lv">Lv.' + s.oldLevel + '</span>' +
               '<span class="wm-up" style="display:none">レベルアップ！</span></div>' +
-            '<div class="exp-bar"><i style="width:' + Math.min(100, Math.round(s.oldExp / expNeed(s.oldLevel) * 100)) + '%"></i></div>' +
+            '<div class="exp-bar"><i style="width:' + Math.min(100, Math.round(s.oldExp / expNeedFor(s.oldLevel, s.sp[3]) * 100)) + '%"></i></div>' +
             '<div class="wm-exp">経験値 +<span class="wm-gain">0</span></div>' +
+            '<div class="wm-next"></div>' +
           '</div>' +
         '</div>').join('') + '</div>' +
       '<div style="font-size:11px;color:#9fc2ff;margin-top:4px">タップで演出をスキップ</div>' +
       '<button class="btn-3d btn-gold modal-close" id="win-back">' + backLabel + '</button>';
     document.getElementById('win-back').addEventListener('click', onBack);
-    const prog = s => s.newLevel >= 50 ? 50 : s.newLevel + s.newExp / expNeed(s.newLevel);
-    const oldProg = s => s.oldLevel >= 50 ? 50 : s.oldLevel + s.oldExp / expNeed(s.oldLevel);
+    const prog = s => s.newLevel >= 50 ? 50 : s.newLevel + s.newExp / expNeedFor(s.newLevel, s.sp[3]);
+    const oldProg = s => s.oldLevel >= 50 ? 50 : s.oldLevel + s.oldExp / expNeedFor(s.oldLevel, s.sp[3]);
     const totalUp = snaps.reduce((a, s) => a + (s.newLevel - s.oldLevel), 0);
     const dur = Math.min(2800, 900 + totalUp * 500);
     let start = null, done = false;
@@ -2391,6 +2406,14 @@
       el.querySelector('.wm-lv').textContent = 'Lv.' + lv;
       el.querySelector('.exp-bar i').style.width = Math.round(frac * 100) + '%';
       el.querySelector('.wm-gain').textContent = gainShown;
+      const nx = el.querySelector('.wm-next');
+      if (nx){
+        if (lv >= 50) nx.textContent = 'レベルMAX';
+        else {
+          const need = expNeedFor(lv, s.sp[3]);
+          nx.textContent = '次のレベルまで あと ' + Math.max(0, need - Math.round(frac * need));
+        }
+      }
       if (lv > s.oldLevel){
         el.querySelector('.wm-up').style.display = '';
         if (!el.classList.contains('lvup')){ el.classList.add('lvup'); se('levelup'); }
@@ -2674,7 +2697,7 @@
       else if (r1 === 'A'){
         const rec = sRecipeFor(m1.speciesId, m2.speciesId);
         if (rec){ predict = '結果：' + speciesById(rec.result)[1] + '（Sランク）'; canFuse = true; }
-        else predict = 'この組み合わせではSランクは生まれません（レシピ一覧を見てね）';
+        else { predict = '結果：Sランクのどれか（ランダム）'; canFuse = true; }
       } else {
         predict = '結果：' + NEXT_RANK[r1] + 'ランクのどれか（ランダム）'; canFuse = true;
       }
@@ -2721,8 +2744,11 @@
     let childSp;
     if (rank === 'A'){
       const rec = sRecipeFor(m1.speciesId, m2.speciesId);
-      if (!rec) return;
-      childSp = speciesById(rec.result);
+      if (rec) childSp = speciesById(rec.result);
+      else {
+        const pool = SPECIES.filter(s => s[3] === 'S');
+        childSp = pool[Math.floor(Math.random() * pool.length)];
+      }
     } else if (rank === 'S'){
       const pool = SPECIES.filter(s => s[3] === 'Z');
       childSp = pool[Math.floor(Math.random() * pool.length)];
@@ -2775,97 +2801,144 @@
     ['trainAtk',600], ['trainDef',600], ['trainSpd',600], ['trainHp',600] ];
   if (!save.profile) save.profile = { comment: '', favorites: [] };
   if (!Array.isArray(save.profile.favorites)) save.profile.favorites = [];
-  function renderOthers(){
-    const root = document.getElementById('others-root');
-    const iconSp = speciesById(save.iconSpecies) || SPECIES[0];
-    root.innerHTML =
-      '<div class="gold-panel" style="padding:14px">' +
+  let othersSection = 'profile';
+  let profileEdit = false;
+  function profileHtml(iconSp){
+    const favs = (save.profile && save.profile.favorites) || [];
+    if (!profileEdit){
+      return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
         '<div style="display:flex;gap:12px;align-items:center">' +
           '<img src="assets/' + iconSp[0] + '.jpg" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid #ffd94d">' +
           '<div><div style="font-size:18px;font-weight:900">' + save.name + '</div>' +
           '<div style="font-size:12px;color:#cfe0ff">ID：' + save.playerId + '</div>' +
           '<div style="font-size:12px;color:#cfe0ff">所持モンスター ' + save.monsters.length + '体 / ステージクリア ' + save.clearedStages.length + '/' + STAGES.length + ' / フレンド ' + save.friends.length + '人</div></div>' +
         '</div>' +
-        '<div style="display:flex;gap:8px;margin-top:12px">' +
-          '<input id="prof-name" type="text" maxlength="12" value="' + save.name + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
-          '<button class="btn-3d btn-blue" id="prof-save" style="padding:8px 14px">名前変更</button>' +
-        '</div>' +
-        '<div class="box-count" style="margin-top:12px">アイコンにするモンスター（所持している中から）</div>' +
-        '<div class="party-pick">' + [...new Set(save.monsters.map(m => m.speciesId))].map(id => {
-          const sp = speciesById(id);
-          return '<div class="box-cell' + (save.iconSpecies === id ? ' picked' : '') + '" data-icon="' + id + '">' +
-            '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
-        }).join('') + '</div>' +
-        '<div style="display:flex;gap:8px;margin-top:14px">' +
-          '<input id="prof-comment" type="text" maxlength="40" placeholder="一言コメント" value="' + (save.profile.comment || '').replace(/"/g, '&quot;') + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
-          '<button class="btn-3d btn-blue" id="prof-comment-save" style="padding:8px 14px">コメント保存</button>' +
-        '</div>' +
-        '<div class="box-count" style="margin-top:12px">推しモンスター（3体まで・フレンドにも見えます）</div>' +
-        '<div class="party-pick">' + [...new Set(save.monsters.map(m => m.speciesId))].map(id => {
-          const sp = speciesById(id);
-          return '<div class="box-cell' + (save.profile.favorites.includes(id) ? ' picked' : '') + '" data-fav="' + id + '">' +
-            '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
-        }).join('') + '</div>' +
-      '</div>' +
-      '<div id="friends-root"></div>' +
-      '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
-        '<div style="font-weight:900;font-size:16px">合言葉</div>' +
-        '<div style="display:flex;gap:8px;margin-top:10px">' +
-          '<input id="pw-input" type="text" placeholder="合言葉を入力" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
-          '<button class="btn-3d btn-purple" id="pw-go" style="padding:8px 14px">送信</button>' +
-        '</div><div id="pw-msg"></div>' +
-      '</div>' +
-      '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
-        '<div style="font-weight:900;font-size:16px">アイテム</div>' +
-        '<div style="font-size:14px;line-height:2;margin-top:4px">' +
-          Object.keys(ITEM_NAMES).map(k => ITEM_NAMES[k] + '：' + (save.items[k] || 0) + '個').join('<br>') +
-        '</div>' +
-        '<div style="font-weight:900;font-size:14px;margin-top:12px">アイテムショップ（金貨で買える）</div>' +
-        '<div id="shop-msg"></div>' +
-        SHOP_ITEMS.map(([k, price]) =>
-          '<div class="item-row"><div class="item-info"><div>' + ITEM_NAMES[k] + '</div><small>所持 ' + (save.items[k] || 0) + '個</small></div>' +
-          '<button class="btn-3d btn-gold item-use" data-shop="' + k + '" data-price="' + price + '"' + (save.coins < price ? ' disabled' : '') + '>買う（' + price + '金貨）</button></div>').join('') +
-      '</div>' +
-      '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
-        '<div style="font-weight:900;font-size:16px">タイプ相性表</div>' +
-        '<div style="font-size:12px;color:#cfe0ff;margin-top:4px">攻撃が強い相手にはダメージ1.5倍、弱い相手には0.75倍</div>' +
-        '<div style="margin-top:8px">' + Object.keys(TYPE_CHART).map(t => {
-          const weak = Object.keys(TYPE_CHART).filter(u => TYPE_CHART[u].includes(t));
-          return '<div class="move-row" style="margin-top:6px"><b>' + t + '</b>タイプ<br>' +
-            '<span style="font-size:12px">強い相手：' + TYPE_CHART[t].join('・') + '</span><br>' +
-            '<span style="font-size:12px;color:#9fc2ff">弱い相手：' + (weak.length ? weak.join('・') : 'なし') + '</span></div>';
-        }).join('') + '</div>' +
+        (save.profile.comment ? '<div style="font-size:14px;margin-top:10px">💬 ' + save.profile.comment + '</div>' : '') +
+        (favs.length ? '<div class="box-count" style="margin-top:10px">推しモンスター</div>' +
+          '<div style="display:flex;gap:8px;margin-top:6px">' + favs.map(id =>
+            '<img src="assets/' + id + '.jpg" alt="" style="width:56px;height:56px;border-radius:10px;object-fit:cover;border:2px solid #7a4fd0">').join('') + '</div>' : '') +
+        '<button class="btn-3d btn-gold" id="prof-edit-btn" style="width:100%;margin-top:14px;padding:11px">プロフィールを編集</button>' +
       '</div>';
-    document.getElementById('prof-save').addEventListener('click', () => {
-      const v = document.getElementById('prof-name').value.trim();
-      if (v){ save.name = v; persist(); document.getElementById('player-name').textContent = v; renderOthers(); }
+    }
+    return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
+      '<div style="display:flex;gap:12px;align-items:center">' +
+        '<img src="assets/' + iconSp[0] + '.jpg" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid #ffd94d">' +
+        '<div style="font-size:16px;font-weight:900">プロフィール編集</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:12px">' +
+        '<input id="prof-name" type="text" maxlength="12" value="' + save.name + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
+        '<button class="btn-3d btn-blue" id="prof-save" style="padding:8px 14px">名前変更</button>' +
+      '</div>' +
+      '<div class="box-count" style="margin-top:12px">アイコンにするモンスター（所持している中から）</div>' +
+      '<div class="party-pick">' + [...new Set(save.monsters.map(m => m.speciesId))].map(id => {
+        const sp = speciesById(id);
+        return '<div class="box-cell' + (save.iconSpecies === id ? ' picked' : '') + '" data-icon="' + id + '">' +
+          '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
+      }).join('') + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:14px">' +
+        '<input id="prof-comment" type="text" maxlength="40" placeholder="一言コメント" value="' + (save.profile.comment || '').replace(/"/g, '&quot;') + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
+        '<button class="btn-3d btn-blue" id="prof-comment-save" style="padding:8px 14px">コメント保存</button>' +
+      '</div>' +
+      '<div class="box-count" style="margin-top:12px">推しモンスター（3体まで・フレンドにも見えます）</div>' +
+      '<div class="party-pick">' + [...new Set(save.monsters.map(m => m.speciesId))].map(id => {
+        const sp = speciesById(id);
+        return '<div class="box-cell' + (save.profile.favorites.includes(id) ? ' picked' : '') + '" data-fav="' + id + '">' +
+          '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
+      }).join('') + '</div>' +
+      '<button class="btn-3d btn-gold" id="prof-edit-done" style="width:100%;margin-top:14px;padding:11px">編集を終わる</button>' +
+    '</div>';
+  }
+  function itemsHtml(){
+    return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
+      '<div style="font-weight:900;font-size:16px">アイテム</div>' +
+      '<div style="font-size:14px;line-height:2;margin-top:4px">' +
+        Object.keys(ITEM_NAMES).map(k => ITEM_NAMES[k] + '：' + (save.items[k] || 0) + '個').join('<br>') +
+      '</div>' +
+      '<div style="font-weight:900;font-size:14px;margin-top:12px">アイテムショップ（金貨で買える）</div>' +
+      '<div id="shop-msg"></div>' +
+      SHOP_ITEMS.map(([k, price]) =>
+        '<div class="item-row"><div class="item-info"><div>' + ITEM_NAMES[k] + '</div><small>所持 ' + (save.items[k] || 0) + '個</small></div>' +
+        '<button class="btn-3d btn-gold item-use" data-shop="' + k + '" data-price="' + price + '"' + (save.coins < price ? ' disabled' : '') + '>買う（' + price + '金貨）</button></div>').join('') +
+    '</div>';
+  }
+  function chartHtml(){
+    return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
+      '<div style="font-weight:900;font-size:16px">タイプ相性表</div>' +
+      '<div style="font-size:12px;color:#cfe0ff;margin-top:4px">攻撃が強い相手にはダメージ1.5倍、弱い相手には0.75倍</div>' +
+      '<div style="margin-top:8px">' + Object.keys(TYPE_CHART).map(t => {
+        const weak = Object.keys(TYPE_CHART).filter(u => TYPE_CHART[u].includes(t));
+        return '<div class="move-row" style="margin-top:6px"><b>' + t + '</b>タイプ<br>' +
+          '<span style="font-size:12px">強い相手：' + TYPE_CHART[t].join('・') + '</span><br>' +
+          '<span style="font-size:12px;color:#9fc2ff">弱い相手：' + (weak.length ? weak.join('・') : 'なし') + '</span></div>';
+      }).join('') + '</div>' +
+    '</div>';
+  }
+  function renderOthers(){
+    const root = document.getElementById('others-root');
+    const iconSp = speciesById(save.iconSpecies) || SPECIES[0];
+    const menuBtn = (key, label) =>
+      '<button class="btn-3d ' + (othersSection === key ? 'btn-gold' : 'btn-blue') + '" data-osec="' + key + '" style="flex:1;min-width:30%;padding:12px 6px">' + label + '</button>';
+    root.innerHTML =
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        menuBtn('profile', '👤 プロフィール') +
+        '<button class="btn-3d btn-blue" id="osec-settings" style="flex:1;min-width:30%;padding:12px 6px">⚙ 設定</button>' +
+        '<button class="btn-3d btn-blue" id="osec-zukan" style="flex:1;min-width:30%;padding:12px 6px">📖 モンスター図鑑</button>' +
+        menuBtn('friends', '👥 フレンド') +
+        menuBtn('items', '🎒 アイテム') +
+        menuBtn('chart', '⚔ 相性表') +
+      '</div>' +
+      '<div id="osec-body"></div>';
+    const body = document.getElementById('osec-body');
+    if (othersSection === 'profile') body.innerHTML = profileHtml(iconSp);
+    else if (othersSection === 'friends') body.innerHTML = '<div id="friends-root"></div>';
+    else if (othersSection === 'items') body.innerHTML = itemsHtml();
+    else if (othersSection === 'chart') body.innerHTML = chartHtml();
+    root.querySelectorAll('[data-osec]').forEach(b => b.addEventListener('click', () => {
+      othersSection = b.dataset.osec; profileEdit = false; renderOthers();
+    }));
+    document.getElementById('osec-settings').addEventListener('click', openSettings);
+    document.getElementById('osec-zukan').addEventListener('click', () => {
+      zukanMode = true; showScreen('monsters'); renderBox();
     });
-    root.querySelectorAll('[data-icon]').forEach(c => c.addEventListener('click', () => {
-      save.iconSpecies = c.dataset.icon; persist();
-      document.getElementById('profile-icon').src = 'assets/' + save.iconSpecies + '.jpg';
-      renderOthers();
-    }));
-    document.getElementById('prof-comment-save').addEventListener('click', () => {
-      save.profile.comment = document.getElementById('prof-comment').value.trim();
-      persist(); renderOthers();
-    });
-    root.querySelectorAll('[data-fav]').forEach(c => c.addEventListener('click', () => {
-      const id = c.dataset.fav;
-      const i = save.profile.favorites.indexOf(id);
-      if (i >= 0) save.profile.favorites.splice(i, 1);
-      else if (save.profile.favorites.length < 3) save.profile.favorites.push(id);
-      else return;
-      persist(); renderOthers();
-    }));
-    document.getElementById('pw-go').addEventListener('click', usePassword);
-    root.querySelectorAll('[data-shop]').forEach(b => b.addEventListener('click', () => {
-      const price = Number(b.dataset.price);
-      if (save.coins < price) return;
-      save.coins -= price;
-      save.items[b.dataset.shop] = (save.items[b.dataset.shop] || 0) + 1;
-      persist(); refreshHeader(); renderOthers();
-    }));
-    renderFriends();
+    if (othersSection === 'profile'){
+      const eb = document.getElementById('prof-edit-btn');
+      if (eb) eb.addEventListener('click', () => { profileEdit = true; renderOthers(); });
+      const dn = document.getElementById('prof-edit-done');
+      if (dn) dn.addEventListener('click', () => { profileEdit = false; renderOthers(); });
+      const ps = document.getElementById('prof-save');
+      if (ps) ps.addEventListener('click', () => {
+        const v = document.getElementById('prof-name').value.trim();
+        if (v){ save.name = v; persist(); document.getElementById('player-name').textContent = v; renderOthers(); }
+      });
+      root.querySelectorAll('[data-icon]').forEach(c => c.addEventListener('click', () => {
+        save.iconSpecies = c.dataset.icon; persist();
+        document.getElementById('profile-icon').src = 'assets/' + save.iconSpecies + '.jpg';
+        renderOthers();
+      }));
+      const cs = document.getElementById('prof-comment-save');
+      if (cs) cs.addEventListener('click', () => {
+        save.profile.comment = document.getElementById('prof-comment').value.trim();
+        persist(); renderOthers();
+      });
+      root.querySelectorAll('[data-fav]').forEach(c => c.addEventListener('click', () => {
+        const id = c.dataset.fav;
+        const i = save.profile.favorites.indexOf(id);
+        if (i >= 0) save.profile.favorites.splice(i, 1);
+        else if (save.profile.favorites.length < 3) save.profile.favorites.push(id);
+        else return;
+        persist(); renderOthers();
+      }));
+    }
+    if (othersSection === 'items'){
+      root.querySelectorAll('[data-shop]').forEach(b => b.addEventListener('click', () => {
+        const price = Number(b.dataset.price);
+        if (save.coins < price) return;
+        save.coins -= price;
+        save.items[b.dataset.shop] = (save.items[b.dataset.shop] || 0) + 1;
+        persist(); refreshHeader(); renderOthers();
+      }));
+    }
+    if (othersSection === 'friends') renderFriends();
   }
   // 設定画面のログインボタンの表示をログイン状態に合わせる
   function refreshLoginBtn(){

@@ -686,7 +686,7 @@ const FIREBASE_CONFIG = {
       const m = save.monsters.find(x => x.uid === uid);
       if (!m) continue;
       m.exp += expGain; m.affection = Math.min(100, (m.affection || 0) + 2);
-      while (m.level < 50 && m.exp >= expNeed(m.level)){ m.exp -= expNeed(m.level); m.level++; }
+      while (m.level < 50 && m.exp >= expNeedFor(m.level, speciesById(m.speciesId)[3])){ m.exp -= expNeedFor(m.level, speciesById(m.speciesId)[3]); m.level++; }
     }
     persist();
     if (O.uploadSave) O.uploadSave();
