@@ -52,26 +52,38 @@
   #app { overflow:hidden; }
   input, select, textarea { font-size:16px !important; }
   #app > header, #app > main, #app > nav { position:relative; z-index:1; }
-  #app[data-theme="blue"] { background:radial-gradient(ellipse at 85% -10%, rgba(40,140,255,.32), transparent 55%),
-      radial-gradient(ellipse at -10% 30%, rgba(0,200,255,.20), transparent 50%),
-      radial-gradient(ellipse at 50% 115%, rgba(0,120,255,.18), transparent 55%),
-      radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px),
-      linear-gradient(180deg,#0a2a5e 0%,#081a3d 50%,#040a1c 100%); background-size:auto,auto,auto,26px 26px,auto; }
-  #app[data-theme="red"] { background:radial-gradient(ellipse at 85% -10%, rgba(255,80,60,.30), transparent 55%),
-      radial-gradient(ellipse at -10% 30%, rgba(255,140,0,.20), transparent 50%),
-      radial-gradient(ellipse at 50% 115%, rgba(255,60,90,.16), transparent 55%),
-      radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px),
-      linear-gradient(180deg,#4a0f1e 0%,#2d0817 50%,#14040c 100%); background-size:auto,auto,auto,26px 26px,auto; }
-  #app[data-theme="green"] { background:radial-gradient(ellipse at 85% -10%, rgba(60,255,150,.26), transparent 55%),
-      radial-gradient(ellipse at -10% 30%, rgba(160,255,80,.18), transparent 50%),
-      radial-gradient(ellipse at 50% 115%, rgba(0,200,160,.16), transparent 55%),
-      radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px),
-      linear-gradient(180deg,#0d3d24 0%,#082a19 50%,#03130b 100%); background-size:auto,auto,auto,26px 26px,auto; }
-  #app[data-theme="pink"] { background:radial-gradient(ellipse at 85% -10%, rgba(255,110,200,.30), transparent 55%),
-      radial-gradient(ellipse at -10% 30%, rgba(255,170,220,.20), transparent 50%),
-      radial-gradient(ellipse at 50% 115%, rgba(190,110,255,.18), transparent 55%),
-      radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px),
-      linear-gradient(180deg,#47123a 0%,#2b0a26 50%,#12040f 100%); background-size:auto,auto,auto,26px 26px,auto; }
+  #app[data-theme="blue"] { background:radial-gradient(ellipse at 85% -10%, rgba(40,140,255,.40), transparent 55%),
+      radial-gradient(ellipse at -10% 30%, rgba(0,200,255,.26), transparent 50%),
+      radial-gradient(ellipse at 50% 115%, rgba(0,120,255,.22), transparent 55%),
+      radial-gradient(rgba(255,255,255,.55) 1px, transparent 1.6px),
+      radial-gradient(rgba(160,220,255,.45) 1px, transparent 1.6px),
+      linear-gradient(180deg, rgba(8,26,80,.52), rgba(3,8,30,.68)),
+      url('assets/app-bg.jpg') center/cover no-repeat; background-size:auto,auto,auto,90px 90px,150px 150px,auto,cover;
+    border-left-color:rgba(70,150,255,.55); border-right-color:rgba(70,150,255,.55); }
+  #app[data-theme="red"] { background:radial-gradient(ellipse at 85% -10%, rgba(255,80,60,.38), transparent 55%),
+      radial-gradient(ellipse at -10% 30%, rgba(255,140,0,.26), transparent 50%),
+      radial-gradient(ellipse at 50% 115%, rgba(255,60,90,.22), transparent 55%),
+      radial-gradient(rgba(255,255,255,.5) 1px, transparent 1.6px),
+      radial-gradient(rgba(255,190,120,.45) 1px, transparent 1.6px),
+      linear-gradient(180deg, rgba(90,14,10,.50), rgba(30,4,10,.68)),
+      url('assets/app-bg.jpg') center/cover no-repeat; background-size:auto,auto,auto,90px 90px,150px 150px,auto,cover;
+    border-left-color:rgba(255,90,70,.55); border-right-color:rgba(255,90,70,.55); }
+  #app[data-theme="green"] { background:radial-gradient(ellipse at 85% -10%, rgba(60,255,150,.34), transparent 55%),
+      radial-gradient(ellipse at -10% 30%, rgba(160,255,80,.24), transparent 50%),
+      radial-gradient(ellipse at 50% 115%, rgba(0,200,160,.22), transparent 55%),
+      radial-gradient(rgba(255,255,255,.5) 1px, transparent 1.6px),
+      radial-gradient(rgba(170,255,200,.45) 1px, transparent 1.6px),
+      linear-gradient(180deg, rgba(6,70,34,.50), rgba(2,24,12,.68)),
+      url('assets/app-bg.jpg') center/cover no-repeat; background-size:auto,auto,auto,90px 90px,150px 150px,auto,cover;
+    border-left-color:rgba(70,230,140,.55); border-right-color:rgba(70,230,140,.55); }
+  #app[data-theme="pink"] { background:radial-gradient(ellipse at 85% -10%, rgba(255,110,200,.38), transparent 55%),
+      radial-gradient(ellipse at -10% 30%, rgba(255,170,220,.26), transparent 50%),
+      radial-gradient(ellipse at 50% 115%, rgba(190,110,255,.24), transparent 55%),
+      radial-gradient(rgba(255,255,255,.55) 1px, transparent 1.6px),
+      radial-gradient(rgba(255,180,225,.5) 1px, transparent 1.6px),
+      linear-gradient(180deg, rgba(96,16,70,.50), rgba(34,5,28,.68)),
+      url('assets/app-bg.jpg') center/cover no-repeat; background-size:auto,auto,auto,90px 90px,150px 150px,auto,cover;
+    border-left-color:rgba(255,130,210,.55); border-right-color:rgba(255,130,210,.55); }
   .fav-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
   .tower-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:10px; }
   .tower-cell { padding:8px 4px; text-align:center; cursor:pointer; }
@@ -1411,12 +1423,16 @@
         : '') +
       '<button class="btn-3d btn-blue modal-close" id="detail-close">閉じる</button>';
     document.getElementById('detail-bg').classList.add('open');
+    document.getElementById('detail-modal').insertAdjacentHTML('afterbegin', '<button class="btn-3d btn-blue" id="detail-back" style="width:100%;margin-bottom:10px">← もどる</button>');
+    document.getElementById('detail-back').addEventListener('click', closeDetail);
     document.getElementById('detail-close').addEventListener('click', closeDetail);
     const mcBtn = document.getElementById('move-custom-btn');
     if (mcBtn) mcBtn.addEventListener('click', () => { learnMode = 'coin'; renderLearnArea(); });
     document.getElementById('lock-btn').addEventListener('click', () => {
       m.locked = !m.locked; persist(); openDetail(detailUid);
     });
+    document.getElementById('detail-modal').insertAdjacentHTML('afterbegin', '<button class="btn-3d btn-blue" id="detail-back" style="width:100%;margin-bottom:10px">← もどる</button>');
+    document.getElementById('detail-back').addEventListener('click', closeDetail);
     document.getElementById('nick-btn').addEventListener('click', () => {
       const area = document.getElementById('nick-area');
       area.innerHTML = '<div style="display:flex;gap:8px;margin:6px 0">' +
@@ -1768,6 +1784,8 @@
     }
     document.getElementById('detail-modal').innerHTML = html;
     document.getElementById('detail-bg').classList.add('open');
+    document.getElementById('detail-modal').insertAdjacentHTML('afterbegin', '<button class="btn-3d btn-blue" id="detail-back" style="width:100%;margin-bottom:10px">← もどる</button>');
+    document.getElementById('detail-back').addEventListener('click', closeDetail);
     document.getElementById('detail-close').addEventListener('click', closeDetail);
   }
   function closeDetail(){
@@ -3536,15 +3554,20 @@
       (save.monsters.some(m => m.level >= fuseNeedLv(speciesById(m.speciesId)[3])) ? '' :
         '<div class="detail-msg" style="margin-top:8px">まだ合成できるモンスターがいません。ステージバトルで勝つか、モンスター詳細の「経験値の書」で育てると合成できるようになります。</div>') +
       '<div style="margin-top:8px"><select id="fuse-sort">' + SORT_OPTIONS_HTML + '</select></div>' +
-      '<div class="party-pick">' + sortMonsterList(save.monsters.filter(m => !m.locked && !fusePick.includes(m.uid) && m.level >= fuseNeedLv(speciesById(m.speciesId)[3])), fuseSort).map(m => {
+      '<div class="party-pick">' + sortMonsterList(save.monsters.filter(m => !fusePick.includes(m.uid)), fuseSort).map(m => {
         const sp = speciesById(m.speciesId);
-        return '<div class="box-cell" data-fuse="' + m.uid + '"><img src="assets/' + sp[0] + '.jpg" alt="">' +
+        const need = fuseNeedLv(sp[3]);
+        const okF = !m.locked && m.level >= need;
+        const reason = m.locked ? 'ロック中' : 'Lv.' + need + 'から';
+        return '<div class="box-cell" data-fuse="' + m.uid + '" data-fuse-ok="' + (okF ? '1' : '') + '" data-fuse-reason="' + reason + '"' + (okF ? '' : ' style="opacity:.5"') + '><img src="assets/' + sp[0] + '.jpg" alt="">' +
           '<span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span>' +
-          '<span class="box-lv">Lv.' + m.level + '</span></div>';
+          '<span class="box-lv">Lv.' + m.level + '</span>' +
+          (okF ? '' : '<span class="box-lv" style="top:0;bottom:auto;background:rgba(140,20,20,.88)">' + reason + '</span>') + '</div>';
       }).join('') + '</div>' +
       '<button class="btn-3d btn-blue modal-close" id="recipe-btn">配合表（Sランクのレシピ一覧）</button>' +
       '<div id="recipe-list" style="display:none"></div>';
     root.querySelectorAll('[data-fuse]').forEach(c => c.addEventListener('click', () => {
+      if (!c.dataset.fuseOk){ showToast('そのモンスターはまだ合成できません（' + c.dataset.fuseReason + '）'); return; }
       if (fusePick.length < 2){ fusePick.push(Number(c.dataset.fuse)); renderFusion(); }
     }));
     root.querySelectorAll('[data-unpick]').forEach(c => c.addEventListener('click', () => {
@@ -3627,6 +3650,11 @@
     'でんせつのたから': { coins: 100000000, items: { expS: 100000000, expM: 100000000, expL: 100000000, trainAtk: 100000000, trainDef: 100000000, trainSpd: 100000000, trainHp: 100000000, textbook: 100000000 }, label: '全ての書を1億個ずつと1億金貨' },
     'つきのしんわ': { monster: 'takahashisan', label: '高橋さん（全能力999999）' },
     'れおくん': { monster: 'reokun', plain: true, label: 'レオくん' },
+    '気持ちモチモチ': { coins: 100, items: { expS: 10, expM: 10, expL: 10 }, label: '100金貨と経験値の書（小・中・大）10個ずつ' },
+    'マサイの国の戦士たち': { coins: 100, items: { expS: 10, expM: 10, expL: 10 }, label: '100金貨と経験値の書（小・中・大）10個ずつ' },
+    'いい男の見せどころ': { coins: 100, items: { expS: 10, expM: 10, expL: 10 }, label: '100金貨と経験値の書（小・中・大）10個ずつ' },
+    'ぷちょへんざ': { coins: 100, items: { expS: 10, expM: 10, expL: 10 }, label: '100金貨と経験値の書（小・中・大）10個ずつ' },
+    'テキーラ': { coins: 100, items: { expS: 10, expM: 10, expL: 10 }, label: '100金貨と経験値の書（小・中・大）10個ずつ' },
     '172ba': { coins: 100, label: '100金貨' },
     'ムーンウォーク': { coins: 100, label: '100金貨' }
   };
@@ -4171,7 +4199,8 @@
     } catch(e) { console.warn('friend request failed', e); return show('申請を送れませんでした', true); }
   }
   function usePassword(inputId, msgId){
-    const v = document.getElementById(inputId || 'pw-input').value.trim();
+    const rawV = document.getElementById(inputId || 'pw-input').value.trim();
+    const v = PASSWORDS[rawV] ? rawV : (PASSWORDS[rawV.toLowerCase()] ? rawV.toLowerCase() : rawV);
     const msg = document.getElementById(msgId || 'pw-msg');
     const show = (t, err) => msg.innerHTML = '<div class="detail-msg' + (err ? ' err' : '') + '" style="margin-top:8px">' + t + '</div>';
     const pw = PASSWORDS[v];
