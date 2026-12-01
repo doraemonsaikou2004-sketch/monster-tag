@@ -194,7 +194,13 @@ const FIREBASE_CONFIG = {
   function oStageMult(f, key){
     if (!f.stages) return 1;
     const s = Math.max(-3, Math.min(3, f.stages[key] || 0));
-    return s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
+    return Math.pow(1.3, s);
+  }
+  function oEffSpd(f){ return f.spd * oStageMult(f, 'spd') * (f.status === 'まひ' ? .5 : 1); }
+  function oDodge(att, def){
+    const a = oEffSpd(att), d = oEffSpd(def);
+    if (d <= a) return 0;
+    return Math.min(0.25, (d / a - 1) * 0.35);
   }
   function oDamage(att, def, power, mType){
     const mt = mType || att.type;
@@ -247,7 +253,7 @@ const FIREBASE_CONFIG = {
       const key = mv.stat, before = tgt.stages[key] || 0;
       tgt.stages[key] = Math.max(-3, Math.min(3, before + (mv.dir === 'up' ? (mv.amount || 1) : -(mv.amount || 1))));
       const label = key === 'atk' ? '攻撃' : key === 'def' ? '防御' : '素早さ';
-      log.push(att.name + 'の' + mv.name + '！ ' + tgt.name + 'の' + label + (tgt.stages[key] === before ? 'はもう変わらない' : mv.dir === 'up' ? 'が上がった！' : 'が下がった！'));
+      log.push(att.name + 'の' + mv.name + '！ ' + tgt.name + 'の' + label + (tgt.stages[key] === before ? 'はもう変わらない' : (mv.amount || 1) >= 2 ? (mv.dir === 'up' ? 'が大きく上がった！' : 'が大きく下がった！') : (mv.dir === 'up' ? 'が少し上がった！' : 'が少し下がった！')));
       att.gauge = Math.min(100, att.gauge + 10);
       return;
     }
@@ -262,6 +268,12 @@ const FIREBASE_CONFIG = {
     }
     if (def.flags && def.flags.evade && Math.random() < 0.1){
       log.push(att.name + 'の' + mv.name + '！ しかし' + def.name + 'は攻撃をかわした！');
+      att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 30 : 20));
+      return;
+    }
+    const odk = oDodge(att, def);
+    if (odk > 0 && Math.random() < odk){
+      log.push(att.name + 'の' + mv.name + '！ しかし' + def.name + 'は素早くかわした！');
       att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 30 : 20));
       return;
     }
@@ -282,7 +294,7 @@ const FIREBASE_CONFIG = {
         const key = mv.rider.stat, before = rt.stages[key] || 0;
         rt.stages[key] = Math.max(-3, Math.min(3, before + (mv.rider.dir === 'up' ? 1 : -1)));
         const label = key === 'atk' ? '攻撃' : key === 'def' ? '防御' : '素早さ';
-        if (rt.stages[key] !== before) log.push(rt.name + 'の' + label + (mv.rider.dir === 'up' ? 'が上がった！' : 'が下がった！'));
+        if (rt.stages[key] !== before) log.push(rt.name + 'の' + label + (mv.rider.dir === 'up' ? 'が少し上がった！' : 'が少し下がった！'));
       }
     }
     if (def.hp <= 0){ def.hp = 0; def.fainted = true; log.push(def.name + 'は倒れた！'); }

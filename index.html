@@ -667,6 +667,9 @@
   .pd-banner { clip-path:polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
     filter:drop-shadow(0 0 10px rgba(120,110,255,.4)); }
   .monster-card, .gacha-cell { clip-path:polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px); }
+
+  .dmg-num.effect-num { font-size:19px; left:0; right:0; top:0; text-align:center; white-space:nowrap;
+    text-shadow:0 0 8px rgba(80,60,200,.95), 0 2px 0 rgba(10,5,40,.85); animation:dmgpop 1.35s ease forwards; }
 </style>
 </head>
 <body>
@@ -2251,7 +2254,8 @@
     const nv = Math.max(-3, Math.min(3, cur + (dir === 'up' ? 1 : -1)));
     if (nv === cur){ if (logArr) logArr.push(userName + '！ しかし' + (tgt.dname || tgt.sp[1]) + 'の' + STAT_JP[stat] + 'はもう変わらない！'); return; }
     tgt.stages[stat] = nv;
-    if (logArr) logArr.push((tgt.dname || tgt.sp[1]) + 'の' + STAT_JP[stat] + 'が' + (dir === 'up' ? '上がった！' : '下がった！'));
+    if (logArr) logArr.push((tgt.dname || tgt.sp[1]) + 'の' + STAT_JP[stat] + 'が' + (dir === 'up' ? '少し上がった！' : '少し下がった！'));
+    fxEffectPop(tgt, STAT_JP[stat] + (dir === 'up' ? 'が少し上がった！' : 'が少し下がった！'), dir === 'up' ? '#ffd54f' : '#90caf9');
   }
   function moveSpecByName(sp, name){
     const pm = poolMove(name);
@@ -2553,8 +2557,24 @@
     document.getElementById('ba-run').addEventListener('click', () => { B = null; renderBattleMenu(); });
   }
   function stageMult(f, key){
-    const s = (f.stages && f.stages[key]) || 0;
-    return s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
+    const s = Math.max(-3, Math.min(3, (f.stages && f.stages[key]) || 0));
+    return Math.pow(1.3, s);
+  }
+  function effSpd(f){ return f.spd * stageMult(f, 'spd') * (f.status === 'まひ' ? 0.5 : 1); }
+  function dodgeChance(att, def){
+    const a = effSpd(att), d = effSpd(def);
+    if (d <= a) return 0;
+    return Math.min(0.25, (d / a - 1) * 0.35);
+  }
+  function fxEffectPop(f, text, color){
+    const el = document.getElementById(f.side === 'enemy' ? 'bf-enemy' : 'bf-mine');
+    if (!el) return;
+    const pop = document.createElement('div');
+    pop.className = 'dmg-num effect-num';
+    pop.style.color = color || '#fff';
+    pop.textContent = text;
+    el.appendChild(pop);
+    setTimeout(() => pop.remove(), 1350);
   }
   function calcDamage(att, def, mv){
     const mType = mv.type || att.sp[2];
@@ -2617,7 +2637,8 @@
       if (nv === cur) B.log.push(att.sp[1] + 'の' + mv.name + '！ しかし' + statName + 'はもう変わらない！');
       else {
         tgt.stages[mv.stat] = nv;
-        B.log.push(att.sp[1] + 'の' + mv.name + '！ ' + tgt.sp[1] + 'の' + statName + 'が' + (amt >= 2 ? (mv.dir === 'up' ? '大きく上がった！' : '大きく下がった！') : (mv.dir === 'up' ? '上がった！' : '下がった！')));
+        B.log.push(att.sp[1] + 'の' + mv.name + '！ ' + tgt.sp[1] + 'の' + statName + 'が' + (amt >= 2 ? (mv.dir === 'up' ? '大きく上がった！' : '大きく下がった！') : (mv.dir === 'up' ? '少し上がった！' : '少し下がった！')));
+        fxEffectPop(tgt, statName + (amt >= 2 ? (mv.dir === 'up' ? 'が大きく上がった！' : 'が大きく下がった！') : (mv.dir === 'up' ? 'が少し上がった！' : 'が少し下がった！')), mv.dir === 'up' ? '#ffd54f' : '#90caf9');
       }
       att.gauge = Math.min(100, att.gauge + 10);
       return;
@@ -2627,6 +2648,7 @@
         def.status = mv.status;
         def.statusTurns = mv.status === 'こんらん' ? 3 : (mv.status === 'のろい' || mv.status === 'やどりぎ') ? 4 : 2;
         B.log.push(att.sp[1] + 'の' + mv.name + '！ ' + def.sp[1] + 'は' + mv.status + 'になった！');
+        fxEffectPop(def, mv.status + '！', '#ce93d8');
       } else {
         B.log.push(att.sp[1] + 'の' + mv.name + '！ しかし効かなかった…');
       }
@@ -2635,6 +2657,14 @@
     }
     if (def.flags && def.flags.evade && Math.random() < 0.1){
       B.log.push(att.sp[1] + 'の' + mv.name + '！ しかし' + def.sp[1] + 'は攻撃をかわした！');
+      fxEffectPop(def, 'かわした！', '#a5d6a7');
+      att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 30 : 20));
+      return;
+    }
+    const dk = dodgeChance(att, def);
+    if (dk > 0 && Math.random() < dk){
+      B.log.push(att.sp[1] + 'の' + mv.name + '！ しかし' + def.sp[1] + 'は素早くかわした！');
+      fxEffectPop(def, 'かわした！', '#a5d6a7');
       att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 30 : 20));
       return;
     }
@@ -2655,6 +2685,7 @@
       def.status = mv.status;
       def.statusTurns = mv.status === 'こんらん' ? 3 : (mv.status === 'のろい' || mv.status === 'やどりぎ') ? 4 : 2;
       B.log.push(def.sp[1] + 'は' + mv.status + 'になった！');
+      fxEffectPop(def, mv.status + '！', '#ce93d8');
     }
     if (mv.rider){
       const rt = mv.rider.target === 'self' ? att : def;
@@ -2681,7 +2712,7 @@
         if (def.flags.contactPoison && Math.random() < 0.25) cs = 'どく';
         else if (def.flags.contactBurn && Math.random() < 0.25) cs = 'やけど';
         else if (def.flags.contactSpore && Math.random() < 0.2) cs = 'ねむり';
-        if (cs){ att.status = cs; att.statusTurns = 2; B.log.push(att.sp[1] + 'は' + cs + 'になった！'); }
+        if (cs){ att.status = cs; att.statusTurns = 2; B.log.push(att.sp[1] + 'は' + cs + 'になった！'); fxEffectPop(att, cs + '！', '#ce93d8'); }
       }
     }
     fxAttack(att, def, dmg, ppIdx === 'special', mult, crit);
@@ -2707,8 +2738,8 @@
     if (actions) actions.innerHTML = '';
     const me = B.mine[B.myIdx], en = B.enemy[B.enIdx];
     B.log = [];
-    const mySpd = me.spd * (me.status === 'まひ' ? 0.5 : 1);
-    const enSpd = en.spd * (en.status === 'まひ' ? 0.5 : 1);
+    const mySpd = effSpd(me);
+    const enSpd = effSpd(en);
     const myMove = () => {
       if (me.fainted) return;
       if (sel === 'special'){ me.gauge = 0; doAttack(me, en, me.special, 'special'); }
@@ -2961,7 +2992,7 @@
   let V = null;
   let vSort = 'level';
   function startVersus(){
-    V = { phase:'pick1', pick:[], team1:null, team2:null, i1:0, i2:0, turn:1, log:[] };
+    V = { phase:'pick1', pick:[], team1:null, team2:null, i1:0, i2:0, turn:1, log:[], acted:{ 1:false, 2:false } };
     renderVPick(1);
   }
   function renderVPick(player){
@@ -3005,7 +3036,7 @@
         document.getElementById('vhand').addEventListener('click', () => renderVPick(2));
       } else {
         V.team2 = team;
-        V.phase = 'fight'; V.log = ['対戦開始！ プレイヤー1のターン'];
+        V.phase = 'fight'; V.turn = vFasterTurn(); V.log = ['対戦開始！ プレイヤー' + V.turn + 'のターン（素早さで先攻）'];
         renderVFight();
       }
     });
@@ -3040,6 +3071,17 @@
       b.addEventListener('click', () => vAct(Number(b.dataset.vmove))));
     document.getElementById('v-special').addEventListener('click', () => vAct('special'));
     document.getElementById('v-switch').addEventListener('click', renderVSwitch);
+  }
+  function vFasterTurn(){
+    const a = vActive(1), b = vActive(2);
+    if (!a || !b) return 1;
+    return effSpd(a) >= effSpd(b) ? 1 : 2;
+  }
+  function vPassTurn(){
+    const other = V.turn === 1 ? 2 : 1;
+    V.acted[V.turn] = true;
+    if (!V.acted[other]) V.turn = other;
+    else { V.acted = { 1:false, 2:false }; V.turn = vFasterTurn(); }
   }
   function vDoAttack(att, def, mv, ppIdx){
     const oldB = B;
@@ -3095,7 +3137,7 @@
       if (team.some(f => !f.fainted)){ renderVSwitchFor(V.turn); return; }
       vWin(V.turn === 1 ? 2 : 1); return;
     }
-    V.turn = V.turn === 1 ? 2 : 1;
+    vPassTurn();
     renderVFight();
   }
   function renderVSwitch(){
@@ -3110,7 +3152,7 @@
     box.querySelectorAll('[data-vsw]').forEach(b => b.addEventListener('click', () => {
       if (player === 1) V.i1 = Number(b.dataset.vsw); else V.i2 = Number(b.dataset.vsw);
       V.log = ['プレイヤー' + player + 'は' + vActive(player).sp[1] + 'に交代！'];
-      V.turn = player === 1 ? 2 : 1;
+      V.turn = player; vPassTurn();
       renderVFight();
     }));
     document.getElementById('vsw-back').addEventListener('click', renderVFight);
@@ -3124,7 +3166,7 @@
     document.querySelectorAll('[data-vnext]').forEach(c => c.addEventListener('click', () => {
       if (player === 1) V.i1 = Number(c.dataset.vnext); else V.i2 = Number(c.dataset.vnext);
       V.log = ['プレイヤー' + player + 'は' + vActive(player).sp[1] + 'をくりだした！'];
-      V.turn = player === 1 ? 2 : 1;
+      V.acted = { 1:false, 2:false }; V.turn = vFasterTurn();
       renderVFight();
     }));
   }
@@ -3410,7 +3452,7 @@
     ['type', 'タイプ相性', 'タイプは火・水・草・電気・氷・岩の6つ。技のタイプが相手に強いとダメージ1.5倍、弱いと0.75倍になります。詳しくは「相性表」ボタンを見てね。'],
     ['stab', 'タイプ一致', '技のタイプと自分のタイプが同じだと、威力が1.2倍になります（「タイプ一致！」と表示されます）。必殺技にも適用されます。'],
     ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」を使うと新しい技を覚えられます。技には、自分の攻撃を大きく上げるバフ技や、相手の能力を大きく下げるデバフ技もあります。'],
-    ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：2ターン動けません。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下します。'],
+    ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：2ターン動けません。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下し、1段階ごとに1.3倍ずつ変わります。<br>素早さが高い方が先に攻撃します。素早さが相手より高いと、差が大きいほど攻撃をかわしやすくなります（最大25%）。'],
     ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
     ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれます。「配合表」ボタンで特定の組み合わせも確認できます。合成でしか生まれない「合成限定」モンスターもいます。'],
     ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.09%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
