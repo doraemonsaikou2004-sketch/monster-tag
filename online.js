@@ -651,11 +651,36 @@ const FIREBASE_CONFIG = {
       (d.mode === 'boss' ? '<button class="btn-3d btn-purple" data-oact="heal">回復アイテム（' + (save.items.heal || 0) + '）</button>' +
       '<button class="btn-3d btn-red" data-oact="revive">蘇生アイテム（' + (save.items.revive || 0) + '）</button>' +
       '<button class="btn-3d btn-green" data-oact="pp">PP回復アイテム（' + (save.items.pp || 0) + '）</button>' : '') +
+      (d.mode === 'versus' ? (() => {
+        const team = myRole === 'host' ? d.teamH : d.teamG;
+        const idx = myRole === 'host' ? d.iH : d.iG;
+        return team.map((m, i) => [m, i]).filter(([, i]) => i !== idx && !team[i].fainted)
+          .map(([m, i]) => '<button class="btn-3d btn-purple" data-oswitch="' + i + '">' + m.name + 'と交代<br><small>HP ' + Math.max(0, m.hp) + '/' + m.maxHp + '</small></button>').join('');
+      })() : '') +
       '</div>';
   }
   function bindActions(d){
     const exitBtn = document.getElementById('o-exit');
     if (exitBtn) exitBtn.addEventListener('click', exitToMenu);
+    const quitBtn = document.getElementById('o-quit');
+    if (quitBtn) quitBtn.addEventListener('click', async () => {
+      try {
+        if (roomCache && roomCache.status === 'fighting'){
+          if (roomCache.mode === 'versus') await roomRef.update({ status:'done', winner: myRole === 'host' ? 'guest' : 'host' });
+          else if (myRole === 'host') await roomRef.update({ status:'done', winner:'boss' });
+          else {
+            const key = myRole === 'guest2' ? 'pG2' : 'pG';
+            const P = roomCache[key];
+            if (P){ const team = P.team.map(f => Object.assign({}, f)); team[P.idx].fainted = true; team[P.idx].hp = 0; const upd = {}; upd[key + '.team'] = team; await roomRef.update(upd); }
+          }
+        }
+      } catch(e) {}
+      exitToMenu();
+    });
+    root().querySelectorAll('[data-oswitch]').forEach(b => b.addEventListener('click', async () => {
+      const upd = {}; upd['actions.' + myRole] = { type:'switch', idx: Number(b.dataset.oswitch) };
+      await roomRef.update(upd);
+    }));
     root().querySelectorAll('[data-otarget]').forEach(b => b.addEventListener('click', async () => {
       if (b.dataset.otarget === 'back'){ pendingAct = null; renderRoom(d); return; }
       const act = Object.assign({}, pendingAct, { target: Number(b.dataset.otarget) });
@@ -688,7 +713,8 @@ const FIREBASE_CONFIG = {
       '<div class="fighter enemy"><img src="assets/' + foe.speciesId + '.jpg" alt=""></div>' +
       '<div class="fighter mine"><img src="assets/' + me.speciesId + '.jpg" alt=""></div></div>' +
       '<div class="battle-log">' + (d.log || []).slice(-12).join('<br>') + '</div>' +
-      '<div id="o-actions">' + actionButtons(d, me) + '</div>';
+      '<div id="o-actions">' + actionButtons(d, me) + '</div>' +
+      (d.status === 'fighting' ? '<button class="btn-3d btn-red modal-close" id="o-quit" style="margin-top:8px">やめる（もどる）</button>' : '');
     bindActions(d);
     const blv = root().querySelector('.battle-log');
     if (blv) blv.scrollTop = blv.scrollHeight;
@@ -708,7 +734,8 @@ const FIREBASE_CONFIG = {
         '<div style="flex:1">' + hpPanelO(e, 'enemy', 'お供') + '<img src="assets/' + e.speciesId + '.jpg" alt="" style="width:100%;height:84px;object-fit:cover;border-radius:10px;margin-top:4px"></div>').join('') + '</div>' : '') +
       allies +
       '<div class="battle-log">' + (d.log || []).slice(-12).join('<br>') + '</div>' +
-      '<div id="o-actions">' + actionButtons(d, me) + '</div>';
+      '<div id="o-actions">' + actionButtons(d, me) + '</div>' +
+      (d.status === 'fighting' ? '<button class="btn-3d btn-red modal-close" id="o-quit" style="margin-top:8px">やめる（もどる）</button>' : '');
     bindActions(d);
     const bl = root().querySelector('.battle-log');
     if (bl) bl.scrollTop = bl.scrollHeight;
@@ -751,11 +778,15 @@ const FIREBASE_CONFIG = {
     }
   }
   function resolveVersus(d, log){
-    const H = d.teamH[d.iH], G = d.teamG[d.iG];
+    let H = d.teamH[d.iH], G = d.teamG[d.iG];
+    let hSwitched = false, gSwitched = false;
+    if (d.actions.host && d.actions.host.type === 'switch'){ d.iH = d.actions.host.idx; hSwitched = true; H = d.teamH[d.iH]; log.push(d.host.name + 'は' + H.name + 'に交代した！'); }
+    if (d.actions.guest && d.actions.guest.type === 'switch'){ d.iG = d.actions.guest.idx; gSwitched = true; G = d.teamG[d.iG]; log.push(d.guest.name + 'は' + G.name + 'に交代した！'); }
     const spdOf = f => f.spd * O.oStageMult(f, 'spd') * (f.status === 'まひ' ? .5 : 1);
     const order = spdOf(H) >= spdOf(G)
       ? [['host', H, G], ['guest', G, H]] : [['guest', G, H], ['host', H, G]];
     for (const [key, att, def] of order){
+      if ((key === 'host' && hSwitched) || (key === 'guest' && gSwitched)) continue;
       if (!att.fainted && !def.fainted) applyAction(att, def, d.actions[key], log, key === 'host' ? d.teamH : d.teamG);
     }
     for (const f of [H, G]) if (!f.fainted && f.flags && f.flags.spCharge) f.gauge = Math.min(100, f.gauge + 10);
