@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>モンスタータッグ｜モンスター育成・配合・オンライン対戦ブラウザゲーム</title>
-<meta name="description" content="モンスタータッグは、355体のモンスターを集めて育てて配合する、無料のブラウザ対戦ゲーム。ガチャ・配合で強いモンスターを作り、ステージや無限回廊、オンライン対戦・協力ボス戦でバトルしよう。登録不要、スマホでもPCでも遊べます。">
+<meta name="description" content="モンスタータッグは、356体のモンスターを集めて育てて配合する、無料のブラウザ対戦ゲーム。ガチャ・配合で強いモンスターを作り、ステージや無限回廊、オンライン対戦・協力ボス戦でバトルしよう。登録不要、スマホでもPCでも遊べます。">
 <meta name="keywords" content="モンスタータッグ,モンスター,育成ゲーム,配合,オンライン対戦,ブラウザゲーム,無料ゲーム,ガチャ">
 <link rel="canonical" href="https://monster-tag.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="モンスタータッグ">
 <meta property="og:title" content="モンスタータッグ｜モンスター育成・配合・オンライン対戦ブラウザゲーム">
-<meta property="og:description" content="355体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。オンライン対戦・協力ボス戦対応。スマホでもPCでも遊べます。">
+<meta property="og:description" content="356体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。オンライン対戦・協力ボス戦対応。スマホでもPCでも遊べます。">
 <meta property="og:url" content="https://monster-tag.vercel.app/">
 <meta property="og:image" content="https://monster-tag.vercel.app/assets/title-bg.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="モンスタータッグ｜モンスター育成・配合・オンライン対戦ブラウザゲーム">
-<meta name="twitter:description" content="355体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。オンライン対戦・協力ボス戦対応。">
+<meta name="twitter:description" content="356体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。オンライン対戦・協力ボス戦対応。">
 <meta name="twitter:image" content="https://monster-tag.vercel.app/assets/title-bg.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"モンスタータッグ","url":"https://monster-tag.vercel.app/","description":"355体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。ガチャ・配合・オンライン対戦・協力ボス戦が楽しめます。","genre":["育成","対戦","RPG"],"applicationCategory":"Game","operatingSystem":"Web browser","playMode":["SinglePlayer","MultiPlayer"],"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"モンスタータッグ","url":"https://monster-tag.vercel.app/","description":"356体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。ガチャ・配合・オンライン対戦・協力ボス戦が楽しめます。","genre":["育成","対戦","RPG"],"applicationCategory":"Game","operatingSystem":"Web browser","playMode":["SinglePlayer","MultiPlayer"],"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { height:100%; }
@@ -323,6 +323,21 @@
     border:6px solid rgba(120,170,255,.25); border-top-color:#ffd94d; animation:loadspin .8s linear infinite; }
   @keyframes loadspin { to { transform:rotate(360deg); } }
   .loading-text { font-size:17px; font-weight:900; color:#cfe0ff; letter-spacing:2px; }
+  body.style-cute .btn-3d, body.style-cute .back-btn { border-radius:999px !important; clip-path:none !important; }
+  body.style-cute .btn-gold { background:linear-gradient(180deg,#ffd3e8,#ff8fb5) !important; color:#5b1030 !important; box-shadow:0 3px 0 #c95d8a !important; border-color:#ff9ec4 !important; }
+  body.style-cute .btn-blue { background:linear-gradient(180deg,#e3d7ff,#b79cff) !important; color:#35205e !important; box-shadow:0 3px 0 #7a5fc0 !important; border-color:#cdbcf5 !important; }
+  body.style-cute .btn-purple { background:linear-gradient(180deg,#f3c6ff,#d98cff) !important; color:#47105e !important; box-shadow:0 3px 0 #9b4dca !important; border-color:#e3b3ff !important; }
+  body.style-cute .btn-red { background:linear-gradient(180deg,#ffc9c9,#ff8f8f) !important; color:#5e1010 !important; box-shadow:0 3px 0 #c05d5d !important; border-color:#ffb3b3 !important; }
+  body.style-cute .btn-green { background:linear-gradient(180deg,#c9f7dc,#7fe0ae) !important; color:#0d4d2b !important; box-shadow:0 3px 0 #3f9e6e !important; border-color:#a9ecc9 !important; }
+  body.style-cute .gold-panel { background:linear-gradient(160deg, rgba(64,20,74,.93), rgba(38,12,54,.95)) !important; border:2px solid #ff8fb5 !important; border-radius:22px !important; clip-path:none !important; }
+  body.style-cute #bottom-nav { background:linear-gradient(180deg,#3d1445,#22082e) !important; border-top:3px solid #ff8fb5 !important; }
+  body.style-cute #bottom-nav button { color:#ffc7dd !important; }
+  body.style-cute #bottom-nav button.active { color:#fff !important; text-shadow:0 0 10px rgba(255,143,181,.95) !important; }
+  body.style-cute #gear-btn { background:linear-gradient(180deg,#ffd3e8,#ff8fb5) !important; color:#5b1030 !important; border-color:#ff9ec4 !important; border-radius:999px !important; clip-path:none !important; box-shadow:0 3px 0 #c95d8a !important; }
+  body.style-cute .coin-box { border-color:#ff8fb5 !important; border-radius:999px !important; clip-path:none !important; }
+  body.style-cute .home-hero, body.style-cute .monster-card, body.style-cute .box-cell { border-radius:20px !important; clip-path:none !important; }
+  body.style-cute .loading-spinner { border-top-color:#ff8fb5 !important; }
+  body.style-cute .menu-card { border-radius:22px !important; }
   .detail-msg { margin-top:10px; padding:9px 10px; border-radius:10px; font-size:13px; font-weight:800;
     background:rgba(38,90,40,.5); border:1px solid #57c46a; }
   .detail-msg.err { background:rgba(90,30,30,.5); border-color:#c45757; }
@@ -429,14 +444,14 @@
   @keyframes hitflash { 0%,60%{filter:brightness(2.4) saturate(.2)} 30%{transform:translateX(-7px)} 70%{transform:translateX(6px)} }
   .fighter.faint img { animation:faintdown .6s ease forwards; }
   @keyframes faintdown { to{transform:translateY(16px); opacity:.25; filter:grayscale(.8)} }
-  .dmg-num { position:absolute; z-index:5; font-size:46px; font-weight:900; color:#fff;
-    text-shadow:0 0 6px #e5482e, 0 2px 0 #7a1400, 2px 0 0 #7a1400, -2px 0 0 #7a1400, 0 -2px 0 #7a1400; animation:dmgpop 1.5s ease forwards; pointer-events:none; }
+  .dmg-num { position:absolute; z-index:5; font-size:52px; font-weight:900; color:#fff;
+    text-shadow:0 0 6px #e5482e, 0 2px 0 #7a1400, 2px 0 0 #7a1400, -2px 0 0 #7a1400, 0 -2px 0 #7a1400; animation:dmgpop 2.2s ease forwards; pointer-events:none; }
   @keyframes dmgpop { 0%{transform:translateY(6px) scale(.6); opacity:0} 16%{opacity:1; transform:scale(1.28)}
-    30%{transform:translateY(-10px) scale(1.08); opacity:1} 68%{transform:translateY(-24px) scale(1.05); opacity:1}
-    100%{transform:translateY(-42px) scale(1); opacity:0} }
-  .dmg-num.dmg-big { font-size:60px; color:#ffb74d; text-shadow:0 0 10px #ff6d00, 0 2px 0 #7a1400, 2px 0 0 #7a1400, -2px 0 0 #7a1400, 0 -2px 0 #7a1400; }
-  .dmg-num.dmg-small { font-size:30px; color:#cfd8dc; text-shadow:0 0 4px #455a64, 0 1px 0 #263238, 1px 0 0 #263238, -1px 0 0 #263238; }
-  .dmg-num.dmg-crit { font-size:74px; color:#ffe082; text-shadow:0 0 16px #ff1744, 0 2px 0 #7a1400, 3px 0 0 #7a1400, -3px 0 0 #7a1400, 0 -3px 0 #7a1400; }
+    30%{transform:translateY(-10px) scale(1.08); opacity:1} 80%{transform:translateY(-26px) scale(1.05); opacity:1}
+    100%{transform:translateY(-48px) scale(1); opacity:0} }
+  .dmg-num.dmg-big { font-size:68px; color:#ffb74d; text-shadow:0 0 10px #ff6d00, 0 2px 0 #7a1400, 2px 0 0 #7a1400, -2px 0 0 #7a1400, 0 -2px 0 #7a1400; }
+  .dmg-num.dmg-small { font-size:34px; color:#cfd8dc; text-shadow:0 0 4px #455a64, 0 1px 0 #263238, 1px 0 0 #263238, -1px 0 0 #263238; }
+  .dmg-num.dmg-crit { font-size:86px; color:#ffe082; text-shadow:0 0 16px #ff1744, 0 2px 0 #7a1400, 3px 0 0 #7a1400, -3px 0 0 #7a1400, 0 -3px 0 #7a1400; }
   .dmg-num.heal-num { color:#a5d6a7; text-shadow:0 0 8px #2e7d32, 0 2px 0 #1b5e20; }
   .fighter .lv-badge { position:absolute; left:4px; bottom:4px; z-index:3; background:rgba(5,10,30,.82); color:#ffe082;
     font-size:11px; font-weight:900; padding:2px 7px; border-radius:20px; border:1px solid rgba(255,224,130,.7); }
@@ -444,9 +459,9 @@
     text-shadow:0 0 6px #4527a0; animation:stfloat 1.6s ease-in-out infinite; }
   @keyframes stfloat { 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-5px) rotate(6deg)} }
   .fx-burst { position:absolute; left:50%; top:45%; width:0; height:0; z-index:4; pointer-events:none; }
-  .fx-burst span { position:absolute; width:19px; height:19px; border-radius:50%; box-shadow:0 0 10px currentColor;
-    animation:burst .95s ease-out forwards; transform:rotate(var(--a)) translateX(0); }
-  @keyframes burst { to { transform:rotate(var(--a)) translateX(76px) scale(.4); opacity:0; } }
+  .fx-burst span { position:absolute; width:22px; height:22px; border-radius:50%; box-shadow:0 0 10px currentColor;
+    animation:burst 1.2s ease-out forwards; transform:rotate(var(--a)) translateX(0); }
+  @keyframes burst { to { transform:rotate(var(--a)) translateX(96px) scale(.4); opacity:0; } }
   .fighter.healing img { filter:brightness(1.25) saturate(1.3); }
   .fighter.st-どく img { box-shadow:0 0 0 3px rgba(171,71,188,.85), 0 0 18px rgba(171,71,188,.7); }
   .fighter.st-やけど img { box-shadow:0 0 0 3px rgba(255,112,67,.85), 0 0 18px rgba(255,87,34,.7); }
@@ -903,7 +918,8 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
   }
   let curScreen = 'home';
-  let navStack = [];
+  let navPrev = null;
+  let navLock = false;
   let loadingCount = 0;
   function MT_setLoading(on, text){
     const ov = document.getElementById('loading-overlay');
@@ -918,7 +934,7 @@
       showToast('バトル中は移動できないよ。逃げるか、決着がつくまでバトル画面のままだよ');
       return;
     }
-    if (!fromBack && curScreen !== name){ navStack.push(curScreen); if (navStack.length > 12) navStack.shift(); }
+    if (!fromBack && curScreen !== name){ navPrev = curScreen; navLock = false; }
     curScreen = name;
     if (name !== 'monsters') zukanMode = false;
     screens.forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
@@ -937,7 +953,9 @@
     }
   }
   function goBack(){
-    const prev = navStack.pop() || 'home';
+    if (navLock){ showToast('今はもどれないよ'); return; }
+    if (!navPrev){ showToast('もどる画面がないよ'); return; }
+    const prev = navPrev; navPrev = null;
     showScreen(prev, true);
   }
   navBtns.forEach(b => b.addEventListener('click', () => showScreen(b.dataset.screen)));
@@ -1034,6 +1052,7 @@
   }
   if (Array.isArray(save.monsters)) for (const mm of save.monsters){ if (!mm.ability){ const ssp = speciesById(mm.speciesId); if (ssp) mm.ability = rollAbilityFor(ssp); } }
   if (typeof save.towerCleared !== 'number') save.towerCleared = 0;
+  if (typeof save.rankBest !== 'number') save.rankBest = 0;
   if (save.tradeOpen === undefined) save.tradeOpen = true;
   if (!Array.isArray(save.parties)) save.parties = [];
   if (typeof save.gachaSinceA !== 'number') save.gachaSinceA = 0;
@@ -1108,6 +1127,13 @@
   function applyTheme(){
     const app = document.getElementById('app');
     if (app) app.dataset.theme = save.theme || 'purple';
+    applyStyle();
+  }
+  function applyStyle(){
+    const st = (save.settings && save.settings.style) || 'cool';
+    document.body.classList.toggle('style-cute', st === 'cute');
+    const gb = document.getElementById('gear-btn');
+    if (gb) gb.textContent = st === 'cute' ? '🌸 設定' : '⚙ 設定';
   }
   function refreshHeader(){
     document.getElementById('coin-count').textContent = save.coins.toLocaleString();
@@ -1143,13 +1169,12 @@
         const hc = save.monsters.filter(m => m.speciesId === save.profile.hero);
         if (hc.length) best = hc.sort((a, b) => b.level - a.level)[0];
       }
-      if (!best) best = save.monsters.slice().sort((a, b) =>
-        (rankW[speciesById(a.speciesId)[3]] - rankW[speciesById(b.speciesId)[3]]) || (b.level - a.level))[0];
+      if (!best) best = save.monsters[Math.floor(Math.random() * save.monsters.length)];
       const bsp = speciesById(best.speciesId);
       hero.innerHTML = '<div class="home-hero"><img src="assets/' + bsp[0] + '.jpg" alt="">' +
         '<div>' + [[8,18],[22,64],[38,12],[55,70],[70,20],[86,55],[92,15],[15,40],[48,38],[64,82],[80,78],[30,86],[5,55],[60,45],[44,90],[96,38]].map((p, i) => '<span class="sparkle" style="left:' + p[0] + '%;top:' + p[1] + '%;animation-delay:' + (i * 0.23).toFixed(2) + 's"></span>').join('') + '</div>' +
         '<div class="hero-cap"><div class="hero-name">' + (best.nickname || bsp[1]) + '</div>' +
-        '<div class="hero-sub">' + bsp[3] + 'ランク / ' + bsp[2] + 'タイプ / Lv.' + best.level + ((save.profile && save.profile.hero === bsp[0]) ? '（あなたの選んだ主役）' : '（あなたの最強モンスター）') + '</div></div></div>';
+        '<div class="hero-sub">' + bsp[3] + 'ランク / ' + bsp[2] + 'タイプ / Lv.' + best.level + ((save.profile && save.profile.hero === bsp[0]) ? '（あなたの選んだ主役）' : '（おまかせ・ランダム）') + '</div></div></div>';
     }
     const favBox = document.getElementById('home-favs');
     if (favBox){
@@ -2269,7 +2294,7 @@
     if (defEl && dmg != null){
       setTimeout(() => {
         defEl.classList.add('hit'); if (crit) se('crit'); else se('hit');
-        if (isSpecial){
+        if (isSpecial || crit){
           const st = document.querySelector('.battle-stage');
           if (st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
             const fl2 = document.createElement('div');
@@ -2281,14 +2306,14 @@
         const burst = document.createElement('div');
         burst.className = 'fx-burst';
         const col = TYPE_COLORS[att.sp[2]] || '#fff';
-        for (let i = 0; i < (isSpecial ? 46 : 26); i++){
+        for (let i = 0; i < (isSpecial ? 62 : 36); i++){
           const p = document.createElement('span');
           p.style.background = col;
-          p.style.setProperty('--a', (i * (360 / (isSpecial ? 46 : 26)) + 15) + 'deg');
+          p.style.setProperty('--a', (i * (360 / (isSpecial ? 62 : 36)) + 15) + 'deg');
           burst.appendChild(p);
         }
         defEl.appendChild(burst);
-        setTimeout(() => burst.remove(), 1000);
+        setTimeout(() => burst.remove(), 1250);
         const num = document.createElement('div');
         num.className = 'dmg-num' + (crit ? ' dmg-crit' : mult > 1 ? ' dmg-big' : mult < 1 ? ' dmg-small' : '');
         num.textContent = dmg;
@@ -2464,12 +2489,14 @@
     document.getElementById('battle-root').innerHTML =
       '<button class="menu-card gold-panel" id="bm-stage"><div><div class="mc-title">ステージバトル</div><div class="mc-sub">CPUと戦って金貨と経験値</div></div></button>' +
       '<button class="menu-card gold-panel" id="bm-tower"><div><div class="mc-title">無限回廊</div><div class="mc-sub">1〜100階に挑戦（現在 ' + (save.towerCleared || 0) + '階クリア）</div></div></button>' +
+      '<button class="menu-card gold-panel" id="bm-ranking"><div><div class="mc-title">🏆 ランキング戦</div><div class="mc-sub">アイテムなしで何層まで行けるか挑戦（ベスト ' + (save.rankBest || 0) + '層）</div></div></button>' +
       '<button class="menu-card gold-panel" id="bm-versus"><div><div class="mc-title">2人対戦（パス＆プレイ）</div><div class="mc-sub">スマホを渡して友達と対戦</div></div></button>' +
       '<button class="menu-card gold-panel" id="bm-online-versus"><div><div class="mc-title">オンライン対戦</div><div class="mc-sub">' + (ready ? 'ルームコードで友達と対戦' : 'タイトル画面でGoogleログインすると遊べます') + '</div></div></button>' +
       '<button class="menu-card gold-panel" id="bm-online-boss"><div><div class="mc-title">オンライン協力ボス戦</div><div class="mc-sub">' + (ready ? '2人で協力してボスに挑む' : 'タイトル画面でGoogleログインすると遊べます') + '</div></div></button>' +
       '<div id="bm-msg"></div>';
     document.getElementById('bm-stage').addEventListener('click', renderStageList);
     document.getElementById('bm-tower').addEventListener('click', renderTowerList);
+    document.getElementById('bm-ranking').addEventListener('click', renderRankingHome);
     document.getElementById('bm-versus').addEventListener('click', startVersus);
     const ov = document.getElementById('bm-online-versus');
     const ob = document.getElementById('bm-online-boss');
@@ -2565,7 +2592,8 @@
   }
   function renderPartySelect(){
     const title = B.mode === 'stage' ? STAGES[B.stageIdx].name + ' に挑む3体を選んでね' :
-      B.mode === 'tower' ? '無限回廊 ' + B.stageIdx + '階 に挑む3体を選んでね' : 'プレイヤー1の3体を選んでね';
+      B.mode === 'tower' ? '無限回廊 ' + B.stageIdx + '階 に挑む3体を選んでね' :
+      B.mode === 'ranking' ? 'ランキング戦 第' + B.stageIdx + '層 に挑む3体を選んでね' : 'プレイヤー1の3体を選んでね';
     const presets = (save.parties || []).map((p, i) =>
       '<span class="preset-chip"><button class="btn-3d btn-purple" data-preset="' + i + '">' + p.name + '</button>' +
       '<button class="btn-3d btn-red preset-del" data-preset-del="' + i + '">×</button></span>').join('');
@@ -2624,18 +2652,22 @@
   function confirmParty(){
     const team = partyPick.map(uid => save.monsters.find(m => m.uid === uid)).filter(Boolean);
     if (!team.length) return;
-    if (B.mode === 'stage' || B.mode === 'tower'){
+    if (B.mode === 'stage' || B.mode === 'tower' || B.mode === 'ranking'){
       const enemy = B.mode === 'stage'
         ? STAGES[B.stageIdx].team.map(([id, lv]) => makeFighter(speciesById(id), lv, null))
-        : towerTeam(B.stageIdx);
+        : B.mode === 'ranking' ? rankingTeam(B.stageIdx) : towerTeam(B.stageIdx);
       B.mine = team.map(m => makeFighter(speciesById(m.speciesId), m.level, m));
       B.enemy = enemy;
       B.mine.forEach(f => f.side = 'mine');
       B.enemy.forEach(f => f.side = 'enemy');
+      if (B.mode === 'ranking' && RK){
+        if (B.stageIdx === 1) RK.team = team.map(m => m.uid);
+        for (const f of B.mine){ const h = RK.hp[f.mon.uid]; if (h != null) f.hp = Math.min(f.maxHp, h); }
+      }
       const strongFoe = enemy.some(f => f.sp[3] === 'S' || f.sp[3] === 'Z');
       startBgm(strongFoe ? 'epic' : B.mode === 'tower' ? 'tower' : 'battle');
       B.myIdx = 0; B.enIdx = 0; B.phase = 'fight';
-      B.log = [B.mode === 'tower' ? '無限回廊 ' + B.stageIdx + '階 バトル開始！' : 'バトル開始！'];
+      B.log = [B.mode === 'tower' ? '無限回廊 ' + B.stageIdx + '階 バトル開始！' : B.mode === 'ranking' ? 'ランキング戦 第' + B.stageIdx + '層 バトル開始！' : 'バトル開始！'];
       renderBattle();
     }
   }
@@ -2695,7 +2727,10 @@
     document.getElementById('ba-special').addEventListener('click', () => playerAttack('special'));
     document.getElementById('ba-item').addEventListener('click', renderBattleItems);
     document.getElementById('ba-switch').addEventListener('click', () => renderSwitch(false));
-    document.getElementById('ba-run').addEventListener('click', () => { B = null; renderBattleMenu(); });
+    document.getElementById('ba-run').addEventListener('click', () => {
+      if (B && B.mode === 'ranking'){ const s = RK ? RK.cleared : 0; B.phase = 'done'; finalizeRanking(s); return; }
+      B = null; renderBattleMenu();
+    });
   }
   function stageMult(f, key){
     const s = Math.max(-3, Math.min(3, (f.stages && f.stages[key]) || 0));
@@ -2742,7 +2777,10 @@
       if (Math.random() < 0.25){ f.status = null; B.log.push(f.sp[1] + 'の氷が解けた！'); return true; }
       B.log.push(f.sp[1] + 'は凍って動けない！'); return false;
     }
-    if (f.status === 'まひ' && Math.random() < 0.25){ B.log.push(f.sp[1] + 'はまひして動けない！'); return false; }
+    if (f.status === 'まひ'){
+      if (Math.random() < 0.25){ f.status = null; B.log.push(f.sp[1] + 'の まひが治った！'); return true; }
+      if (Math.random() < 0.25){ B.log.push(f.sp[1] + 'はまひして動けない！'); return false; }
+    }
     if (f.status === 'こんらん'){
       f.statusTurns--;
       if (f.statusTurns <= 0){ f.status = null; B.log.push(f.sp[1] + 'のこんらんが解けた！'); return true; }
@@ -2960,6 +2998,12 @@
   }
   function renderBattleItems(){
     const box = document.getElementById('battle-actions');
+    if (B.mode === 'ranking'){
+      box.innerHTML = '<div class="battle-actions"><div class="detail-msg">ランキング戦ではアイテムは使えません</div>' +
+        '<button class="btn-3d btn-red wide" id="bi-back">もどる</button></div>';
+      document.getElementById('bi-back').addEventListener('click', renderBattleActions);
+      return;
+    }
     const me = B.mine[B.myIdx];
     box.innerHTML = '<div class="battle-actions">' +
       '<button class="btn-3d btn-blue" id="bi-heal"' + ((save.items.heal || 0) === 0 ? ' disabled' : '') + '>回復アイテム（所持' + (save.items.heal || 0) + '）<br><small>HPを半分回復</small></button>' +
@@ -3086,6 +3130,30 @@
   function winBattle(){
     B.phase = 'done';
     fanfare();
+    if (B.mode === 'ranking'){
+      const layer = B.stageIdx;
+      if (RK){
+        RK.cleared = layer;
+        for (const f of B.mine) RK.hp[f.mon.uid] = Math.max(0, Math.floor(f.hp));
+      }
+      const alive = RK ? B.mine.filter(f => (RK.hp[f.mon.uid] || 0) > 0) : [];
+      const box = document.getElementById('battle-actions');
+      box.innerHTML =
+        '<div class="detail-msg">🏆 ' + layer + '層クリア！（経験値・金貨は入りません）</div>' +
+        '<div style="font-size:13px;color:#cfe0ff;margin-top:6px">メンバーのHPはこのまま、PPだけ全回復して次に進みます</div>' +
+        (alive.length ? '<button class="btn-3d btn-gold modal-close" id="rk-next">次の層へ進む（' + (layer + 1) + '層）</button>' : '') +
+        '<button class="btn-3d btn-blue modal-close" id="rk-quit">やめる（記録する）</button>';
+      const nx = document.getElementById('rk-next');
+      if (nx) nx.addEventListener('click', () => {
+        RK.team = alive.map(f => f.mon.uid);
+        const t = RK.team.slice();
+        startPartySelect('ranking', layer + 1);
+        partyPick = t;
+        confirmParty();
+      });
+      document.getElementById('rk-quit').addEventListener('click', () => finalizeRanking(layer));
+      return;
+    }
     if (B.mode === 'tower'){
       const floor = B.stageIdx;
       const frontier = floor === (save.towerCleared || 0) + 1;
@@ -3133,6 +3201,15 @@
   }
   function loseBattle(){
     B.phase = 'done';
+    if (B.mode === 'ranking'){
+      const score = RK ? RK.cleared : 0;
+      document.getElementById('battle-actions').innerHTML =
+        '<div class="detail-msg err">全滅してしまった… ランキング戦 終了</div>' +
+        '<div class="detail-msg" style="margin-top:8px">記録：' + score + '層まで到達</div>' +
+        '<button class="btn-3d btn-gold modal-close" id="rk-end">結果を見る</button>';
+      document.getElementById('rk-end').addEventListener('click', () => finalizeRanking(score));
+      return;
+    }
     const tower = B.mode === 'tower';
     document.getElementById('battle-actions').innerHTML =
       '<div class="detail-msg err">負けてしまった… 経験値や金貨は入りません</div>' +
@@ -3141,6 +3218,81 @@
       if (tower) goHomeAfterBattle();
       else { B = null; renderBattleMenu(); }
     });
+  }
+  // ===== ランキング戦 =====
+  let RK = null;
+  function rankingTeam(layer){
+    const lv = Math.min(100, 2 + layer * 3);
+    const size = layer >= 30 ? 3 : layer >= 15 ? 2 : 1;
+    let ranks;
+    if (layer < 5) ranks = ['E', 'D'];
+    else if (layer < 10) ranks = ['D', 'C'];
+    else if (layer < 15) ranks = ['C', 'B'];
+    else if (layer < 20) ranks = ['B', 'A'];
+    else if (layer < 25) ranks = ['A', 'S'];
+    else ranks = ['S', 'Z'];
+    const pool = SPECIES.filter(s => ranks.includes(s[3]) && !FUSION_ONLY.has(s[0]));
+    const team = [];
+    for (let i = 0; i < size; i++){
+      const sp = pool[Math.floor(Math.random() * pool.length)];
+      team.push(makeFighter(sp, Math.max(1, lv + Math.floor(Math.random() * 5) - 2), null));
+    }
+    return team;
+  }
+  function renderRankingHome(){
+    document.getElementById('battle-root').innerHTML =
+      '<div class="gold-panel" style="padding:16px">' +
+        '<div style="font-size:19px;font-weight:900">🏆 ランキング戦</div>' +
+        '<div style="font-size:13px;line-height:1.9;margin-top:8px">アイテムなしで、3体でどこまで勝ち進めるかに挑戦！<br>倒すほど敵は強くなります。勝ってもHPは回復しません（PPだけ全回復）。<br>全滅するか「やめる」で終了。到達した層がランキングに載ります。</div>' +
+        '<div style="font-size:14px;margin-top:10px">あなたのベスト：<b style="color:#ffd94d">' + (save.rankBest || 0) + '層</b></div>' +
+        '<button class="btn-3d btn-gold modal-close" id="rk-start">挑戦する（3体選ぶ）</button>' +
+        '<button class="btn-3d btn-purple modal-close" id="rk-list">ランキングを見る</button>' +
+        '<button class="btn-3d btn-blue modal-close" id="rk-back">バトルメニューへ</button>' +
+      '</div>';
+    document.getElementById('rk-start').addEventListener('click', () => { RK = { hp: {}, cleared: 0, team: [] }; startPartySelect('ranking', 1); });
+    document.getElementById('rk-list').addEventListener('click', renderRankingList);
+    document.getElementById('rk-back').addEventListener('click', renderBattleMenu);
+  }
+  async function renderRankingList(){
+    const root = document.getElementById('battle-root');
+    root.innerHTML =
+      '<div class="gold-panel" style="padding:16px">' +
+        '<div style="font-size:18px;font-weight:900">🏆 ランキング</div>' +
+        '<div id="rk-body"><div style="font-size:13px;color:#cfe0ff;margin-top:8px">読み込み中…</div></div>' +
+        '<button class="btn-3d btn-blue modal-close" id="rk-list-back">もどる</button>' +
+      '</div>';
+    document.getElementById('rk-list-back').addEventListener('click', renderRankingHome);
+    const body = document.getElementById('rk-body');
+    let rows = [];
+    if (window.MT_ONLINE && window.MT_ONLINE.fetchRanking){
+      try { rows = await window.MT_ONLINE.fetchRanking(); } catch(e) { console.warn(e); }
+    }
+    if (!rows.length){
+      body.innerHTML = '<div style="font-size:13px;color:#cfe0ff;margin-top:8px">' + ((window.MT_ONLINE && window.MT_ONLINE.ready) ? 'まだ記録がありません。最初の挑戦者になろう！' : 'ランキングはGoogleログインすると見られます。あなたのベスト：' + (save.rankBest || 0) + '層') + '</div>';
+      return;
+    }
+    body.innerHTML = '<div style="margin-top:6px">' + rows.map((r, i) =>
+      '<div style="display:flex;gap:10px;align-items:center;padding:8px 10px;margin-top:6px;background:rgba(0,0,0,.3);border:1px solid ' + (r.playerId === save.playerId ? '#ffd94d' : '#3f66b0') + ';border-radius:10px">' +
+        '<span style="font-weight:900;font-size:16px;min-width:36px;color:' + (i === 0 ? '#ffd94d' : i === 1 ? '#cfd8dc' : i === 2 ? '#ffab91' : '#9fc2ff') + '">' + (i + 1) + '位</span>' +
+        '<span style="flex:1;font-weight:800">' + r.name + (r.playerId === save.playerId ? '（あなた）' : '') + '</span>' +
+        '<span style="font-weight:900;color:#ffd94d">' + r.rankBest + '層</span></div>').join('') + '</div>';
+  }
+  function finalizeRanking(score){
+    const isBest = score > (save.rankBest || 0);
+    if (isBest) save.rankBest = score;
+    persist(); refreshHeader();
+    if (window.MT_ONLINE && window.MT_ONLINE.pushRank) window.MT_ONLINE.pushRank(save.rankBest || 0);
+    RK = null; B = null;
+    document.getElementById('battle-root').innerHTML =
+      '<div class="gold-panel" style="padding:18px;text-align:center">' +
+        '<div style="font-size:20px;font-weight:900">🏆 ランキング戦 結果</div>' +
+        '<div style="font-size:17px;margin-top:10px">' + score + '層まで到達！</div>' +
+        (isBest ? '<div style="font-size:14px;color:#ffd94d;margin-top:6px">🎉 自己ベスト更新！</div>' : '<div style="font-size:13px;color:#cfe0ff;margin-top:6px">自己ベスト：' + (save.rankBest || 0) + '層</div>') +
+        '<button class="btn-3d btn-gold modal-close" id="rk-tolist">ランキングを見る</button>' +
+        '<button class="btn-3d btn-blue modal-close" id="rk-tomenu">バトルメニューへ</button>' +
+      '</div>';
+    document.getElementById('rk-tolist').addEventListener('click', renderRankingList);
+    document.getElementById('rk-tomenu').addEventListener('click', renderBattleMenu);
   }
   // ===== パス＆プレイ対戦 =====
   let V = null;
@@ -3449,7 +3601,7 @@
     save.monsters = save.monsters.filter(x => x.uid !== m1.uid && x.uid !== m2.uid);
     save.monsters.push(child);
     fusePick = [];
-    persist(); renderBox(); se('fusion');
+    persist(); navLock = true; renderBox(); se('fusion');
     renderFusion();
     document.getElementById('fuse-result').innerHTML =
       '<div class="gold-panel" style="padding:14px;text-align:center;margin-top:10px">' +
@@ -3474,6 +3626,7 @@
     'おかしのしろ': { items: { snack: 10000, heal: 100 }, label: 'おやつ×10,000と回復アイテム×100' },
     'でんせつのたから': { coins: 100000000, items: { expS: 100000000, expM: 100000000, expL: 100000000, trainAtk: 100000000, trainDef: 100000000, trainSpd: 100000000, trainHp: 100000000, textbook: 100000000 }, label: '全ての書を1億個ずつと1億金貨' },
     'つきのしんわ': { monster: 'takahashisan', label: '高橋さん（全能力999999）' },
+    'れおくん': { monster: 'reokun', plain: true, label: 'レオくん' },
     '172ba': { coins: 100, label: '100金貨' },
     'ムーンウォーク': { coins: 100, label: '100金貨' }
   };
@@ -3561,7 +3714,7 @@
       return head + backBar +
         '<div class="box-count" style="margin-top:12px">ホームの主役モンスター（ホーム画面に大きく出る子）</div>' + sortRow +
         '<div class="party-pick">' +
-          '<div class="box-cell' + (!save.profile.hero ? ' picked' : '') + '" data-hero=""><div style="display:flex;align-items:center;justify-content:center;height:100%;font-weight:900;font-size:12px;text-align:center;padding:4px">おまかせ<br>（自動）</div></div>' +
+          '<div class="box-cell' + (!save.profile.hero ? ' picked' : '') + '" data-hero=""><div style="display:flex;align-items:center;justify-content:center;height:100%;font-weight:900;font-size:12px;text-align:center;padding:4px">おまかせ<br>（ランダム）</div></div>' +
           sortedIds.map(id => { const sp = speciesById(id); return '<div class="box-cell' + (save.profile.hero === id ? ' picked' : '') + '" data-hero="' + id + '"><img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>'; }).join('') + '</div>' +
       '</div>';
     }
@@ -3634,12 +3787,13 @@
     ['type', 'タイプ相性', 'タイプは火・水・草・電気・氷・岩の6つ。技のタイプが相手に強いとダメージ2倍、弱いと0.75倍になります。詳しくは「相性表」ボタンを見てね。'],
     ['stab', 'タイプ一致', '技のタイプと自分のタイプが同じだと、威力が1.2倍になります（「タイプ一致！」と表示されます）。必殺技にも適用されます。'],
     ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」か詳細画面の「技構成をかえる」（5金貨）で新しい技を覚えられます（必殺技は固定です）。技には、自分の攻撃を大きく上げるバフ技や、相手の能力を大きく下げるデバフ技もあります。'],
-    ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：動けません。自分の番が来るたびに25%の確率で目を覚まし、そのまま行動できます。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下し、1段階ごとに1.3倍ずつ変わります。<br>素早さが高い方が先に攻撃します。素早さが相手より高いと、差が大きいほど攻撃をかわしやすくなります（最大25%）。'],
+    ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。自分の番が来るたびに25%の確率で治ります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：動けません。自分の番が来るたびに25%の確率で目を覚まし、そのまま行動できます。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下し、1段階ごとに1.3倍ずつ変わります。<br>素早さが高い方が先に攻撃します。素早さが相手より高いと、差が大きいほど攻撃をかわしやすくなります（最大25%）。'],
     ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、急所に当たりやすい、倒れそうでHP1で耐える、毎ターン必殺技ゲージがたまる、受けるダメージが大きく減る、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
     ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士・Z同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれ、Z＋ZでもランダムなZランクが生まれます。「配合表」ボタンで特定の組み合わせも確認できます。合成でしか生まれない「合成限定」モンスターもいます。'],
     ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.2%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
     ['level', 'レベルと育成', 'レベルの上限は100。バトルに勝つと経験値が入り、相手が強いほど多くもらえます。高ランクのモンスターほどレベルが上がりにくくなっています。「経験値の書」でも育てられます。「特訓の書」で好きな能力を+8、おやつでなつき度アップ（必殺技が強くなり、たまに瀕死で耐えます）。なつき度が高いモンスターは、バトルでもらえる経験値も少し増えます（最大+25%）。'],
-    ['online', 'オンライン・フレンド', 'タイトル画面でGoogleログインすると使えます。オンライン対戦（ルームの合言葉／ランダムマッチ）、協力ボス戦（2人で1体ずつ出して強敵に挑む）、フレンド追加（8桁のIDで検索）ができます。'],
+    ['online', 'オンライン・フレンド', 'タイトル画面でGoogleログインすると使えます。オンライン対戦（ルームの合言葉／ランダムマッチ）、協力ボス戦（最大3人で協力してボスに挑む）、フレンド追加（8桁のIDで申請）ができます。'],
+    ['ranking', 'ランキング戦', 'バトルメニューの「ランキング戦」から挑めます。アイテムなし・3体編成で、倒すほど強くなる敵に何層まで勝ち進めるか競います。勝ってもHPは回復せず、PPだけ全回復します。記録はランキングに載ります（1人1記録・自分のベストのみ）。'],
     ['trade', '交換', 'フレンドとモンスターを交換できます。交換できるのは同じランクか、前後1ランクまで（例：CランクならB・C・D）。SランクとZランクは交換できません。推しロック中のモンスターは出せません。'],
     ['money', '金貨の稼ぎ方', 'ステージの初クリア報酬、無限回廊のフロア報酬、ログインボーナス（タイトル画面で1日1回50金貨）、モンスターの売却（E：2金貨〜Z：400金貨）。合言葉でももらえることがあります。']
   ];
@@ -3659,17 +3813,20 @@
     const iconSp = speciesById(save.iconSpecies) || SPECIES[0];
     const menuBtn = (key, label) =>
       '<button class="btn-3d ' + (othersSection === key ? 'btn-gold' : 'btn-blue') + '" data-osec="' + key + '" style="flex:1;min-width:30%;padding:12px 6px">' + label + '</button>';
+    const IC = (save.settings && save.settings.style === 'cute')
+      ? { profile: '💗 プロフィール', settings: '🌸 設定', zukan: '🌷 モンスター図鑑', friends: '🐾 フレンド', mail: '💌 メール', items: '🎀 アイテム', chart: '🌸 相性表', password: '🍬 合言葉', guide: '🌼 説明' }
+      : { profile: '✦ プロフィール', settings: '⚙ 設定', zukan: '✦ モンスター図鑑', friends: '✦ フレンド', mail: '✦ メール', items: '✦ アイテム', chart: '⚔ 相性表', password: '✦ 合言葉', guide: '✦ 説明' };
     root.innerHTML =
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-        menuBtn('profile', '👤 プロフィール') +
-        '<button class="btn-3d btn-blue" id="osec-settings" style="flex:1;min-width:30%;padding:12px 6px">⚙ 設定</button>' +
-        '<button class="btn-3d btn-blue" id="osec-zukan" style="flex:1;min-width:30%;padding:12px 6px">📖 モンスター図鑑</button>' +
-        menuBtn('friends', '👥 フレンド') +
-        menuBtn('mail', '✉ メール' + ((window.MT_MAILS && window.MT_MAILS.length) ? '（' + window.MT_MAILS.length + '）' : '')) +
-        menuBtn('items', '🎒 アイテム') +
-        menuBtn('chart', '⚔ 相性表') +
-        menuBtn('password', '🔑 合言葉') +
-        menuBtn('guide', '📖 説明') +
+        menuBtn('profile', IC.profile) +
+        '<button class="btn-3d btn-blue" id="osec-settings" style="flex:1;min-width:30%;padding:12px 6px">' + IC.settings + '</button>' +
+        '<button class="btn-3d btn-blue" id="osec-zukan" style="flex:1;min-width:30%;padding:12px 6px">' + IC.zukan + '</button>' +
+        menuBtn('friends', IC.friends) +
+        menuBtn('mail', IC.mail + ((window.MT_MAILS && window.MT_MAILS.length) ? '（' + window.MT_MAILS.length + '）' : '')) +
+        menuBtn('items', IC.items) +
+        menuBtn('chart', IC.chart) +
+        menuBtn('password', IC.password) +
+        menuBtn('guide', IC.guide) +
       '</div>' +
       '<div id="osec-body"></div>';
     const body = document.getElementById('osec-body');
@@ -3733,7 +3890,7 @@
         if (save.coins < price) return;
         save.coins -= price;
         save.items[b.dataset.shop] = (save.items[b.dataset.shop] || 0) + 1;
-        persist(); refreshHeader(); renderOthers();
+        persist(); navLock = true; refreshHeader(); renderOthers();
       }));
     }
     if (othersSection === 'password'){
@@ -3781,6 +3938,11 @@
         [['purple','むらさき'],['blue','あお'],['red','あか'],['green','みどり'],['pink','ピンク']].map(([k, label]) =>
           '<button class="btn-3d ' + ((save.theme || 'purple') === k ? 'btn-gold' : 'btn-blue') + '" data-theme-pick="' + k + '" style="flex:1;min-width:56px">' + label + '</button>').join('') +
       '</div>' +
+      '<div style="font-size:13px;font-weight:800;margin-top:14px">見た目スタイル</div>' +
+      '<div style="display:flex;gap:8px;margin-top:6px">' +
+        [['cool','かっこいい'],['cute','かわいい']].map(([v, label]) =>
+          '<button class="btn-3d ' + (((save.settings.style || 'cool') === v) ? 'btn-gold' : 'btn-blue') + '" data-style-pick="' + v + '" style="flex:1">' + label + '</button>').join('') +
+      '</div>' +
       '<button class="btn-3d btn-blue" id="set-login" style="width:100%;margin-top:12px">Googleでログイン</button>' +
       '<button class="btn-3d btn-red" id="set-reset" style="width:100%;margin-top:14px">データをリセット</button>' +
       '<div id="reset-area"></div>';
@@ -3788,6 +3950,9 @@
     document.getElementById('set-se').addEventListener('click', () => { save.settings.se = !save.settings.se; persist(); renderSettings(); });
     body.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => {
       save.theme = b.dataset.themePick; persist(); applyTheme(); renderSettings();
+    }));
+    body.querySelectorAll('[data-style-pick]').forEach(b => b.addEventListener('click', () => {
+      save.settings.style = b.dataset.stylePick; persist(); applyStyle(); renderSettings(); renderOthers();
     }));
     body.querySelectorAll('[data-font-pick]').forEach(b => b.addEventListener('click', () => {
       save.settings.fontSize = b.dataset.fontPick; persist(); applyFontSize(); renderSettings();
@@ -3839,7 +4004,7 @@
     }));
     root.querySelectorAll('[data-fprof]').forEach(b => b.addEventListener('click', () => showFriendProfile(b.dataset.fprof)));
     root.querySelectorAll('[data-ftrade]').forEach(b => b.addEventListener('click', () => {
-      tradeTarget = b.dataset.ftrade; tradePick = null; renderTradeArea();
+      tradeOpen = true; tradeTarget = b.dataset.ftrade; tradePick = null; renderTradeArea();
       const ta = document.getElementById('trade-area');
       if (ta) ta.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
@@ -3916,7 +4081,7 @@
     const btn = document.querySelector('[data-osec="mail"]');
     if (btn){
       const n = (window.MT_MAILS || []).length;
-      btn.textContent = '✉ メール' + (n ? '（' + n + '）' : '');
+      btn.textContent = ((save.settings && save.settings.style === 'cute') ? '💌 メール' : '✦ メール') + (n ? '（' + n + '）' : '');
     }
   };
   function renderFriends(){
@@ -3979,7 +4144,7 @@
       '</div>';
     const ptb = document.getElementById('prof-trade-btn');
     if (ptb) ptb.addEventListener('click', () => {
-      tradeTarget = pid; tradePick = null; renderTradeArea();
+      tradeOpen = true; tradeTarget = pid; tradePick = null; renderTradeArea();
       const ta = document.getElementById('trade-area');
       if (ta) ta.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -4016,9 +4181,14 @@
     save.coins += pw.coins || 0;
     if (pw.monster){
       const tsp = speciesById(pw.monster);
-      const tst = statOf(tsp, 100);
-      save.monsters.push({ uid: save.nextUid++, speciesId: pw.monster, level: 100, exp: 0, affection: 100,
-        bonus: { hp: 999999 - tst.hp, atk: 999999 - tst.atk, def: 999999 - tst.def, spd: 999999 - tst.spd }, ability: '月晶の加護' });
+      if (pw.plain){
+        save.monsters.push({ uid: save.nextUid++, speciesId: pw.monster, level: 1, exp: 0, affection: 0,
+          bonus: { hp: 0, atk: 0, def: 0, spd: 0 }, ability: rollAbilityFor(tsp) });
+      } else {
+        const tst = statOf(tsp, 100);
+        save.monsters.push({ uid: save.nextUid++, speciesId: pw.monster, level: 100, exp: 0, affection: 100,
+          bonus: { hp: 999999 - tst.hp, atk: 999999 - tst.atk, def: 999999 - tst.def, spd: 999999 - tst.spd }, ability: '月晶の加護' });
+      }
     }
     if (pw.items) for (const k of Object.keys(pw.items)) save.items[k] = (save.items[k] || 0) + pw.items[k];
     let label = pw.label;
@@ -4034,10 +4204,12 @@
   // ===== 交換（同ランク同士のみ／送受信は online.js が Firestore 経由で担当） =====
   let tradePick = null;
   let tradeTarget = null;
+  let tradeOpen = false;
   let tradeSort = 'level';
   function renderTradeArea(){
     const area = document.getElementById('trade-area');
     if (!area) return;
+    if (!tradeOpen){ area.innerHTML = ''; return; }
     if (!save.friends.length){
       area.innerHTML = '<div style="font-size:13px;color:#cfe0ff">フレンドを追加すると交換できるようになります</div>';
       return;
@@ -4046,6 +4218,7 @@
     const tFriend = tradeTarget ? save.friends.find(f => f.id === tradeTarget) : null;
     area.innerHTML =
       '<div style="font-size:13px;color:#cfe0ff">' + (tFriend ? '<b style="color:#ffd94d">' + tFriend.name + 'さんへの交換</b>：' : '') + '出すモンスターを選んでね（交換は同じランクか、前後1ランクまでOK。例：CならB・C・D。S・Zランクは交換できません）</div>' +
+      '<div style="margin-top:8px"><button class="btn-3d btn-blue" id="trade-close" style="padding:6px 14px;font-size:12px">閉じる</button></div>' +
       '<div style="margin-top:8px"><select id="trade-sort">' + SORT_OPTIONS_HTML + '</select></div>' +
       '<div class="party-pick" style="margin-top:8px">' + sortMonsterList(save.monsters.filter(m => !m.locked && !['S','Z'].includes(speciesById(m.speciesId)[3])), tradeSort).map(m => {
         const sp = speciesById(m.speciesId);
@@ -4059,6 +4232,8 @@
           save.friends.map(f => '<option value="' + f.id + '">' + f.name + '（ID：' + f.id + '）</option>').join('') + '</select>' +
         '<button class="btn-3d btn-gold modal-close" id="trade-send">交換を申し込む</button>' +
         '<div id="trade-msg"></div>' : '');
+    const tc = document.getElementById('trade-close');
+    if (tc) tc.addEventListener('click', () => { tradeOpen = false; tradePick = null; renderTradeArea(); });
     area.querySelectorAll('[data-trade]').forEach(c => c.addEventListener('click', () => {
       tradePick = Number(c.dataset.trade); renderTradeArea();
     }));
@@ -4079,6 +4254,7 @@
           ? '交換を申し込んだよ！相手が受けると交換されます'
           : '交換を申し込んだよ。相手に届けるには、タイトル画面でGoogleログインしてね') + '</div>';
       tradePick = null;
+      setTimeout(() => { tradeOpen = false; renderTradeArea(); }, 1600);
     });
   }
   renderOthers();
@@ -4088,6 +4264,6 @@
   MT_setLoading(false);
   mtObs.observe(document.body, { childList: true, subtree: true, characterData: true });
 </script>
-<noscript><div style="padding:20px;font-family:sans-serif;line-height:1.8"><h1>モンスタータッグ</h1><p>モンスタータッグは、355体のモンスターを集めて、育てて、配合して強くする無料のブラウザゲームです。ガチャでモンスターを集め、配合で新しいモンスターを生み出し、ステージや無限回廊（全100階）に挑戦できます。フレンドとのオンライン対戦や、最大3人で挑む協力ボス戦も楽しめます。このゲームを遊ぶにはJavaScriptを有効にしてください。</p></div></noscript>
+<noscript><div style="padding:20px;font-family:sans-serif;line-height:1.8"><h1>モンスタータッグ</h1><p>モンスタータッグは、356体のモンスターを集めて、育てて、配合して強くする無料のブラウザゲームです。ガチャでモンスターを集め、配合で新しいモンスターを生み出し、ステージや無限回廊（全100階）に挑戦できます。フレンドとのオンライン対戦や、最大3人で挑む協力ボス戦も楽しめます。このゲームを遊ぶにはJavaScriptを有効にしてください。</p></div></noscript>
 </body>
 </html>

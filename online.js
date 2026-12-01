@@ -83,7 +83,7 @@ const FIREBASE_CONFIG = {
       await db.collection('players').doc(save.playerId).set({
         uid: u.uid, name: save.name, iconSpecies: save.iconSpecies, updatedAt: Date.now(),
         monsterCount: save.monsters.length, clearedCount: (save.clearedStages || []).length,
-        zukanCount: new Set(save.monsters.map(m => m.speciesId)).size, towerCleared: save.towerCleared || 0, tradeOpen: save.tradeOpen !== false,
+        zukanCount: new Set(save.monsters.map(m => m.speciesId)).size, towerCleared: save.towerCleared || 0, rankBest: save.rankBest || 0, tradeOpen: save.tradeOpen !== false,
         comment: (save.profile && save.profile.comment) || '',
         favorites: (save.profile && save.profile.favorites) || []
       }, { merge: true });
@@ -101,7 +101,7 @@ const FIREBASE_CONFIG = {
       await db.collection('players').doc(save.playerId).set({
         uid: user.uid, name: save.name, iconSpecies: save.iconSpecies, updatedAt: Date.now(),
         monsterCount: save.monsters.length, clearedCount: (save.clearedStages || []).length,
-        zukanCount: new Set(save.monsters.map(m => m.speciesId)).size, towerCleared: save.towerCleared || 0, tradeOpen: save.tradeOpen !== false,
+        zukanCount: new Set(save.monsters.map(m => m.speciesId)).size, towerCleared: save.towerCleared || 0, rankBest: save.rankBest || 0, tradeOpen: save.tradeOpen !== false,
         comment: (save.profile && save.profile.comment) || '',
         favorites: (save.profile && save.profile.favorites) || []
       }, { merge: true });
@@ -234,7 +234,10 @@ const FIREBASE_CONFIG = {
       if (Math.random() < 0.25){ att.status = null; log.push(att.name + 'の氷が解けた！'); }
       else { log.push(att.name + 'は凍って動けない！'); return; }
     }
-    if (att.status === 'まひ' && Math.random() < 0.25){ log.push(att.name + 'はまひして動けない！'); return; }
+    if (att.status === 'まひ'){
+      if (Math.random() < 0.25){ att.status = null; log.push(att.name + 'の まひが治った！'); }
+      else if (Math.random() < 0.25){ log.push(att.name + 'はまひして動けない！'); return; }
+    }
     if (att.status === 'こんらん'){
       att.statusTurns--;
       if (att.statusTurns <= 0){ att.status = null; log.push(att.name + 'のこんらんが解けた！'); }
@@ -731,20 +734,20 @@ const FIREBASE_CONFIG = {
     pop.style.left = '50%'; pop.style.top = '30%'; pop.style.marginLeft = '-30px';
     pop.textContent = text;
     el.appendChild(pop);
-    setTimeout(() => pop.remove(), 1550);
+    setTimeout(() => pop.remove(), 2250);
   }
   function oFxBurst(el, n, color){
     if (!el) return;
     for (let i = 0; i < n; i++){
       const p = document.createElement('div');
-      const sz = 9 + Math.random() * 11;
+      const sz = 11 + Math.random() * 13;
       p.style.cssText = 'position:absolute;z-index:6;left:50%;top:45%;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + color + ';pointer-events:none';
       el.appendChild(p);
-      const ang = (Math.PI * 2 * i) / n + Math.random() * .5, dist = 55 + Math.random() * 75;
+      const ang = (Math.PI * 2 * i) / n + Math.random() * .5, dist = 65 + Math.random() * 90;
       if (p.animate){
-        const anim = p.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + (Math.cos(ang) * dist).toFixed(0) + 'px,' + (Math.sin(ang) * dist).toFixed(0) + 'px)', opacity: 0 }], { duration: 850 + Math.random() * 350, easing: 'ease-out' });
+        const anim = p.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + (Math.cos(ang) * dist).toFixed(0) + 'px,' + (Math.sin(ang) * dist).toFixed(0) + 'px)', opacity: 0 }], { duration: 1000 + Math.random() * 450, easing: 'ease-out' });
         anim.onfinish = () => p.remove();
-      } else setTimeout(() => p.remove(), 1250);
+      } else setTimeout(() => p.remove(), 1500);
     }
   }
   function oFxApply(d, elems){
@@ -763,7 +766,7 @@ const FIREBASE_CONFIG = {
           const img = el.querySelector('img');
           if (img){ img.style.animation = 'none'; void img.offsetWidth; img.style.animation = 'hitflash .45s ease'; }
           oFxNum(el, String(-diff), -diff >= 120 ? 'dmg-big' : -diff < 25 ? 'dmg-small' : '');
-          oFxBurst(el, specialUsed ? 40 : 22, specialUsed ? '#ffd54f' : '#90caf9');
+          oFxBurst(el, specialUsed ? 56 : 32, specialUsed ? '#ffd54f' : '#90caf9');
           if (cur[k] <= 0 && el.classList.contains('fighter')) el.classList.add('faint');
         } else if (diff > 0){
           oFxNum(el, '+' + diff, 'heal-num');
@@ -955,6 +958,17 @@ const FIREBASE_CONFIG = {
     }
   }
   O.flushTrades = flushOffers;
+  O.pushRank = async function(best){
+    if (!O.ready || !O.db) return;
+    try { await O.db.collection('players').doc(String(save.playerId)).set({ rankBest: best, name: save.name, playerId: String(save.playerId) }, { merge: true }); } catch(e) { console.warn(e); }
+  };
+  O.fetchRanking = async function(){
+    if (!O.ready || !O.db) return [];
+    const snap = await O.db.collection('players').orderBy('rankBest', 'desc').limit(50).get();
+    const rows = [];
+    snap.forEach(doc => { const d = doc.data(); if (d && (d.rankBest || 0) > 0) rows.push({ name: d.name || 'プレイヤー', rankBest: d.rankBest, playerId: String(d.playerId || doc.id) }); });
+    return rows;
+  };
   function showIncoming(trades){
     let bar = document.getElementById('trade-inbox');
     if (!trades.length){ if (bar) bar.remove(); return; }
