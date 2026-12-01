@@ -641,9 +641,8 @@
         <div style="font-size:24px;font-weight:900">モンスターガチャ</div>
         <div style="font-size:13px;color:#cfe0ff;margin-top:6px;line-height:1.7">
           1回 10金貨<br>
-          Aランク 1% / Bランク 2% / Cランク 12%<br>
-          Dランク 27% / Eランク 40% / アイテム 18%<br>
-          ※Sランクはガチャからは出ません
+          Sランク 0.09% / Aランク 1% / Bランク 2%<br>
+          Cランク 12% / Dランク 27% / Eランク 32.91% / アイテム 25%
         </div>
         <div style="display:flex;gap:10px;margin-top:14px">
           <button class="btn-3d btn-gold" id="gacha-1" style="flex:1">1回引く（10）</button>
@@ -1301,7 +1300,7 @@
 
   // ===== ガチャ =====
   const GACHA_RATES = [ // [ランク, 確率%] 合計100 / Sは0.09%のシークレット
-    ['S', 0.09], ['A', 1], ['B', 2], ['C', 12], ['D', 27], ['E', 39.91], ['ITEM', 18]
+    ['S', 0.09], ['A', 1], ['B', 2], ['C', 12], ['D', 27], ['E', 32.91], ['ITEM', 25]
   ];
   const GACHA_ITEMS = [ // アイテム内訳（重み）
     ['expS','経験値の書（小）',28], ['heal','回復アイテム',20], ['snack','おやつ',14],
@@ -2881,7 +2880,7 @@
         '<input id="prof-comment" type="text" maxlength="40" placeholder="一言コメント" value="' + (save.profile.comment || '').replace(/"/g, '&quot;') + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
         '<button class="btn-3d btn-blue" id="prof-comment-save" style="padding:8px 14px">コメント保存</button>' +
       '</div>' +
-      '<div class="box-count" style="margin-top:12px">推しモンスター（3体まで・フレンドにも見えます）</div>' +
+      '<div class="box-count" style="margin-top:12px">推しモンスター（4体まで・フレンドにも見えます）</div>' +
       '<div class="party-pick">' + [...new Set(save.monsters.map(m => m.speciesId))].map(id => {
         const sp = speciesById(id);
         return '<div class="box-cell' + (save.profile.favorites.includes(id) ? ' picked' : '') + '" data-fav="' + id + '">' +
@@ -2906,16 +2905,16 @@
   function chartHtml(){
     const types = Object.keys(TYPE_CHART);
     const cell = (a, d) => {
-      if (TYPE_CHART[a].includes(d)) return '<td style="background:#1d5c2e;color:#b6ffb6;font-weight:900;padding:5px 2px">◎</td>';
-      if (TYPE_CHART[d].includes(a)) return '<td style="background:#5c1d1d;color:#ffb6b6;font-weight:900;padding:5px 2px">✕</td>';
-      return '<td style="color:#8fa8d8;padding:5px 2px">－</td>';
+      if (TYPE_CHART[a].includes(d)) return '<td style="background:#1d5c2e;color:#b6ffb6;font-weight:900;font-size:20px;padding:9px 2px;border:1px solid #3a4a75">◎</td>';
+      if (TYPE_CHART[d].includes(a)) return '<td style="background:#5c1d1d;color:#ffb6b6;font-weight:900;font-size:20px;padding:9px 2px;border:1px solid #3a4a75">✕</td>';
+      return '<td style="color:#8fa8d8;font-size:17px;padding:9px 2px;border:1px solid #3a4a75">－</td>';
     };
     const matrix =
-      '<div style="overflow-x:auto;margin-top:8px"><table style="border-collapse:collapse;width:100%;text-align:center;font-size:13px">' +
-      '<tr><th style="padding:4px;font-size:11px;color:#9fc2ff">攻撃＼防御</th>' + types.map(d => '<th style="padding:4px"><span class="type-badge type-' + d + '">' + d + '</span></th>').join('') + '</tr>' +
-      types.map(a => '<tr><th style="padding:4px"><span class="type-badge type-' + a + '">' + a + '</span></th>' + types.map(d => cell(a, d)).join('') + '</tr>').join('') +
+      '<div style="margin-top:8px"><table style="border-collapse:collapse;width:100%;table-layout:fixed;text-align:center;font-size:15px">' +
+      '<tr><th style="padding:6px 2px;font-size:12px;color:#9fc2ff;border:1px solid #3a4a75">攻撃＼防御</th>' + types.map(d => '<th style="padding:6px 2px;border:1px solid #3a4a75"><span class="type-badge type-' + d + '" style="font-size:14px;padding:3px 8px">' + d + '</span></th>').join('') + '</tr>' +
+      types.map(a => '<tr><th style="padding:6px 2px;border:1px solid #3a4a75"><span class="type-badge type-' + a + '" style="font-size:14px;padding:3px 8px">' + a + '</span></th>' + types.map(d => cell(a, d)).join('') + '</tr>').join('') +
       '</table></div>' +
-      '<div style="font-size:12px;color:#cfe0ff;margin-top:6px">◎＝強い（ダメージ1.5倍）　✕＝弱い（0.75倍）　－＝ふつう（1倍）</div>';
+      '<div style="font-size:13px;color:#cfe0ff;margin-top:8px">◎＝強い（ダメージ1.5倍）　✕＝弱い（0.75倍）　－＝ふつう（1倍）</div>';
     return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
       '<div style="font-weight:900;font-size:16px">タイプ相性表</div>' +
       matrix +
@@ -3017,7 +3016,7 @@
         const id = c.dataset.fav;
         const i = save.profile.favorites.indexOf(id);
         if (i >= 0) save.profile.favorites.splice(i, 1);
-        else if (save.profile.favorites.length < 3) save.profile.favorites.push(id);
+        else if (save.profile.favorites.length < 4) save.profile.favorites.push(id);
         else return;
         persist(); renderOthers();
       }));
