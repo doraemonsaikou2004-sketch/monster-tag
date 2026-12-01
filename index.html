@@ -2713,6 +2713,7 @@
 
   // ===== 合成 =====
   let fusePick = [];
+  let fuseSort = 'level';
   const NEXT_RANK = { E:'D', D:'C', C:'B', B:'A' };
   function renderFusion(){
     const root = document.getElementById('fusion-root');
@@ -3239,7 +3240,6 @@
   // ===== 交換（同ランク同士のみ／送受信は online.js が Firestore 経由で担当） =====
   let tradePick = null;
   let tradeSort = 'level';
-  let fuseSort = 'level';
   function renderTradeArea(){
     const area = document.getElementById('trade-area');
     if (!area) return;
