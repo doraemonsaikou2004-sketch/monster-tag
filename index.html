@@ -632,6 +632,8 @@
     background:linear-gradient(180deg, #2a2c66, #14142f) padding-box, linear-gradient(170deg, #aebfff, #5f74c9 50%, #3730a3) border-box;
     color:#fff; box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25); }
   .monster-card, .gacha-cell { border-color:#7186d8; box-shadow:0 0 10px rgba(110,120,255,.22), inset 0 1px 0 rgba(255,255,255,.14); }
+
+  .stepper-input { width:64px; text-align:center; padding:5px 4px; border-radius:8px; border:1.5px solid #3f66b0; background:rgba(8,14,34,.9); color:#fff; font-weight:800; }
 </style>
 </head>
 <body>
@@ -1303,7 +1305,7 @@
     const sel = Math.min(trainSel[key], Math.max(own, 1));
     return '<div class="stepper">' +
       '<button data-tact="minus" data-tkey="' + key + '">−</button>' +
-      '<span>' + sel + '</span>' +
+      '<input type="number" class="stepper-input" data-tinput="' + key + '" min="1" max="' + Math.max(own, 1) + '" value="' + sel + '" inputmode="numeric" aria-label="個数">' +
       '<button data-tact="plus" data-tkey="' + key + '">＋</button>' +
       '<button data-tact="all" data-tkey="' + key + '">全部</button>' +
       '<button data-tact="min" data-tkey="' + key + '">1に戻す</button>' +
@@ -1323,7 +1325,7 @@
         '<div class="item-info"><div>' + it.name + '</div><small>所持 ' + own + '個 / 1個 ' + it.exp + 'EXP</small></div>' +
         '<div class="stepper">' +
           '<button data-act="minus" data-key="' + it.key + '">−</button>' +
-          '<span>' + sel + '</span>' +
+          '<input type="number" class="stepper-input" data-einput="' + it.key + '" min="1" max="' + Math.max(own, 1) + '" value="' + sel + '" inputmode="numeric" aria-label="個数">' +
           '<button data-act="plus" data-key="' + it.key + '">＋</button>' +
           '<button data-act="all" data-key="' + it.key + '">全部</button>' +
           '<button data-act="min" data-key="' + it.key + '">1に戻す</button>' +
@@ -1370,6 +1372,20 @@
       if (b.dataset.tact === 'plus') trainSel[key] = Math.min(Math.max(own, 1), trainSel[key] + 1);
       if (b.dataset.tact === 'all') trainSel[key] = Math.max(own, 1);
       if (b.dataset.tact === 'min') trainSel[key] = 1;
+      renderDetailActions();
+    }));
+    box.querySelectorAll('input[data-tinput]').forEach(inp => inp.addEventListener('change', () => {
+      const key = inp.dataset.tinput, own = save.items[key] || 0;
+      let v = parseInt(inp.value, 10);
+      if (isNaN(v)) v = 1;
+      trainSel[key] = Math.min(Math.max(own, 1), Math.max(1, v));
+      renderDetailActions();
+    }));
+    box.querySelectorAll('input[data-einput]').forEach(inp => inp.addEventListener('change', () => {
+      const key = inp.dataset.einput, own = save.items[key] || 0;
+      let v = parseInt(inp.value, 10);
+      if (isNaN(v)) v = 1;
+      expSel[key] = Math.min(Math.max(own, 1), Math.max(1, v));
       renderDetailActions();
     }));
     box.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => {
