@@ -467,6 +467,8 @@
     animation:bannerShine 4.6s ease-in-out infinite; }
   @keyframes bannerShine { 0%, 55% { left:-70px; } 85%, 100% { left:110%; } }
   .home-hero img { animation:heroZoom 14s ease-in-out infinite alternate; }
+  .gacha-cell.r-S { animation: sCellGlow 1s ease-in-out infinite alternate; border-color:#ffd94d !important; }
+  @keyframes sCellGlow { from { box-shadow:0 0 6px rgba(255,217,77,.5); } to { box-shadow:0 0 22px rgba(255,95,210,.95); } }
   @keyframes heroZoom { from { transform:scale(1); } to { transform:scale(1.09); } }
   .fighter img { filter:drop-shadow(0 0 14px rgba(160,200,255,.55)); }
   .stage-row, .move-row { border:1px solid rgba(120,160,255,.4); box-shadow:inset 0 0 12px rgba(80,60,220,.15); }
@@ -1333,16 +1335,13 @@
   function revealGachaResults(results){
     if (results.some(r => r.kind === 'monster' && (r.sp[3] === 'A' || r.sp[3] === 'S'))) se('rare');
     document.getElementById('gacha-result').innerHTML =
+      (results.some(r => r.kind === 'monster' && r.sp[3] === 'S') ? '<div class="detail-msg" style="font-size:17px;font-weight:900;color:#ffd94d">🎉 Sランクが出た！！ 🎉</div>' : '') +
       '<div class="box-count">結果</div><div class="gacha-grid">' + results.map(r =>
         r.kind === 'monster'
-          ? (r.sp[3] === 'S'
-            ? '<div class="gacha-cell r-S"><img src="assets/' + r.sp[0] + '.jpg" alt="シークレット" style="filter:brightness(0) opacity(.55)">' +
-              '<span class="rank-badge rank-S">S</span><span class="gname">？？？（シークレット）</span></div>'
-            : '<div class="gacha-cell r-' + r.sp[3] + '"><img src="assets/' + r.sp[0] + '.jpg" alt="' + r.sp[1] + '">' +
-              '<span class="rank-badge rank-' + r.sp[3] + '">' + r.sp[3] + '</span><span class="gname">' + r.sp[1] + '</span></div>')
+          ? '<div class="gacha-cell r-' + r.sp[3] + '"><img src="assets/' + r.sp[0] + '.jpg" alt="' + r.sp[1] + '">' +
+            '<span class="rank-badge rank-' + r.sp[3] + '">' + r.sp[3] + '</span><span class="gname">' + r.sp[1] + '</span></div>'
           : '<div class="gacha-cell gacha-item">' + r.name + '</div>'
-      ).join('') + '</div>' +
-      (results.some(r => r.kind === 'monster' && r.sp[3] === 'S') ? '<div class="detail-msg" style="margin-top:8px">シークレットが出た！ 何が出たかはモンスターBOXで確認してね</div>' : '');
+      ).join('') + '</div>';
   }
   let gachaShowTimer = null;
   function playGachaShow(results){
@@ -1355,7 +1354,7 @@
     capsule.style.setProperty('--cap', colors[best]);
     capsule.classList.remove('pop');
     teaser.innerHTML = ranks.includes('S')
-      ? '<div class="rainbow-text">シークレット確定！</div>'
+      ? '<div class="rainbow-text">超激レア確定！</div>'
       : ((ranks.includes('A') || ranks.includes('B')) ? '<div class="rainbow-text">高レア確定！</div>' : '');
     overlay.classList.add('open');
     const finish = () => {
@@ -1389,7 +1388,7 @@
     html += '<div class="box-count" style="margin-top:12px">アイテム 合計' + rateOf['ITEM'] + '%</div>' +
       '<div style="font-size:13px;line-height:1.9">' + GACHA_ITEMS.map(([key, name, w]) =>
         name + '：' + (rateOf['ITEM'] * w / 100).toFixed(2) + '%').join('<br>') + '</div>' +
-      '<div style="font-size:12px;color:#9fc2ff;margin-top:8px">※Sランクは合成でも入手できます。ガチャで出た時はシークレット表示になります</div>';
+      '<div style="font-size:12px;color:#9fc2ff;margin-top:8px">※Sランクは合成でも入手できます。ガチャの排出候補はシークレットです</div>';
     document.getElementById('gacha-detail').innerHTML = html;
   }
   renderGachaDetail();
