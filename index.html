@@ -729,7 +729,7 @@
     navBtns.forEach(b => b.classList.toggle('active', b.dataset.screen === name));
     document.getElementById('main').scrollTop = 0;
     // バトルメニューを表示中なら、ログイン状態に合わせて描き直す（オンライン開放の反映）
-    if (name === 'battle' && document.getElementById('bm-stage')) renderBattleMenu();
+    if (name === 'battle' && !battleLocked()) renderBattleMenu();
     if (name === 'home') renderHome();
     if (name === 'others') refreshLoginBtn();
     // 画面ごとにBGMを切り替える（再生が始まっている時だけ）
@@ -1998,6 +1998,7 @@
   function renderStageList(){
     document.getElementById('battle-root').innerHTML =
       '<div class="box-count">ステージを選んでね（初クリアで金貨、再クリアは1金貨）</div>' +
+      '<button class="btn-3d btn-blue modal-close" id="stage-back-top" style="width:100%;margin-bottom:8px">もどる（バトルメニューへ）</button>' +
       STAGES.map((s, i) => {
         const lead = speciesById(s.team[s.team.length - 1][0]);
         const cleared = save.clearedStages.includes(i);
@@ -2010,6 +2011,7 @@
     document.querySelectorAll('[data-stage]').forEach(b =>
       b.addEventListener('click', () => startPartySelect('stage', Number(b.dataset.stage))));
     document.getElementById('stage-back').addEventListener('click', renderBattleMenu);
+    document.getElementById('stage-back-top').addEventListener('click', renderBattleMenu);
   }
   // ===== 無限回廊 =====
   function towerTeam(floor){
@@ -2056,11 +2058,13 @@
     }
     document.getElementById('battle-root').innerHTML =
       '<div class="box-count">無限回廊（クリアで次の階が開かれるよ）</div>' +
+      '<button class="btn-3d btn-blue modal-close" id="tower-back-top" style="width:100%;margin-bottom:8px">もどる（バトルメニューへ）</button>' +
       '<div class="tower-grid">' + cells + '</div>' +
       '<button class="btn-3d btn-blue modal-close" id="tower-back">もどる</button>';
     document.querySelectorAll('[data-floor]').forEach(b =>
       b.addEventListener('click', () => startPartySelect('tower', Number(b.dataset.floor))));
     document.getElementById('tower-back').addEventListener('click', renderBattleMenu);
+    document.getElementById('tower-back-top').addEventListener('click', renderBattleMenu);
   }
   let partyPick = [];
   let partySort = 'level';
