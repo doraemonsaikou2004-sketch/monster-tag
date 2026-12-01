@@ -531,8 +531,8 @@
     padding:3px 10px; border-radius:6px; text-shadow:0 1px 0 rgba(0,0,0,.4); box-shadow:0 2px 0 rgba(0,0,0,.35); }
   .home-hero { border:3px solid #a8874f; border-radius:14px; box-shadow:0 4px 0 rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.45); }
   /* ===== 文字の大きさ設定 ===== */
-  #app[data-font="small"] { zoom:.93; height:calc(100dvh / .93); }
-  #app[data-font="large"] { zoom:1.1; height:calc(100dvh / 1.1); }
+  #app[data-font="small"] { zoom:.93; height:calc(100dvh / .93); width:calc(100% / .93); }
+  #app[data-font="large"] { zoom:1.1; height:calc(100dvh / 1.1); width:calc(100% / 1.1); }
 </style>
 </head>
 <body>
@@ -560,16 +560,7 @@
     <div class="coin-box"><span class="coin-ico"></span><span id="coin-count">100</span></div>
     <button id="gear-btn" aria-label="設定">⚙ 設定</button>
   </header>
-  <div id="settings-modal" style="display:none">
-    <div class="set-card gold-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div style="font-weight:900;font-size:17px">⚙ 設定</div>
-        <button class="btn-3d btn-blue" id="set-close">閉じる</button>
-      </div>
-      <div id="settings-body"></div>
-    </div>
-  </div>
-  <div id="toast"></div>
+
 
   <!-- メイン -->
   <main id="main">
@@ -685,6 +676,16 @@
   </nav>
 </div>
 
+  <div id="settings-modal" style="display:none">
+    <div class="set-card gold-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:900;font-size:17px">⚙ 設定</div>
+        <button class="btn-3d btn-blue" id="set-close">閉じる</button>
+      </div>
+      <div id="settings-body"></div>
+    </div>
+  </div>
+  <div id="toast"></div>
 <script src="data.js"></script>
 <script src="ability_table.js"></script>
 <script src="move_pool.js"></script>
@@ -1074,15 +1075,19 @@
   }
   // ===== 経験値の書 使用 =====
   const EXP_ITEMS = [
-    { key:'expS', name:'経験値の書（小）', exp:100 },
-    { key:'expM', name:'経験値の書（中）', exp:500 },
-    { key:'expL', name:'経験値の書（大）', exp:2000 }
+    { key:'expS', name:'経験値の書（小）', exp:300 },
+    { key:'expM', name:'経験値の書（中）', exp:1500 },
+    { key:'expL', name:'経験値の書（大）', exp:6000 }
   ];
   let expSel = { expS:1, expM:1, expL:1 };
   function renderDetailActions(){
     const box = document.getElementById('detail-actions');
     if (!box || detailUid == null) return;
-    box.innerHTML = '<div class="detail-sec"><b>経験値の書</b></div>' + EXP_ITEMS.map(it => {
+    box.innerHTML = '<div class="detail-sec"><b>経験値の書</b></div>' + (() => {
+      const dm = save.monsters.find(x => x.uid === detailUid);
+      if (dm && dm.level >= 50) return '<div class="detail-msg">このモンスターはレベルMAX（Lv.50）なので、経験値の書はもう使えません</div>';
+      return '';
+    })() + EXP_ITEMS.map(it => {
       const own = save.items[it.key] || 0;
       const sel = Math.min(expSel[it.key], Math.max(own, 1));
       return '<div class="item-row">' +
@@ -1092,6 +1097,7 @@
           '<span>' + sel + '</span>' +
           '<button data-act="plus" data-key="' + it.key + '">＋</button>' +
           '<button data-act="all" data-key="' + it.key + '">全部</button>' +
+          '<button data-act="min" data-key="' + it.key + '">1に戻す</button>' +
         '</div>' +
         '<button class="btn-3d btn-gold item-use" data-act="use" data-key="' + it.key + '"' + (own === 0 ? ' disabled' : '') + '>使う</button>' +
       '</div>';
@@ -1131,6 +1137,7 @@
       if (b.dataset.act === 'minus') expSel[key] = Math.max(1, expSel[key] - 1);
       if (b.dataset.act === 'plus') expSel[key] = Math.min(Math.max(own, 1), expSel[key] + 1);
       if (b.dataset.act === 'all') expSel[key] = Math.max(own, 1);
+      if (b.dataset.act === 'min') expSel[key] = 1;
       if (b.dataset.act === 'use'){ useExpItem(key); return; }
       renderDetailActions();
     }));
@@ -1237,8 +1244,17 @@
     const it = EXP_ITEMS.find(x => x.key === key);
     const m = save.monsters.find(x => x.uid === detailUid);
     if (!it || !m) return;
-    const n = Math.min(expSel[key], save.items[key] || 0);
+    if (m.level >= 50){
+      const msg0 = document.getElementById('detail-msg');
+      if (msg0) msg0.innerHTML = '<div class="detail-msg err">レベルMAX（Lv.50）なので使えません</div>';
+      return;
+    }
+    let n = Math.min(expSel[key], save.items[key] || 0);
     if (n <= 0) return;
+    // レベル上限までに必要な分だけ使う（余分に消費しない）
+    let need = -m.exp;
+    for (let l = m.level; l < 50; l++) need += expNeed(l);
+    n = Math.min(n, Math.max(1, Math.ceil(need / it.exp)));
     save.items[key] -= n;
     m.exp += it.exp * n;
     let ups = 0;
@@ -2032,6 +2048,13 @@
   }
   function renderBattle(){
     const me = B.mine[B.myIdx], en = B.enemy[B.enIdx];
+    for (const f of [me, en]){
+      if (f && !f._abShown){
+        f._abShown = true;
+        if (f.flags && f.flags.intimidate) B.log.push(f.sp[1] + 'の特性『' + f.sp[7] + '』！ 威圧で相手の攻撃が弱まった');
+        if (f.flags && f.flags.powerUp) B.log.push(f.sp[1] + 'の特性『' + f.sp[7] + '』！ 攻撃が上がっている');
+      }
+    }
     if (me.gauge >= 100 && !me._cf){ me._cf = true; se('charge'); }
     if (me.gauge < 100) me._cf = false;
     document.getElementById('battle-root').innerHTML =
@@ -2408,7 +2431,9 @@
       save.coins += coins;
       const expGain = expFromEnemies(B.enemy);
       const snaps = applyPartyExp(expGain);
-      const dropName = rollDrop();
+      const bookKey = floor % 25 === 0 ? 'expL' : floor % 5 === 0 ? 'expM' : 'expS';
+      save.items[bookKey] = (save.items[bookKey] || 0) + 1;
+      const dropName = [rollDrop(), ITEM_NAMES[bookKey]].filter(Boolean).join(' と ');
       persist(); refreshHeader(); renderBox();
       renderWinResult(
         '勝利！ ' + floor + '階クリア！ ' + coins + '金貨獲得' + (frontier && floor < 100 ? '（次の階が開かれた）' : floor >= 100 ? '（無限回廊 制覇！）' : ''),
@@ -2422,7 +2447,9 @@
     save.coins += coins;
     const expGain = expFromEnemies(B.enemy);
     const snaps = applyPartyExp(expGain);
-    const dropName = rollDrop();
+    const bookKey = first ? 'expM' : 'expS';
+    save.items[bookKey] = (save.items[bookKey] || 0) + 1;
+    const dropName = [rollDrop(), ITEM_NAMES[bookKey]].filter(Boolean).join(' と ');
     persist(); refreshHeader(); renderBox();
     renderWinResult(
       '勝利！ ' + coins + '金貨獲得（' + (first ? '初クリア' : '再クリア') + '）',
@@ -2495,6 +2522,13 @@
   function vActive(player){ return player === 1 ? V.team1[V.i1] : V.team2[V.i2]; }
   function renderVFight(){
     const p1 = vActive(1), p2 = vActive(2);
+    for (const f of [p1, p2]){
+      if (f && !f._abShown){
+        f._abShown = true;
+        if (f.flags && f.flags.intimidate) V.log.push(f.sp[1] + 'の特性『' + f.sp[7] + '』！ 威圧で相手の攻撃が弱まった');
+        if (f.flags && f.flags.powerUp) V.log.push(f.sp[1] + 'の特性『' + f.sp[7] + '』！ 攻撃が上がっている');
+      }
+    }
     const cur = vActive(V.turn);
     document.getElementById('battle-root').innerHTML =
       '<div class="battle-stage">' +
@@ -2730,7 +2764,9 @@
     'ジャガイモ畑': { items: { train: 10000, snack: 10000, textbook: 10000, expL: 10000 }, label: '特訓アイテム・おやつ・技の教科書・経験値の書（大）を1万個ずつ' },
     'くらげうどん': { coins: 1000000000, label: '10億金貨' },
     'ムーンウォーク': { coins: 1000, label: '1000金貨' },
-    '可愛い': { coins: 100, label: '100金貨' }
+    '可愛い': { coins: 100, label: '100金貨' },
+    'ありがとう': { randomItem: 10, label: 'ランダムなアイテム10個' },
+    'おっぺけぺけっそ': { items: { expS: 10000, expM: 10000, expL: 10000, trainAtk: 10000, trainDef: 10000, trainSpd: 10000, trainHp: 10000, textbook: 10000 }, label: '全ての書を1万個ずつ' }
   };
   const ITEM_NAMES = { expS:'経験値の書（小）', expM:'経験値の書（中）', expL:'経験値の書（大）',
     heal:'回復アイテム', revive:'蘇生アイテム', train:'特訓アイテム', snack:'おやつ', textbook:'技の教科書',
@@ -3024,8 +3060,15 @@
     save.usedPasswords.push(v);
     save.coins += pw.coins || 0;
     if (pw.items) for (const k of Object.keys(pw.items)) save.items[k] = (save.items[k] || 0) + pw.items[k];
+    let label = pw.label;
+    if (pw.randomItem){
+      const pool = ['expS','expM','expL','train','snack','heal','revive','textbook','trainAtk','trainDef','trainSpd','trainHp'];
+      const key = pool[Math.floor(Math.random() * pool.length)];
+      save.items[key] = (save.items[key] || 0) + pw.randomItem;
+      label = ITEM_NAMES[key] + ' ×' + pw.randomItem + '（ランダム）';
+    }
     persist(); refreshHeader(); se('levelup');
-    show('合言葉ボーナス！ ' + pw.label + 'をもらった！');
+    show('合言葉ボーナス！ ' + label + 'をもらった！');
   }
   // ===== 交換（同ランク同士のみ／送受信は online.js が Firestore 経由で担当） =====
   let tradePick = null;

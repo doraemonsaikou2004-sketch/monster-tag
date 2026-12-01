@@ -1,9 +1,9 @@
 // モンスタータッグ Web版 — モンスターデータ（全273体）
 // stats はランク基礎値＋個体ごとの決定的なばらつきで算出（statOf関数）
 const RANK_BASE = {
-  Z:{hp:185,atk:118,def:98,spd:102},
-  S:{hp:150,atk:95,def:80,spd:85},
-  A:{hp:120,atk:78,def:65,spd:70},
+  Z:{hp:225,atk:142,def:118,spd:122},
+  S:{hp:175,atk:112,def:94,spd:98},
+  A:{hp:135,atk:88,def:73,spd:78},
   B:{hp:100,atk:64,def:55,spd:58},
   C:{hp:85, atk:52,def:46,spd:48},
   D:{hp:72, atk:43,def:38,spd:40},
