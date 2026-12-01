@@ -745,6 +745,7 @@
 <script src="data.js"></script>
 <script src="ability_table.js"></script>
 <script src="move_pool.js"></script>
+<script src="flavor.js"></script>
 <script src="online.js" defer></script>
 <script>
   // ===== 画面遷移 =====
@@ -1051,6 +1052,7 @@
       c.addEventListener('click', () => openDetail(Number(c.dataset.zukanUid))));
   }
   let bulkConfirm = false;
+  let bulkRanks = { E:true, D:true, C:true, B:true, A:true, S:true, Z:true };
   function bulkSellTargets(){
     const bySpecies = {};
     for (const m of save.monsters){
@@ -1058,6 +1060,7 @@
     }
     const targets = [];
     for (const sid of Object.keys(bySpecies)){
+      if (!bulkRanks[speciesById(sid)[3]]) continue;
       const copies = bySpecies[sid].slice().sort((a, b) => b.level - a.level);
       if (copies.length < 2) continue;
       const keep = copies[0];
@@ -1074,9 +1077,18 @@
     if (!area) return;
     const targets = bulkSellTargets();
     if (!bulkConfirm){
-      area.innerHTML = targets.length
-        ? '<div class="detail-msg" style="margin-top:8px">ダブり ' + targets.length + '体を売れます（各種いちばん強い1体とロック中は残ります）</div>'
-        : '';
+      const chips = ['E','D','C','B','A','S','Z'].map(r =>
+        '<button data-bulkrank="' + r + '" style="padding:5px 13px;border-radius:999px;cursor:pointer;font-weight:900;' +
+        (bulkRanks[r] ? 'border:2px solid #ffd94d;background:#ffd94d;color:#241a4d' : 'border:2px solid #5a6c99;background:transparent;color:#8fa3cc') + '">' + r + '</button>').join('');
+      area.innerHTML =
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center"><span style="font-size:12px;color:#9fc2ff">売るランク：</span>' + chips + '</div>' +
+        (targets.length
+          ? '<div class="detail-msg" style="margin-top:8px">ダブり ' + targets.length + '体を売れます（各種いちばん強い1体とロック中は残ります）</div>'
+          : '<div class="detail-msg" style="margin-top:8px">選んだランクのダブりはありません</div>');
+      area.querySelectorAll('[data-bulkrank]').forEach(b => b.addEventListener('click', () => {
+        bulkRanks[b.dataset.bulkrank] = !bulkRanks[b.dataset.bulkrank];
+        renderBulkSell();
+      }));
       return;
     }
     const total = targets.reduce((s, m) => s + SELL_PRICE[speciesById(m.speciesId)[3]], 0);
@@ -1181,6 +1193,10 @@
       '<div class="detail-sec">とくせい：<b>' + sp[7] + '</b>' +
       (abilityDescOf(sp) ? '<div style="font-size:12px;color:#9fc2ff;margin-top:2px">' + abilityDescOf(sp) + '</div>' : '') + '</div>' +
       '<div id="detail-actions"></div>' +
+      (typeof FLAVOR !== 'undefined' && FLAVOR[sp[0]]
+        ? '<div class="detail-sec" style="text-align:left;line-height:1.85"><b>📖 ' + sp[1] + 'のストーリー</b>' +
+          '<div style="font-size:13px;color:#dbe7ff;margin-top:4px">' + FLAVOR[sp[0]] + '</div></div>'
+        : '') +
       '<button class="btn-3d btn-blue modal-close" id="detail-close">閉じる</button>';
     document.getElementById('detail-bg').classList.add('open');
     document.getElementById('detail-close').addEventListener('click', closeDetail);
@@ -2855,6 +2871,11 @@
   let fuseSort = 'level';
   const NEXT_RANK = { E:'D', D:'C', C:'B', B:'A' };
   function fuseNeedLv(rank){ return rank === 'A' ? 50 : rank === 'S' ? 100 : 10; }
+  function closestChildPool(pool, m1, m2){
+    const t1 = speciesById(m1.speciesId)[2], t2 = speciesById(m2.speciesId)[2];
+    const c = pool.filter(s => s[2] === t1 || s[2] === t2);
+    return c.length ? c : pool;
+  }
   function renderFusion(){
     const root = document.getElementById('fusion-root');
     const slots = [0, 1].map(i => {
@@ -2929,14 +2950,14 @@
       const rec = sRecipeFor(m1.speciesId, m2.speciesId);
       if (rec) childSp = speciesById(rec.result);
       else {
-        const pool = SPECIES.filter(s => s[3] === 'S');
+        const pool = closestChildPool(SPECIES.filter(s => s[3] === 'S'), m1, m2);
         childSp = pool[Math.floor(Math.random() * pool.length)];
       }
     } else if (rank === 'S'){
-      const pool = SPECIES.filter(s => s[3] === 'Z');
+      const pool = closestChildPool(SPECIES.filter(s => s[3] === 'Z'), m1, m2);
       childSp = pool[Math.floor(Math.random() * pool.length)];
     } else {
-      const pool = SPECIES.filter(s => s[3] === NEXT_RANK[rank]);
+      const pool = closestChildPool(SPECIES.filter(s => s[3] === NEXT_RANK[rank]), m1, m2);
       childSp = pool[Math.floor(Math.random() * pool.length)];
     }
     const childLevel = 1; // 合成後はレベル1から
