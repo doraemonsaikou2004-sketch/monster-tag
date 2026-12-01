@@ -943,7 +943,8 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkLoginBonus(); });
 
   // ===== プレイヤーデータ（仮：Firebase接続までは端末内保存） =====
-  const SAVE_KEY = 'monstertag-web-save-v1';
+  const SAVE_KEY = 'monstertag-web-save-v2';
+  try { localStorage.removeItem('monstertag-web-save-v1'); } catch(e) {}
   let save = null;
   try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch(e) { save = null; }
   if (!save || typeof save !== 'object' || Array.isArray(save)) save = null;
@@ -2878,7 +2879,7 @@
     renderHome();
   }
   // ===== 勝利時の経験値（相手の強さで変わる）＆演出 =====
-  const RANK_EXP = { E:21, D:33, C:54, B:87, A:143, S:240, Z:450 };
+  const RANK_EXP = { E:42, D:66, C:108, B:174, A:286, S:480, Z:900 };
   function expFromEnemies(enemies){
     return enemies.reduce((sum, f) => sum + Math.round((RANK_EXP[f.sp[3]] || 14) * (0.6 + f.level / 12)), 0);
   }
@@ -3351,19 +3352,19 @@
 
   // ===== その他（プロフィール／フレンド／交換／合言葉／アイテム／設定） =====
   const PASSWORDS = {
-    'モンスタータッグ': { coins: 100, label: '100金貨' },
-    'ささきこうき': { coins: 1000, label: '1000金貨' },
-    'ジャガイモ畑': { items: { train: 10000, snack: 10000, textbook: 10000, expL: 10000 }, label: '特訓アイテム・おやつ・技の教科書・経験値の書（大）を1万個ずつ' },
-    'くらげうどん': { coins: 1000000000, label: '10億金貨' },
-    'ムーンウォーク': { coins: 1000, label: '1000金貨' },
-    '可愛い': { coins: 100, label: '100金貨' },
-    'ありがとう': { randomItem: 10, label: 'ランダムなアイテム10個' },
-    'おっぺけぺけっそ': { items: { expS: 10000, expM: 10000, expL: 10000, trainAtk: 10000, trainDef: 10000, trainSpd: 10000, trainHp: 10000, textbook: 10000 }, label: '全ての書を1万個ずつ' },
-    'マサイの国の戦士たち': { items: { train: 500, trainAtk: 500, trainDef: 500, trainSpd: 500, trainHp: 500 }, label: '特訓アイテムと特訓の書（攻撃・防御・スピード・体力）を500個ずつ' },
-    'まほうのことば': { items: { textbook: 1000 }, label: '技の教科書を1000個' },
-    'おかしな国': { items: { snack: 10000, heal: 100 }, label: 'おやつ1万個と回復アイテム100個' },
-    'だがしかししかし': { coins: 100000000, items: { expS: 100000000, expM: 100000000, expL: 100000000, trainAtk: 100000000, trainDef: 100000000, trainSpd: 100000000, trainHp: 100000000, textbook: 100000000 }, label: '全ての書を1億個ずつと1億金貨' },
-    'パチンカスしか勝たん': { monster: 'takahashisan', label: '高橋さん（全能力999999）' }
+    'あたらしいぼうけん': { coins: 100, label: '100金貨' },
+    'もふもふたいむ': { coins: 100, label: '100金貨' },
+    'たなかさん': { coins: 1000, label: '1000金貨' },
+    'よるのドライブ': { coins: 1000, label: '1000金貨' },
+    'きんのくらげ': { coins: 1000000000, label: '10億金貨' },
+    'いつもありがと': { random: 10, label: 'ランダムなアイテム×10' },
+    'ほしぞらマルシェ': { items: { train: 10000, snack: 10000, textbook: 10000, expL: 10000 }, label: '特訓アイテム・おやつ・技の教科書・経験値の書（大）を10,000個ずつ' },
+    'てんしのレシピ': { items: { expS: 10000, expM: 10000, expL: 10000, trainAtk: 10000, trainDef: 10000, trainSpd: 10000, trainHp: 10000, textbook: 10000 }, label: '全ての書を10,000個ずつ' },
+    'ゆうしゃのたび': { items: { train: 500, trainAtk: 500, trainDef: 500, trainSpd: 500, trainHp: 500 }, label: '特訓アイテムと特訓の書（攻撃・防御・スピード・体力）を500個ずつ' },
+    'ひみつのじゅもん': { items: { textbook: 1000 }, label: '技の教科書×1000' },
+    'おかしのしろ': { items: { snack: 10000, heal: 100 }, label: 'おやつ×10,000と回復アイテム×100' },
+    'でんせつのたから': { coins: 100000000, items: { expS: 100000000, expM: 100000000, expL: 100000000, trainAtk: 100000000, trainDef: 100000000, trainSpd: 100000000, trainHp: 100000000, textbook: 100000000 }, label: '全ての書を1億個ずつと1億金貨' },
+    'つきのしんわ': { monster: 'takahashisan', label: '高橋さん（全能力999999）' }
   };
   const ITEM_NAMES = { expS:'経験値の書（小）', expM:'経験値の書（中）', expL:'経験値の書（大）',
     heal:'回復アイテム', revive:'蘇生アイテム', train:'特訓アイテム', snack:'おやつ', textbook:'技の教科書',

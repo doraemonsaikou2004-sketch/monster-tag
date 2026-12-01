@@ -67,10 +67,10 @@ const FIREBASE_CONFIG = {
       const snap = await ref.get();
       if (snap.exists){
         const data = snap.data();
-        if (data && data.saveJson && (data.updatedAt || 0) > (save.cloudUpdatedAt || 0)){
+        if (data && data.saveJson && (data.updatedAt || 0) > (save.cloudUpdatedAt || 0) && (data.updatedAt || 0) >= 1796113496654){
           const cloud = JSON.parse(data.saveJson);
           cloud.cloudUpdatedAt = data.updatedAt;
-          localStorage.setItem('monstertag-web-save-v1', JSON.stringify(cloud));
+          localStorage.setItem('monstertag-web-save-v2', JSON.stringify(cloud));
           location.reload();
           return;
         }
@@ -835,7 +835,7 @@ const FIREBASE_CONFIG = {
   function rewardBoss(boss, foes){
     // 自分の参加モンスターに経験値（ボスの強さに応じて）、コイン100（各プレイヤーが自分の端末で受け取る）
     save.coins += boss ? boss.level * 5 : 100;
-    const RANK_EXP = { E:21, D:33, C:54, B:87, A:143, S:240, Z:450 };
+    const RANK_EXP = { E:42, D:66, C:108, B:174, A:286, S:480, Z:900 };
     let expGain = boss ? Math.round((RANK_EXP[boss.rank] || 58) * (0.6 + boss.level / 12)) : 120;
     for (const e of (foes || [])){ expGain += Math.round((RANK_EXP[e.rank] || 58) * (0.6 + e.level / 12)); save.coins += e.level * 2; }
     for (const uid of myTeamSel){
