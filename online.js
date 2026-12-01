@@ -409,6 +409,7 @@ const FIREBASE_CONFIG = {
     const sorted = window.MT_sortMonsters ? window.MT_sortMonsters(save.monsters, pickSort) : save.monsters;
     root().innerHTML =
       '<div class="box-count">自分の' + (mode === 'versus' ? '3体' : '1体') + 'を選んでね（' + '0/' + need + '）</div>' +
+      '<div style="font-size:11px;color:#9fc2ff;margin-top:2px">キャラを長押しすると能力が見れるよ</div>' +
       '<button class="btn-3d btn-gold modal-close" id="opick-go-top" disabled>決定</button>' +
       '<div style="margin-top:8px"><select id="opick-sort">' + (window.MT_SORT_OPTIONS || '') + '</select></div>' +
       '<div class="party-pick">' + sorted.map(m => {
@@ -432,15 +433,16 @@ const FIREBASE_CONFIG = {
       });
     }
     document.getElementById('opick-back').addEventListener('click', () => O.openOnlineLobby(mode));
-    root().querySelectorAll('[data-opick]').forEach(c => c.addEventListener('click', () => {
+    root().querySelectorAll('[data-opick]').forEach(c => { if (window.MT_attachLongPress) window.MT_attachLongPress(c, Number(c.dataset.opick)); c.addEventListener('click', () => {
       const uid = Number(c.dataset.opick);
+      if (window.MT_lpFired === uid){ window.MT_lpFired = null; return; }
       const i = myTeamSel.indexOf(uid);
       if (i >= 0) myTeamSel.splice(i, 1);
       else if (myTeamSel.length < need) myTeamSel.push(uid);
       c.classList.toggle('picked', myTeamSel.includes(uid));
       root().querySelector('.box-count').textContent = '自分の' + (mode === 'versus' ? '3体' : '1体') + 'を選んでね（' + myTeamSel.length + '/' + need + '）';
       document.querySelectorAll('#opick-go, #opick-go-top').forEach(b => b.disabled = myTeamSel.length !== need);
-    }));
+    }); });
     const goFn = () => {
       if (host === 'quick') quickJoinOrCreate();
       else if (host) createRoom(false);

@@ -896,6 +896,7 @@
   // 古いセーブや復元データで項目が欠けていても画面が真っ白にならないよう補完する
   if (!save.profile || typeof save.profile !== 'object') save.profile = { comment:'', favorites:[] };
   if (!Array.isArray(save.profile.favorites)) save.profile.favorites = [];
+  if (save.profile.hero === undefined) save.profile.hero = null;
   if (typeof save.profile.comment !== 'string') save.profile.comment = '';
   if (!Array.isArray(save.friends)) save.friends = [];
   if (!save.friendProfiles || typeof save.friendProfiles !== 'object') save.friendProfiles = {};
@@ -982,7 +983,12 @@
     const hero = document.getElementById('home-hero');
     if (hero && save.monsters.length){
       const rankW = { Z:0, S:1, A:2, B:3, C:4, D:5, E:6 };
-      const best = save.monsters.slice().sort((a, b) =>
+      let best = null;
+      if (save.profile && save.profile.hero){
+        const hc = save.monsters.filter(m => m.speciesId === save.profile.hero);
+        if (hc.length) best = hc.sort((a, b) => b.level - a.level)[0];
+      }
+      if (!best) best = save.monsters.slice().sort((a, b) =>
         (rankW[speciesById(a.speciesId)[3]] - rankW[speciesById(b.speciesId)[3]]) || (b.level - a.level))[0];
       const bsp = speciesById(best.speciesId);
       hero.innerHTML = '<div class="home-hero"><img src="assets/' + bsp[0] + '.jpg" alt="">' +
@@ -1167,6 +1173,14 @@
     document.getElementById('bulk-sell-area').scrollIntoView({ block: 'nearest' });
   });
   let detailUid = null;
+  window.MT_lpFired = null;
+  function attachLongPress(el, uid){
+    let timer = null;
+    el.addEventListener('pointerdown', () => { timer = setTimeout(() => { window.MT_lpFired = uid; openDetail(uid); }, 550); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => { if (timer) clearTimeout(timer); }));
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  window.MT_attachLongPress = attachLongPress;
   function openDetail(uid){
     detailUid = uid;
     sellConfirm = false;
@@ -2268,6 +2282,7 @@
       '<button class="btn-3d btn-red preset-del" data-preset-del="' + i + '">×</button></span>').join('');
     document.getElementById('battle-root').innerHTML =
       '<div class="box-count">' + title + '（' + partyPick.length + '/3）</div>' +
+      '<div style="font-size:11px;color:#9fc2ff;margin-top:2px">キャラを長押しすると能力が見れるよ</div>' +
       '<button class="btn-3d btn-gold modal-close" id="party-go-top"' + (partyPick.length === 0 ? ' disabled' : '') + '>このメンバーで戦う</button>' +
       (presets ? '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:#9fc2ff">保存した編成：</span>' + presets + '</div>' : '') +
       (partyPick.length === 3 ? '<button class="btn-3d btn-blue modal-close" id="party-save">この編成を保存する</button>' : '') +
@@ -2283,13 +2298,14 @@
       }).join('') + '</div>' +
       '<button class="btn-3d btn-gold modal-close" id="party-go"' + (partyPick.length === 0 ? ' disabled' : '') + '>このメンバーで戦う</button>' +
       '<button class="btn-3d btn-blue modal-close" id="party-back">もどる</button>';
-    document.querySelectorAll('[data-pick]').forEach(c => c.addEventListener('click', () => {
+    document.querySelectorAll('[data-pick]').forEach(c => { attachLongPress(c, Number(c.dataset.pick)); c.addEventListener('click', () => {
       const uid = Number(c.dataset.pick);
+      if (window.MT_lpFired === uid){ window.MT_lpFired = null; return; }
       const i = partyPick.indexOf(uid);
       if (i >= 0) partyPick.splice(i, 1);
       else if (partyPick.length < 3) partyPick.push(uid);
       renderPartySelect();
-    }));
+    }); });
     document.getElementById('party-sort').value = partySort;
     document.getElementById('party-sort').addEventListener('change', e => { partySort = e.target.value; renderPartySelect(); });
     document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
@@ -3119,6 +3135,7 @@
     ['trainAtk',600], ['trainDef',600], ['trainSpd',600], ['trainHp',600] ];
   if (!save.profile) save.profile = { comment: '', favorites: [] };
   if (!Array.isArray(save.profile.favorites)) save.profile.favorites = [];
+  if (save.profile.hero === undefined) save.profile.hero = null;
   let othersSection = 'profile';
   let profileEdit = false;
   function profileHtml(iconSp){
@@ -3153,6 +3170,14 @@
         return '<div class="box-cell' + (save.iconSpecies === id ? ' picked' : '') + '" data-icon="' + id + '">' +
           '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
       }).join('') + '</div>' +
+      '<div class="box-count" style="margin-top:12px">ホームの主役モンスター（ホーム画面に大きく出る子）</div>' +
+      '<div class="party-pick">' +
+        '<div class="box-cell' + (!save.profile.hero ? ' picked' : '') + '" data-hero=""><div style="display:flex;align-items:center;justify-content:center;height:100%;font-weight:900;font-size:12px;text-align:center;padding:4px">おまかせ<br>（自動）</div></div>' +
+        [...new Set(save.monsters.map(m => m.speciesId))].map(id => {
+          const sp = speciesById(id);
+          return '<div class="box-cell' + (save.profile.hero === id ? ' picked' : '') + '" data-hero="' + id + '">' +
+            '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
+        }).join('') + '</div>' +
       '<div style="display:flex;gap:8px;margin-top:14px">' +
         '<input id="prof-comment" type="text" maxlength="40" placeholder="一言コメント" value="' + (save.profile.comment || '').replace(/"/g, '&quot;') + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
         '<button class="btn-3d btn-blue" id="prof-comment-save" style="padding:8px 14px">コメント保存</button>' +
@@ -3280,6 +3305,10 @@
         const v = document.getElementById('prof-name').value.trim();
         if (v){ save.name = v; persist(); document.getElementById('player-name').textContent = v; renderOthers(); }
       });
+      root.querySelectorAll('[data-hero]').forEach(c => c.addEventListener('click', () => {
+        if (!save.profile) save.profile = { comment:'', favorites:[] };
+        save.profile.hero = c.dataset.hero || null; persist(); renderOthers();
+      }));
       root.querySelectorAll('[data-icon]').forEach(c => c.addEventListener('click', () => {
         save.iconSpecies = c.dataset.icon; persist();
         document.getElementById('profile-icon').src = 'assets/' + save.iconSpecies + '.jpg';
