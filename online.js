@@ -212,8 +212,8 @@ const FIREBASE_CONFIG = {
     let dmg = Math.floor(((2 * att.level / 5 + 2) * power * stab * aAtk / dDef) / 50) + 2;
     if (att.status === 'やけど') dmg = Math.floor(dmg * 0.7);
     if (def.flags && def.flags.intimidate) dmg = Math.floor(dmg * 0.9);
-    if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.1);
-    if (def.flags && def.flags.tough) dmg = Math.floor(dmg * 0.9);
+    if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.5);
+    if (def.flags && def.flags.tough) dmg = Math.floor(dmg / 1.5);
     dmg = Math.max(1, Math.floor(dmg * mult * (0.85 + Math.random() * 0.15)));
     const crit = Math.random() < (att.flags && att.flags.critUp ? 1 / 6 : 1 / 16);
     if (crit) dmg = Math.max(1, Math.floor(dmg * 1.5));
