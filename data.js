@@ -364,7 +364,7 @@ const SPECIES = [
   ['bebiikuraaken','ベビークラーケン','水','E','ちび触手','冷水シャワー','必殺・ベビースプラッシュ','すいりゅうの体'],
   ['fuwamosu','フワモス','草','D','ふわふわタックル','眠りの花粉','必殺・フワモスダンス','さいせい'],
   ['kurisutarugooremu','クリスタルゴーレム','氷','D','クリスタルパンチ','氷の鎧','必殺・クリスタルバースト','氷の化身'],
-];
+  ['takahashisan', '高橋さん', '氷', 'Z', '氷結ブレード', '吹雪の渦', '必殺・月晶崩壊', '月晶の加護']];
 // ステータス算出：ランク基礎値 × (1 + レベル補正) ＋ 個体ばらつき（決定的）
 function speciesById(id){ return SPECIES.find(s => s[0] === id); }
 function statOf(sp, level){
@@ -385,7 +385,7 @@ const RANK_EXP_MUL = { E:1, D:1.1, C:1.25, B:1.45, A:1.7, S:2, Z:2.4 }; // 高�
 function expNeedFor(level, rank){ return Math.round(expNeed(level) * (RANK_EXP_MUL[rank] || 1)); }
 // ===== Sランク合成レシピ（2026-11-30 ユーザー追加ルール） =====
 // Sは「決まったAランク同士」の合成でのみ生まれる。それ以外のA+Aは合成不可。
-const FUSION_ONLY = new Set(['taitanmagunamu','deusuekusumakina','buraddikuiin','sakyubasuenpuresu','howaitowidou','mementomori','magumagiganto','diipushiienpuresu','seresutiaru','kuronosudoragon']);
+const FUSION_ONLY = new Set(['taitanmagunamu','deusuekusumakina','buraddikuiin','sakyubasuenpuresu','howaitowidou','mementomori','magumagiganto','diipushiienpuresu','seresutiaru','kuronosudoragon','takahashisan']);
 const S_RECIPES = [
   { a:'hiryuu',            b:'inferunodragon',   result:'enouryuu' },
   { a:'homurakoma',        b:'enma',             result:'fenikkusu' },

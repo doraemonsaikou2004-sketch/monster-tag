@@ -391,7 +391,7 @@
     background:#7a3fd1; color:#fff; margin-left:5px; }
   .battle-log { margin-top:10px; background:linear-gradient(180deg, rgba(10,20,48,.92), rgba(4,8,22,.94));
     border:1.5px solid #57a8e8; border-radius:10px; box-shadow:0 0 10px rgba(90,170,255,.35), inset 0 1px 0 rgba(255,255,255,.14);
-    padding:9px 11px; font-size:13px; font-weight:700; line-height:1.75; min-height:52px; }
+    padding:9px 11px; font-size:13px; font-weight:700; line-height:1.75; min-height:52px; max-height:200px; overflow-y:auto; }
   .battle-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:10px; }
   .battle-actions button { padding:13px 8px; font-size:15px; border-radius:16px;
     box-shadow:0 5px 0 rgba(0,0,0,.4), 0 8px 16px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.18); }
@@ -1385,6 +1385,9 @@
       '</div>';
     }).join('') +
     '<div class="detail-sec"><b>その他のアイテム</b></div>' +
+    (() => { const m = save.monsters.find(x => x.uid === detailUid); if (!m) return '';
+      return '<div style="font-size:12px;color:#9fc2ff;margin:0 0 6px">特訓で上げられる上限（モンスターごとに決まっています）<br>' +
+      [['hp','HP'],['atk','攻撃'],['def','防御'],['spd','速さ']].map(([k, lb]) => lb + ' あと' + trainRemain(m, k)).join(' ／ ') + '</div>'; })() +
     '<div class="item-row">' +
       '<div class="item-info"><div>特訓アイテム</div><small>所持 ' + (save.items.train || 0) + '個 / 選んだ能力 +3</small></div>' +
       '<select id="train-stat"><option value="hp">HP</option><option value="atk">攻撃</option><option value="def">防御</option><option value="spd">速さ</option></select>' +
@@ -1513,33 +1516,51 @@
       });
     }
   }
+  const TRAIN_CAP_BASE = { E:30, D:45, C:65, B:90, A:120, S:160, Z:220 };
+  function trainCapOf(sp){
+    let h = 0; const id = sp[0];
+    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return Math.round((TRAIN_CAP_BASE[sp[3]] || 30) * (0.85 + (h % 31) / 100));
+  }
+  function trainRemain(m, stat){
+    return Math.max(0, trainCapOf(speciesById(m.speciesId)) - ((m.bonus && m.bonus[stat]) || 0));
+  }
   function useStatBook(key, stat){
     const m = save.monsters.find(x => x.uid === detailUid);
     if (!m || (save.items[key] || 0) <= 0) return;
-    const n = Math.min(trainSel[key] || 1, save.items[key] || 0);
+    const names = { hp:'HP', atk:'攻撃', def:'防御', spd:'速さ' };
+    const remain = trainRemain(m, stat);
+    if (remain <= 0){ const msg = document.getElementById('detail-msg'); if (msg) msg.innerHTML = '<div class="detail-msg err">' + names[stat] + 'はもう上限だよ（このモンスターの上限）</div>'; return; }
+    let n = Math.min(trainSel[key] || 1, save.items[key] || 0);
     if (n <= 0) return;
+    n = Math.min(n, Math.ceil(remain / 8));
     save.items[key] -= n;
     if (!m.bonus) m.bonus = { hp:0, atk:0, def:0, spd:0 };
-    m.bonus[stat] = (m.bonus[stat] || 0) + 8 * n;
+    const gain = Math.min(8 * n, remain);
+    m.bonus[stat] = (m.bonus[stat] || 0) + gain;
     persist();
     openDetail(detailUid);
-    const names = { hp:'HP', atk:'攻撃', def:'防御', spd:'スピード' };
     const msg = document.getElementById('detail-msg');
-    if (msg) msg.innerHTML = '<div class="detail-msg">特訓の書を' + n + '冊読んだ！ ' + names[stat] + 'が' + (8 * n) + '上がった！</div>';
+    if (msg) msg.innerHTML = '<div class="detail-msg">特訓の書を' + n + '冊読んだ！ ' + names[stat] + 'が' + gain + '上がった！</div>';
   }
   function useTrainItem(){
     const m = save.monsters.find(x => x.uid === detailUid);
     if (!m || (save.items.train || 0) <= 0) return;
     const stat = document.getElementById('train-stat').value;
-    const n = Math.min(trainSel.train || 1, save.items.train || 0);
+    const names = { hp:'HP', atk:'攻撃', def:'防御', spd:'速さ' };
+    const remain = trainRemain(m, stat);
+    if (remain <= 0){ const msg = document.getElementById('detail-msg'); if (msg) msg.innerHTML = '<div class="detail-msg err">' + names[stat] + 'はもう上限だよ（このモンスターの上限）</div>'; return; }
+    let n = Math.min(trainSel.train || 1, save.items.train || 0);
     if (n <= 0) return;
+    n = Math.min(n, Math.ceil(remain / 3));
     save.items.train -= n;
-    m.bonus[stat] = (m.bonus[stat] || 0) + 3 * n;
+    if (!m.bonus) m.bonus = { hp:0, atk:0, def:0, spd:0 };
+    const gain = Math.min(3 * n, remain);
+    m.bonus[stat] = (m.bonus[stat] || 0) + gain;
     persist();
     openDetail(detailUid);
-    const names = { hp:'HP', atk:'攻撃', def:'防御', spd:'速さ' };
     const msg = document.getElementById('detail-msg');
-    if (msg) msg.innerHTML = '<div class="detail-msg">' + n + '回特訓した！ ' + names[stat] + 'が' + (3 * n) + '上がった！</div>';
+    if (msg) msg.innerHTML = '<div class="detail-msg">' + n + '回特訓した！ ' + names[stat] + 'が' + gain + '上がった！</div>';
   }
   function useSnack(){
     const m = save.monsters.find(x => x.uid === detailUid);
@@ -1636,13 +1657,13 @@
   }
 
   // ===== ガチャ =====
-  const GACHA_RATES = [ // [ランク, 確率%] 合計100 / Sは0.09%のシークレット
-    ['S', 0.09], ['A', 1], ['B', 2], ['C', 12], ['D', 27], ['E', 32.91], ['ITEM', 25]
+  const GACHA_RATES = [ // [ランク, 確率%] 合計100
+    ['S', 0.5], ['A', 1], ['B', 2], ['C', 12], ['D', 27], ['E', 32.5], ['ITEM', 25]
   ];
   const GACHA_ITEMS = [ // アイテム内訳（重み）
     ['expS','経験値の書（小）',28], ['heal','回復アイテム',20], ['snack','おやつ',14],
     ['train','特訓アイテム',12], ['expM','経験値の書（中）',12], ['revive','蘇生アイテム',6], ['expL','経験値の書（大）',4], ['textbook','技の教科書',4],
-    ['trainAtk','特訓の書・攻撃',3], ['trainDef','特訓の書・防御',3], ['trainSpd','特訓の書・スピード',3], ['trainHp','特訓の書・体力',3]
+    ['trainAtk','特訓の書・攻撃',3], ['trainDef','特訓の書・防御',3], ['trainSpd','特訓の書・スピード',3], ['trainHp','特訓の書・体力',3], ['pp','PP回復アイテム',8]
   ];
   function gachaRoll(){
     let r = Math.random() * 100, rank = 'E';
@@ -2548,9 +2569,11 @@
         fighterHtml(en, 'enemy', 'bf-enemy') +
         fighterHtml(me, 'mine', 'bf-mine') +
       '</div>' +
-      '<div class="battle-log">' + B.log.slice(-3).join('<br>') + '</div>' +
+      '<div class="battle-log">' + B.log.slice(-12).join('<br>') + '</div>' +
       '<div id="battle-actions"></div>';
     renderBattleActions();
+    const bl = document.querySelector('#screen-battle .battle-log');
+    if (bl) bl.scrollTop = bl.scrollHeight;
   }
   function renderBattleActions(){
     const box = document.getElementById('battle-actions');
@@ -2601,8 +2624,9 @@
     if (att.status === 'やけど') dmg = Math.floor(dmg * 0.7);
     if (def.flags && def.flags.intimidate) dmg = Math.floor(dmg * 0.9);
     if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.1);
+    if (def.flags && def.flags.tough) dmg = Math.floor(dmg * 0.9);
     dmg = Math.max(1, Math.floor(dmg * mult * (0.85 + Math.random() * 0.15)));
-    const crit = Math.random() < 1 / 16;
+    const crit = Math.random() < (att.flags && att.flags.critUp ? 1 / 6 : 1 / 16);
     if (crit) dmg = Math.max(1, Math.floor(dmg * 1.5));
     return { dmg, mult, crit, stab: stab > 1 };
   }
@@ -2686,7 +2710,7 @@
     const { dmg, mult, crit, stab } = calcDamage(att, def, mv);
     // なつき度が高いと まれにHP1で耐える
     let endured = false;
-    if (def.mon && (def.mon.affection || 0) >= 50 && def.hp - dmg <= 0 && def.hp > 1 && Math.random() < 0.15){
+    if (def.hp - dmg <= 0 && def.hp > 1 && ((def.mon && (def.mon.affection || 0) >= 50 && Math.random() < 0.15) || (def.flags && def.flags.endure && Math.random() < 0.3))){
       def.hp = 1; endured = true;
     } else {
       def.hp -= dmg;
@@ -2752,7 +2776,6 @@
     const actions = document.getElementById('battle-actions');
     if (actions) actions.innerHTML = '';
     const me = B.mine[B.myIdx], en = B.enemy[B.enIdx];
-    B.log = [];
     const mySpd = effSpd(me);
     const enSpd = effSpd(en);
     const myMove = () => {
@@ -2766,6 +2789,7 @@
   }
   function endTurn(){
     const pair = [B.mine[B.myIdx], B.enemy[B.enIdx]];
+    for (const f of pair) if (f && !f.fainted && f.flags && f.flags.spCharge) f.gauge = Math.min(100, f.gauge + 10);
     for (const f of pair){
       const foe = pair[0] === f ? pair[1] : pair[0];
       if (!f.fainted && (f.status === 'どく' || f.status === 'やけど' || f.status === 'のろい' || f.status === 'やどりぎ')){
@@ -2830,17 +2854,22 @@
     box.innerHTML = '<div class="battle-actions">' +
       '<button class="btn-3d btn-blue" id="bi-heal"' + ((save.items.heal || 0) === 0 ? ' disabled' : '') + '>回復アイテム（所持' + (save.items.heal || 0) + '）<br><small>HPを半分回復</small></button>' +
       '<button class="btn-3d btn-purple" id="bi-revive"' + ((save.items.revive || 0) === 0 || !B.mine.some(f => f.fainted) ? ' disabled' : '') + '>蘇生アイテム（所持' + (save.items.revive || 0) + '）<br><small>倒れた仲間を復活</small></button>' +
+      '<button class="btn-3d btn-green" id="bi-pp"' + ((save.items.pp || 0) === 0 ? ' disabled' : '') + '>PP回復アイテム（所持' + (save.items.pp || 0) + '）<br><small>全ての技のPPを10回復</small></button>' +
       '<button class="btn-3d btn-red wide" id="bi-back">もどる</button></div>';
     document.getElementById('bi-back').addEventListener('click', renderBattleActions);
     document.getElementById('bi-heal').addEventListener('click', () => {
       save.items.heal--; me.hp = Math.min(me.maxHp, me.hp + Math.floor(me.maxHp / 2));
-      B.log = [me.sp[1] + 'のHPが回復した！']; persist(); renderBattle(); cpuAction(); endTurn();
+      B.log.push(me.sp[1] + 'のHPが回復した！'); persist(); renderBattle(); cpuAction(); endTurn();
+    });
+    document.getElementById('bi-pp').addEventListener('click', () => {
+      save.items.pp--; me.pp = me.pp.map((p, i) => Math.min(me.moves[i].pp, p + 10));
+      B.log.push(me.sp[1] + 'の技のPPが回復した！'); persist(); renderBattle(); cpuAction(); endTurn();
     });
     document.getElementById('bi-revive').addEventListener('click', () => {
       const t = B.mine.find(f => f.fainted);
       if (!t) return;
       save.items.revive--; t.fainted = false; t.hp = Math.floor(t.maxHp / 2); t.status = null;
-      B.log = [t.sp[1] + 'が復活した！']; persist(); renderBattle(); cpuAction(); endTurn();
+      B.log.push(t.sp[1] + 'が復活した！'); persist(); renderBattle(); cpuAction(); endTurn();
     });
   }
   function goHomeAfterBattle(){
@@ -2849,7 +2878,7 @@
     renderHome();
   }
   // ===== 勝利時の経験値（相手の強さで変わる）＆演出 =====
-  const RANK_EXP = { E:14, D:22, C:36, B:58, A:95, S:160, Z:300 };
+  const RANK_EXP = { E:21, D:33, C:54, B:87, A:143, S:240, Z:450 };
   function expFromEnemies(enemies){
     return enemies.reduce((sum, f) => sum + Math.round((RANK_EXP[f.sp[3]] || 14) * (0.6 + f.level / 12)), 0);
   }
@@ -2933,7 +2962,7 @@
     box.addEventListener('click', finish);
   }
   const DROP_TABLE = [ ['expS',30], ['heal',14], ['snack',12], ['train',12], ['expM',10],
-    ['trainAtk',4], ['trainDef',4], ['trainSpd',4], ['trainHp',4], ['expL',3], ['textbook',3] ];
+    ['trainAtk',4], ['trainDef',4], ['trainSpd',4], ['trainHp',4], ['expL',3], ['textbook',3], ['pp',8] ];
   function rollDrop(){
     if (Math.random() >= 0.35) return null;
     let tot = 0; for (const [, w] of DROP_TABLE) tot += w;
@@ -3073,7 +3102,7 @@
         fighterHtml(p2, 'enemy', 'bf-enemy') +
         fighterHtml(p1, 'mine', 'bf-mine') +
       '</div>' +
-      '<div class="battle-log">' + V.log.slice(-3).join('<br>') + '</div>' +
+      '<div class="battle-log">' + V.log.slice(-12).join('<br>') + '</div>' +
       '<div class="box-count" style="margin-top:8px">プレイヤー' + V.turn + 'のターン（' + (cur.dname || cur.sp[1]) + '）</div>' +
       '<div class="battle-actions">' +
         cur.moves.map((mv, i) =>
@@ -3108,7 +3137,6 @@
     if (V.busy) return;
     V.busy = true; fxDelay = 700;
     const att = vActive(V.turn), def = vActive(V.turn === 1 ? 2 : 1);
-    V.log = [];
     const oldB = B;
     B = { log: V.log };
     const can = canAct(att);
@@ -3120,6 +3148,7 @@
     setTimeout(() => { V.busy = false; vAfterTurn(att, def); }, fxDelay);
   }
   function vAfterTurn(att, def){
+    for (const f of [att, def]) if (f && !f.fainted && f.flags && f.flags.spCharge) f.gauge = Math.min(100, f.gauge + 10);
     // ターン終了時の状態異常ダメージ
     for (const f of [att, def]){
       const foe = f === att ? def : att;
@@ -3202,7 +3231,7 @@
   let fusePick = [];
   let fuseSort = 'level';
   const NEXT_RANK = { E:'D', D:'C', C:'B', B:'A' };
-  function fuseNeedLv(rank){ return rank === 'A' ? 50 : rank === 'S' ? 100 : 10; }
+  function fuseNeedLv(rank){ return rank === 'A' ? 50 : (rank === 'S' || rank === 'Z') ? 100 : 10; }
   function closestChildPool(pool0, m1, m2){
     const pool = pool0.filter(s => !FUSION_ONLY.has(s[0]));
     const t1 = speciesById(m1.speciesId)[2], t2 = speciesById(m2.speciesId)[2];
@@ -3223,9 +3252,9 @@
     if (fusePick.length === 2){
       const [m1, m2] = fusePick.map(uid => save.monsters.find(x => x.uid === uid));
       const r1 = speciesById(m1.speciesId)[3], r2 = speciesById(m2.speciesId)[3];
-      if (m1.level < fuseNeedLv(r1) || m2.level < fuseNeedLv(r2)) predict = 'レベルが足りません（A同士はLv.50以上、S同士はLv.100以上、それ以外はLv.10以上）';
+      if (m1.level < fuseNeedLv(r1) || m2.level < fuseNeedLv(r2)) predict = 'レベルが足りません（A同士はLv.50以上、S同士・Z同士はLv.100以上、それ以外はLv.10以上）';
       else if (r1 !== r2) predict = '同じランク同士でしか合成できません';
-      else if (r1 === 'Z') predict = 'Zランクはこれ以上合成できません';
+      else if (r1 === 'Z'){ predict = '結果：Zランクのどれか（ランダム）'; canFuse = true; }
       else if (r1 === 'S'){ predict = '結果：Zランクのどれか（ランダム）'; canFuse = true; }
       else if (r1 === 'A'){
         const rec = sRecipeFor(m1.speciesId, m2.speciesId);
@@ -3288,7 +3317,7 @@
         const pool = closestChildPool(SPECIES.filter(s => s[3] === 'S'), m1, m2);
         childSp = pool[Math.floor(Math.random() * pool.length)];
       }
-    } else if (rank === 'S'){
+    } else if (rank === 'S' || rank === 'Z'){
       const pool = closestChildPool(SPECIES.filter(s => s[3] === 'Z'), m1, m2);
       childSp = pool[Math.floor(Math.random() * pool.length)];
     } else {
@@ -3333,13 +3362,14 @@
     'マサイの国の戦士たち': { items: { train: 500, trainAtk: 500, trainDef: 500, trainSpd: 500, trainHp: 500 }, label: '特訓アイテムと特訓の書（攻撃・防御・スピード・体力）を500個ずつ' },
     'まほうのことば': { items: { textbook: 1000 }, label: '技の教科書を1000個' },
     'おかしな国': { items: { snack: 10000, heal: 100 }, label: 'おやつ1万個と回復アイテム100個' },
-    'だがしかししかし': { coins: 100000000, items: { expS: 100000000, expM: 100000000, expL: 100000000, trainAtk: 100000000, trainDef: 100000000, trainSpd: 100000000, trainHp: 100000000, textbook: 100000000 }, label: '全ての書を1億個ずつと1億金貨' }
+    'だがしかししかし': { coins: 100000000, items: { expS: 100000000, expM: 100000000, expL: 100000000, trainAtk: 100000000, trainDef: 100000000, trainSpd: 100000000, trainHp: 100000000, textbook: 100000000 }, label: '全ての書を1億個ずつと1億金貨' },
+    'パチンカスしか勝たん': { monster: 'takahashisan', label: '高橋さん（全能力999999）' }
   };
   const ITEM_NAMES = { expS:'経験値の書（小）', expM:'経験値の書（中）', expL:'経験値の書（大）',
     heal:'回復アイテム', revive:'蘇生アイテム', train:'特訓アイテム', snack:'おやつ', textbook:'技の教科書',
-    trainAtk:'特訓の書・攻撃', trainDef:'特訓の書・防御', trainSpd:'特訓の書・スピード', trainHp:'特訓の書・体力' };
+    trainAtk:'特訓の書・攻撃', trainDef:'特訓の書・防御', trainSpd:'特訓の書・スピード', trainHp:'特訓の書・体力', pp:'PP回復アイテム' };
   const SHOP_ITEMS = [ ['expS',50], ['expM',200], ['expL',700], ['heal',100], ['revive',300], ['train',500], ['snack',100], ['textbook',800],
-    ['trainAtk',600], ['trainDef',600], ['trainSpd',600], ['trainHp',600] ];
+    ['trainAtk',600], ['trainDef',600], ['trainSpd',600], ['trainHp',600], ['pp',200] ];
   if (!save.profile) save.profile = { comment: '', favorites: [] };
   if (!Array.isArray(save.profile.favorites)) save.profile.favorites = [];
   if (save.profile.hero === undefined) save.profile.hero = null;
@@ -3468,8 +3498,8 @@
     ['stab', 'タイプ一致', '技のタイプと自分のタイプが同じだと、威力が1.2倍になります（「タイプ一致！」と表示されます）。必殺技にも適用されます。'],
     ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」を使うと新しい技を覚えられます。技には、自分の攻撃を大きく上げるバフ技や、相手の能力を大きく下げるデバフ技もあります。'],
     ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：2ターン動けません。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下し、1段階ごとに1.3倍ずつ変わります。<br>素早さが高い方が先に攻撃します。素早さが相手より高いと、差が大きいほど攻撃をかわしやすくなります（最大25%）。'],
-    ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
-    ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれます。「配合表」ボタンで特定の組み合わせも確認できます。合成でしか生まれない「合成限定」モンスターもいます。'],
+    ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、急所に当たりやすい、倒れそうでHP1で耐える、毎ターン必殺技ゲージがたまる、受けるダメージが1割減る、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
+    ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士・Z同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれ、Z＋ZでもランダムなZランクが生まれます。「配合表」ボタンで特定の組み合わせも確認できます。合成でしか生まれない「合成限定」モンスターもいます。'],
     ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.09%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
     ['level', 'レベルと育成', 'レベルの上限は100。バトルに勝つと経験値が入り、相手が強いほど多くもらえます。高ランクのモンスターほどレベルが上がりにくくなっています。「経験値の書」でも育てられます。「特訓の書」で好きな能力を+8、おやつでなつき度アップ（必殺技が強くなり、たまに瀕死で耐えます）。なつき度が高いモンスターは、バトルでもらえる経験値も少し増えます（最大+25%）。'],
     ['online', 'オンライン・フレンド', 'タイトル画面でGoogleログインすると使えます。オンライン対戦（ルームの合言葉／ランダムマッチ）、協力ボス戦（2人で1体ずつ出して強敵に挑む）、フレンド追加（8桁のIDで検索）ができます。'],
@@ -3767,10 +3797,16 @@
     if (save.usedPasswords.includes(v)) return show('その合言葉はもう使っています', true);
     save.usedPasswords.push(v);
     save.coins += pw.coins || 0;
+    if (pw.monster){
+      const tsp = speciesById(pw.monster);
+      const tst = statOf(tsp, 100);
+      save.monsters.push({ uid: save.nextUid++, speciesId: pw.monster, level: 100, exp: 0, affection: 100,
+        bonus: { hp: 999999 - tst.hp, atk: 999999 - tst.atk, def: 999999 - tst.def, spd: 999999 - tst.spd } });
+    }
     if (pw.items) for (const k of Object.keys(pw.items)) save.items[k] = (save.items[k] || 0) + pw.items[k];
     let label = pw.label;
     if (pw.randomItem){
-      const pool = ['expS','expM','expL','train','snack','heal','revive','textbook','trainAtk','trainDef','trainSpd','trainHp'];
+      const pool = ['expS','expM','expL','train','snack','heal','revive','textbook','trainAtk','trainDef','trainSpd','trainHp','pp'];
       const key = pool[Math.floor(Math.random() * pool.length)];
       save.items[key] = (save.items[key] || 0) + pw.randomItem;
       label = ITEM_NAMES[key] + ' ×' + pw.randomItem + '（ランダム）';

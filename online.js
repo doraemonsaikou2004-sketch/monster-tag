@@ -213,8 +213,9 @@ const FIREBASE_CONFIG = {
     if (att.status === 'やけど') dmg = Math.floor(dmg * 0.7);
     if (def.flags && def.flags.intimidate) dmg = Math.floor(dmg * 0.9);
     if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.1);
+    if (def.flags && def.flags.tough) dmg = Math.floor(dmg * 0.9);
     dmg = Math.max(1, Math.floor(dmg * mult * (0.85 + Math.random() * 0.15)));
-    const crit = Math.random() < 1 / 16;
+    const crit = Math.random() < (att.flags && att.flags.critUp ? 1 / 6 : 1 / 16);
     if (crit) dmg = Math.max(1, Math.floor(dmg * 1.5));
     return { dmg, mult, crit, stab: stab > 1 };
   }
@@ -278,8 +279,10 @@ const FIREBASE_CONFIG = {
       return;
     }
     const { dmg, mult, crit, stab } = oDamage(att, def, mv.power, mv.type || att.type);
-    def.hp -= dmg;
-    log.push(att.name + 'の' + mv.name + '！ ' + def.name + 'に' + dmg + 'ダメージ' + (crit ? '（急所に当たった！）' : '') + (stab ? '（タイプ一致！）' : '') + (mult > 1 ? '（効果ばつぐん！）' : mult < 1 ? '（いまひとつ…）' : ''));
+    let oEndured = false;
+    if (def.flags && def.flags.endure && def.hp - dmg <= 0 && def.hp > 1 && Math.random() < 0.3){ def.hp = 1; oEndured = true; }
+    else def.hp -= dmg;
+    log.push(att.name + 'の' + mv.name + '！ ' + def.name + 'に' + dmg + 'ダメージ' + (crit ? '（急所に当たった！）' : '') + (stab ? '（タイプ一致！）' : '') + (mult > 1 ? '（効果ばつぐん！）' : mult < 1 ? '（いまひとつ…）' : '') + (oEndured ? ' しかし特性で耐えた！' : ''));
     att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 38 : 25));
     def.gauge = Math.min(100, def.gauge + (def.flags && def.flags.gaugeUp ? 23 : 15));
     if (mv.status && !def.status && !(def.flags && def.flags.immune) && def.hp > 0 && Math.random() < 0.3){
@@ -359,6 +362,7 @@ const FIREBASE_CONFIG = {
   const O = window.MT_ONLINE;
   if (!O || !O.enabled) return;
   let roomCode = null, roomRef = null, unsub = null, isHost = false, mode = 'versus';
+  let myRole = 'host', pendingAct = null, rewardedRoom = null, roomCache = null;
   let myTeamSel = [];
   let hbTimer = null, pickSort = 'level', roomGone = false;
 
@@ -367,7 +371,7 @@ const FIREBASE_CONFIG = {
     stopHeartbeat();
     hbTimer = setInterval(() => {
       if (!roomRef) return;
-      const upd = {}; upd[isHost ? 'seenH' : 'seenG'] = Date.now();
+      const upd = {}; upd[myRole === 'host' ? 'seenH' : myRole === 'guest2' ? 'seenG2' : 'seenG'] = Date.now();
       roomRef.update(upd).catch(() => {});
     }, 5000);
   }
@@ -392,7 +396,7 @@ const FIREBASE_CONFIG = {
     root().innerHTML =
       '<div class="gold-panel" style="padding:16px;text-align:center">' +
       '<div style="font-size:19px;font-weight:900">' + (m === 'versus' ? 'オンライン対戦' : 'オンライン協力ボス戦') + '</div>' +
-      (m === 'boss' ? '<div style="margin-top:10px"><div style="font-size:12px;color:#9fc2ff">ボスの強さ（ルームを作る人が選べます）</div><div style="display:flex;gap:6px;margin-top:6px">' +
+      (m === 'boss' ? '<div style="margin-top:10px"><div style="font-size:12px;color:#9fc2ff">ボスの強さ（ルームを作る人が選べます）<br>最大3人で協力！ 敵はボス＋お供2体で、攻撃する相手を選べます</div><div style="display:flex;gap:6px;margin-top:6px">' +
         BOSS_TIERS.map(t => '<button class="btn-3d ' + (bossTier === t.level ? 'btn-gold' : 'btn-blue') + '" data-boss-tier="' + t.level + '" style="flex:1;padding:8px 2px;font-size:12px">【' + t.label + '】<br>Lv.' + t.level + '</button>').join('') + '</div></div>' : '') +
       '<button class="btn-3d btn-gold modal-close" id="ol-create">ルームを作る</button>' +
       (m === 'versus' ? '<button class="btn-3d btn-purple modal-close" id="ol-quick">ランダムマッチ（すぐ対戦）</button>' : '') +
@@ -500,7 +504,7 @@ const FIREBASE_CONFIG = {
   }
   async function createRoom(quick){
     if (!O.ready) return msg('ログイン中です…少し待ってね', true);
-    roomCode = code6(); isHost = true; roomGone = false;
+    roomCode = code6(); isHost = true; roomGone = false; myRole = 'host'; pendingAct = null;
     roomRef = O.db.collection('rooms').doc(roomCode);
     const me = { uid: O.uid, name: save.name, playerId: save.playerId };
     const data = { mode, status:'waiting', host: me, guest: null, quick: !!quick, seenH: Date.now(), seenG: null, log:['ルームが作られました'], createdAt: Date.now() };
@@ -511,7 +515,10 @@ const FIREBASE_CONFIG = {
       data.boss.maxHp = Math.floor(data.boss.maxHp * b.hpMul); data.boss.hp = data.boss.maxHp;
       data.log.push('【' + b.label + '】Lv.' + b.level + ' ' + data.boss.name + ' が現れた！');
       data.pH = { team: myFighters(), idx: 0 }; data.pG = null;
-      data.actions = { host:null, guest:null }; data.winner = null;
+      data.guest2 = null; data.pG2 = null; data.seenG2 = null;
+      const glv = Math.max(10, b.level - 10);
+      data.foes = BOSS_POOL_S.filter(id => id !== b.id).sort(() => Math.random() - 0.5).slice(0, 2).map(id => O.oFighter(speciesById(id), glv, null));
+      data.actions = { host:null, guest:null, guest2:null }; data.winner = null;
     }
     await roomRef.set(data);
     watchRoom();
@@ -535,8 +542,10 @@ const FIREBASE_CONFIG = {
     const d = snap.data();
     if (d.status !== 'waiting'){ root().innerHTML = ''; O.openOnlineLobby(mode); return msg2('そのルームはもう始まっています'); }
     const me = { uid: O.uid, name: save.name, playerId: save.playerId };
-    if (d.mode === 'versus') await roomRef.update({ guest: me, teamG: myFighters(), status:'fighting', seenG: Date.now(), log:['対戦開始！'] });
-    else await roomRef.update({ guest: me, pG: { team: myFighters(), idx: 0 }, status:'fighting', seenG: Date.now(), log:['協力ボス戦開始！'] });
+    if (d.mode === 'versus'){ myRole = 'guest'; await roomRef.update({ guest: me, teamG: myFighters(), status:'fighting', seenG: Date.now(), log:['対戦開始！'] }); }
+    else if (!d.guest){ myRole = 'guest'; await roomRef.update({ guest: me, pG: { team: myFighters(), idx: 0 }, seenG: Date.now() }); }
+    else if (!d.guest2){ myRole = 'guest2'; await roomRef.update({ guest2: me, pG2: { team: myFighters(), idx: 0 }, seenG2: Date.now() }); }
+    else { root().innerHTML = ''; O.openOnlineLobby(mode); return msg2('そのルームは満員です'); }
     watchRoom();
     startHeartbeat();
   }
@@ -557,9 +566,18 @@ const FIREBASE_CONFIG = {
         return;
       }
       const d = snap.data();
+      roomCache = d;
+      if (d.status === 'waiting' && d.mode === 'boss'){ renderBossWaiting(d); return; }
       if (d.status === 'fighting'){
-        const foeSeen = isHost ? d.seenG : d.seenH;
-        if (foeSeen && Date.now() - foeSeen > 25000){
+        let stale = false;
+        if (d.mode === 'boss'){
+          const seens = myRole === 'host' ? [d.guest ? d.seenG : null, d.guest2 ? d.seenG2 : null] : [d.seenH];
+          stale = seens.some(s => s && Date.now() - s > 25000);
+        } else {
+          const foeSeen = isHost ? d.seenG : d.seenH;
+          stale = !!(foeSeen && Date.now() - foeSeen > 25000);
+        }
+        if (stale){
           stopHeartbeat();
           root().innerHTML = '<div class="gold-panel" style="padding:22px;text-align:center">' +
             '<div style="font-size:16px;font-weight:900">相手の接続が切れたみたいです</div>' +
@@ -569,6 +587,7 @@ const FIREBASE_CONFIG = {
         }
       }
       if (d.status === 'fighting' || d.status === 'done') renderRoom(d);
+      if (d.status === 'done' && d.mode === 'boss' && d.winner === 'coop' && rewardedRoom !== roomCode){ rewardedRoom = roomCode; rewardBoss(d.boss, d.foes || []); }
       if (isHost && d.status === 'fighting') maybeResolve(d);
     });
   }
@@ -581,13 +600,28 @@ const FIREBASE_CONFIG = {
       '<div class="hp-bar"><i class="' + (pct <= 25 ? 'low' : '') + '" style="width:' + pct + '%"></i></div>' +
       '<div class="gauge-bar"><i style="width:' + f.gauge + '%"></i></div></div>';
   }
+  function renderBossWaiting(d){
+    const members = [['ホスト', d.host], ['ゲスト', d.guest], ['ゲスト2', d.guest2]].filter(([, u]) => u);
+    root().innerHTML = '<div class="gold-panel" style="padding:20px;text-align:center">' +
+      '<div style="font-size:15px;color:#cfe0ff">ルームコード</div>' +
+      '<div style="font-size:32px;font-weight:900;letter-spacing:4px;color:#ffd94d">' + roomCode + '</div>' +
+      '<div style="margin:10px 0">' + members.map(([l, u]) => '<div style="margin:3px 0">' + l + '：' + u.name + '</div>').join('') + '</div>' +
+      '<div style="font-size:13px">参加者 ' + members.length + ' / 3人（2人以上で開始できます）</div>' +
+      (isHost ? '<button class="btn-3d btn-gold modal-close" id="o-start"' + (members.length < 2 ? ' disabled' : '') + '>バトル開始！</button>'
+              : '<div class="box-count" style="margin-top:8px">ホストが開始するのを待っています…</div>') +
+      '<button class="btn-3d btn-blue modal-close" id="ol-cancel">やめる（もどる）</button></div>';
+    const st = document.getElementById('o-start');
+    if (st) st.addEventListener('click', async () => { await roomRef.update({ status:'fighting', log:['協力ボス戦開始！'] }); });
+    document.getElementById('ol-cancel').addEventListener('click', exitToMenu);
+  }
   function renderRoom(d){
     window.MT_IN_BATTLE = d.status === 'fighting';
     if (d.mode === 'versus') renderVersusRoom(d); else renderBossRoom(d);
   }
   function myActive(d){
     if (d.mode === 'versus') return isHost ? d.teamH[d.iH] : d.teamG[d.iG];
-    return isHost ? d.pH.team[d.pH.idx] : d.pG.team[d.pG.idx];
+    const P = myRole === 'host' ? d.pH : myRole === 'guest2' ? d.pG2 : d.pG;
+    return P ? P.team[P.idx] : null;
   }
   function oBadge(t){ return t ? '<span class="type-badge type-' + t + '">' + t + '</span>' : ''; }
   function oSpecInfo(mv){
@@ -601,28 +635,48 @@ const FIREBASE_CONFIG = {
     return s;
   }
   function actionButtons(d, f){
-    const myKey = isHost ? 'host' : 'guest';
-    if (d.status === 'done') return '<div class="detail-msg">' + (d.winner === (isHost ? 'host' : 'guest') ? '勝ちました！' : d.winner === 'coop' ? 'ボスを倒した！' : '負けてしまいました…') + '</div><button class="btn-3d btn-gold modal-close" id="o-exit">バトルメニューへ</button>';
-    if (d.actions[myKey]) return '<div class="box-count">相手の入力を待っています…</div>';
+    const myKey = myRole;
+    if (d.status === 'done') return '<div class="detail-msg">' + (d.winner === myRole ? '勝ちました！' : d.winner === 'coop' ? 'ボスを倒した！' : '負けてしまいました…') + '</div><button class="btn-3d btn-gold modal-close" id="o-exit">バトルメニューへ</button>';
+    if (d.actions[myKey]) return '<div class="box-count">みんなの入力を待っています…</div>';
+    if (d.mode === 'boss' && f && f.fainted) return '<div class="box-count">倒れてしまった…仲間の戦いを見守ろう</div>';
+    if (d.mode === 'boss' && pendingAct){
+      const foes = [d.boss].concat(d.foes || []);
+      return '<div class="box-count">攻撃する相手を選んでね</div><div class="battle-actions">' +
+        foes.map((e, i) => '<button class="btn-3d btn-red" data-otarget="' + i + '"' + (e.fainted ? ' disabled' : '') + '>' + (i === 0 ? 'ボス：' : 'お供：') + e.name + ' Lv.' + e.level + '<br><small>HP ' + Math.max(0, e.hp) + '/' + e.maxHp + '</small></button>').join('') +
+        '<button class="btn-3d btn-blue" data-otarget="back">もどる</button></div>';
+    }
     return '<div class="battle-actions">' +
       f.moves.map((mv, i) => '<button class="btn-3d btn-blue" data-oact="move:' + i + '"' + (f.pp[i] <= 0 ? ' disabled' : '') + '>' + mv.name + ' ' + oBadge(mv.type) + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + f.pp[i] + '/' + mv.pp + (oSpecInfo(mv) ? ' / ' + oSpecInfo(mv) : '') + '</small></button>').join('') +
       '<button class="btn-3d btn-gold" data-oact="special"' + (f.gauge < 100 ? ' disabled' : '') + '>' + f.special.name + '（必殺技・威力160）' + oBadge(f.special.type) + '</button>' +
       (d.mode === 'boss' ? '<button class="btn-3d btn-purple" data-oact="heal">回復アイテム（' + (save.items.heal || 0) + '）</button>' +
-      '<button class="btn-3d btn-red" data-oact="revive">蘇生アイテム（' + (save.items.revive || 0) + '）</button>' : '') +
+      '<button class="btn-3d btn-red" data-oact="revive">蘇生アイテム（' + (save.items.revive || 0) + '）</button>' +
+      '<button class="btn-3d btn-green" data-oact="pp">PP回復アイテム（' + (save.items.pp || 0) + '）</button>' : '') +
       '</div>';
   }
   function bindActions(d){
     const exitBtn = document.getElementById('o-exit');
     if (exitBtn) exitBtn.addEventListener('click', exitToMenu);
+    root().querySelectorAll('[data-otarget]').forEach(b => b.addEventListener('click', async () => {
+      if (b.dataset.otarget === 'back'){ pendingAct = null; renderRoom(d); return; }
+      const act = Object.assign({}, pendingAct, { target: Number(b.dataset.otarget) });
+      pendingAct = null;
+      const upd = {}; upd['actions.' + myRole] = act;
+      await roomRef.update(upd);
+    }));
     root().querySelectorAll('[data-oact]').forEach(b => b.addEventListener('click', async () => {
       const v = b.dataset.oact;
-      const myKey = isHost ? 'host' : 'guest';
       let act;
       if (v === 'special') act = { type:'special' };
       else if (v === 'heal'){ if ((save.items.heal || 0) <= 0) return; save.items.heal--; persist(); act = { type:'item-heal' }; }
       else if (v === 'revive'){ if ((save.items.revive || 0) <= 0) return; save.items.revive--; persist(); act = { type:'item-revive' }; }
+      else if (v === 'pp'){ if ((save.items.pp || 0) <= 0) return; save.items.pp--; persist(); act = { type:'item-pp' }; }
       else act = { type:'move', idx: Number(v.split(':')[1]) };
-      const upd = {}; upd['actions.' + myKey] = act;
+      if (d.mode === 'boss' && (act.type === 'special' || act.type === 'move')){
+        const me = myActive(d);
+        const mv = act.type === 'special' ? { kind:'attack' } : (me ? me.moves[act.idx] : null);
+        if (mv && (mv.kind === 'attack' || mv.kind === 'statusOnly' || (mv.kind === 'stat' && mv.target === 'foe'))){ pendingAct = act; renderRoom(d); return; }
+      }
+      const upd = {}; upd['actions.' + myRole] = act;
       await roomRef.update(upd);
     }));
   }
@@ -633,28 +687,43 @@ const FIREBASE_CONFIG = {
       '<div class="battle-stage">' + hpPanelO(foe, 'enemy', '相手') + hpPanelO(me, 'mine', '自分') +
       '<div class="fighter enemy"><img src="assets/' + foe.speciesId + '.jpg" alt=""></div>' +
       '<div class="fighter mine"><img src="assets/' + me.speciesId + '.jpg" alt=""></div></div>' +
-      '<div class="battle-log">' + (d.log || []).slice(-3).join('<br>') + '</div>' +
+      '<div class="battle-log">' + (d.log || []).slice(-12).join('<br>') + '</div>' +
       '<div id="o-actions">' + actionButtons(d, me) + '</div>';
     bindActions(d);
+    const blv = root().querySelector('.battle-log');
+    if (blv) blv.scrollTop = blv.scrollHeight;
   }
   function renderBossRoom(d){
     const me = myActive(d);
-    const ally = isHost ? (d.pG ? d.pG.team[d.pG.idx] : null) : d.pH.team[d.pH.idx];
+    if (!me){ root().innerHTML = '<div class="box-count">読み込み中…</div>'; return; }
+    const foes = d.foes || [];
+    const allies = [['ホスト', d.host, d.pH, 'host'], ['ゲスト', d.guest, d.pG, 'guest'], ['ゲスト2', d.guest2, d.pG2, 'guest2']]
+      .filter(([, u, P, r]) => u && P && r !== myRole)
+      .map(([l, u, P]) => { const f = P.team[P.idx]; return '<div class="box-count" style="margin-top:4px">仲間（' + l + '・' + u.name + '）：' + (f ? f.name + ' HP ' + Math.max(0, f.hp) + '/' + f.maxHp + (f.fainted ? '（倒れた）' : '') : '') + '</div>'; }).join('');
     root().innerHTML =
       '<div class="battle-stage">' + hpPanelO(d.boss, 'enemy', 'ボス') + hpPanelO(me, 'mine', '自分') +
       '<div class="fighter enemy"><img src="assets/' + d.boss.speciesId + '.jpg" alt=""></div>' +
       '<div class="fighter mine"><img src="assets/' + me.speciesId + '.jpg" alt=""></div></div>' +
-      (ally ? '<div class="box-count" style="margin-top:6px">仲間：' + ally.name + ' HP ' + Math.max(0, ally.hp) + '/' + ally.maxHp + '</div>' : '') +
-      '<div class="battle-log">' + (d.log || []).slice(-3).join('<br>') + '</div>' +
+      (foes.length ? '<div style="display:flex;gap:8px;margin-top:8px">' + foes.map(e =>
+        '<div style="flex:1">' + hpPanelO(e, 'enemy', 'お供') + '<img src="assets/' + e.speciesId + '.jpg" alt="" style="width:100%;height:84px;object-fit:cover;border-radius:10px;margin-top:4px"></div>').join('') + '</div>' : '') +
+      allies +
+      '<div class="battle-log">' + (d.log || []).slice(-12).join('<br>') + '</div>' +
       '<div id="o-actions">' + actionButtons(d, me) + '</div>';
     bindActions(d);
+    const bl = root().querySelector('.battle-log');
+    if (bl) bl.scrollTop = bl.scrollHeight;
   }
   async function maybeResolve(d){
-    if (!d.actions.host || !d.actions.guest) return;
+    if (d.mode === 'boss'){
+      const parts = [['host', d.pH], ['guest', d.pG]];
+      if (d.pG2) parts.push(['guest2', d.pG2]);
+      const ready = parts.every(([k, P]) => d.actions[k] || (P && P.team.every(f => f.fainted)));
+      if (!ready) return;
+    } else if (!d.actions.host || !d.actions.guest) return;
     const log = [];
     if (d.mode === 'versus') resolveVersus(d, log); else resolveBoss(d, log);
-    d.log = log;
-    d.actions = { host: null, guest: null };
+    d.log = (d.log || []).concat(log).slice(-48);
+    d.actions = { host: null, guest: null, guest2: null };
     await roomRef.set(d);
   }
   function applyAction(att, def, act, log, team){
@@ -672,6 +741,9 @@ const FIREBASE_CONFIG = {
     } else if (act.type === 'item-heal'){
       att.hp = Math.min(att.maxHp, att.hp + Math.floor(att.maxHp / 2));
       log.push(att.name + 'は回復アイテムでHPが回復した！');
+    } else if (act.type === 'item-pp'){
+      att.pp = att.pp.map((p, i) => Math.min(att.moves[i].pp, p + 10));
+      log.push(att.name + 'の技のPPが回復した！');
     } else if (act.type === 'item-revive'){
       const t = (team || []).find(f => f.fainted);
       if (t){ t.fainted = false; t.hp = Math.floor(t.maxHp / 2); t.status = null; log.push(t.name + 'が復活した！'); }
@@ -686,37 +758,55 @@ const FIREBASE_CONFIG = {
     for (const [key, att, def] of order){
       if (!att.fainted && !def.fainted) applyAction(att, def, d.actions[key], log, key === 'host' ? d.teamH : d.teamG);
     }
+    for (const f of [H, G]) if (!f.fainted && f.flags && f.flags.spCharge) f.gauge = Math.min(100, f.gauge + 10);
     O.oStatusDamage(H, log, G); O.oStatusDamage(G, log, H);
     if (G.fainted){ const n = d.teamG.findIndex(f => !f.fainted); if (n === -1){ d.status = 'done'; d.winner = 'host'; log.push('ホストの勝ち！'); } else { d.iG = n; log.push('相手は' + d.teamG[n].name + 'をくりだした！'); } }
     if (H.fainted){ const n = d.teamH.findIndex(f => !f.fainted); if (n === -1){ d.status = 'done'; d.winner = 'guest'; log.push('ゲストの勝ち！'); } else { d.iH = n; log.push('ホストは' + d.teamH[n].name + 'をくりだした！'); } }
   }
   function resolveBoss(d, log){
-    const boss = d.boss;
-    const P = [ ['host', d.pH.team[d.pH.idx], d.pH.team], ['guest', d.pG.team[d.pG.idx], d.pG.team] ];
-    P.sort((a, b) => b[1].spd - a[1].spd);
-    for (const [key, f, team] of P){
-      if (!f.fainted && !boss.fainted) applyAction(f, boss, d.actions[key], log, team);
-    }
-    if (!boss.fainted){
-      for (const [, f] of [['host', d.pH.team[d.pH.idx]], ['guest', d.pG.team[d.pG.idx]]]){
-        if (f.fainted) continue;
-        const mv = boss.gauge >= 100
-          ? { name: boss.special.name, kind:'attack', power: boss.special.power, status: null }
-          : boss.moves[Math.floor(Math.random() * boss.moves.length)];
-        if (mv.power === boss.special.power) boss.gauge = 0;
-        log.push('ボスの全体攻撃！');
-        O.oAttack(boss, f, mv, log);
+    const foes = [d.boss].concat(d.foes || []);
+    const parts = [['host', d.pH], ['guest', d.pG]];
+    if (d.pG2) parts.push(['guest2', d.pG2]);
+    const units = [];
+    for (const [key, P] of parts){ const f = P.team[P.idx]; if (f && !f.fainted) units.push({ side:'p', key, f, team: P.team, act: d.actions[key] }); }
+    for (const e of foes) if (!e.fainted) units.push({ side:'e', f: e });
+    const spdOf = f => f.spd * O.oStageMult(f, 'spd') * (f.status === 'まひ' ? .5 : 1);
+    units.sort((a, b) => spdOf(b.f) - spdOf(a.f));
+    for (const u of units){
+      if (u.f.fainted) continue;
+      if (u.side === 'p'){
+        if (!u.act) continue;
+        let tgt = null;
+        if (u.act.type === 'move' || u.act.type === 'special'){
+          tgt = foes[u.act.target || 0];
+          if (!tgt || tgt.fainted) tgt = foes.find(e => !e.fainted);
+          if (!tgt) break;
+        }
+        applyAction(u.f, tgt || foes[0], u.act, log, u.team);
+      } else {
+        const targets = parts.map(([, P]) => P.team[P.idx]).filter(f => f && !f.fainted);
+        if (!targets.length) break;
+        const t = targets[Math.floor(Math.random() * targets.length)];
+        const b = u.f;
+        const useSpecial = b.gauge >= 100;
+        const mv = useSpecial ? { name: b.special.name, kind:'attack', power: b.special.power, status: null } : b.moves[Math.floor(Math.random() * b.moves.length)];
+        if (useSpecial) b.gauge = 0;
+        O.oAttack(b, t, mv, log);
       }
     }
-    O.oStatusDamage(d.pH.team[d.pH.idx], log, boss); O.oStatusDamage(d.pG.team[d.pG.idx], log, boss);
-    if (boss.fainted){ d.status = 'done'; d.winner = 'coop'; log.push('ボスを倒した！'); rewardBoss(boss); }
-    else if (d.pH.team[d.pH.idx].fainted && d.pG.team[d.pG.idx].fainted){ d.status = 'done'; d.winner = 'boss'; log.push('全滅してしまった…'); }
+    for (const [, P] of parts){ const f = P.team[P.idx]; if (f && !f.fainted && f.flags && f.flags.spCharge) f.gauge = Math.min(100, f.gauge + 10); }
+    for (const e of foes) if (!e.fainted && e.flags && e.flags.spCharge) e.gauge = Math.min(100, e.gauge + 10);
+    for (const [, P] of parts){ const f = P.team[P.idx]; if (f) O.oStatusDamage(f, log, foes.find(e => !e.fainted) || d.boss); }
+    for (const e of foes){ if (!e.fainted){ const t = parts.map(([, P]) => P.team[P.idx]).find(f => f && !f.fainted); if (t) O.oStatusDamage(e, log, t); } }
+    if (foes.every(e => e.fainted)){ d.status = 'done'; d.winner = 'coop'; log.push('敵を全て倒した！'); }
+    else if (parts.every(([, P]) => P.team.every(f => f.fainted))){ d.status = 'done'; d.winner = 'boss'; log.push('全滅してしまった…'); }
   }
-  function rewardBoss(boss){
+  function rewardBoss(boss, foes){
     // 自分の参加モンスターに経験値（ボスの強さに応じて）、コイン100（各プレイヤーが自分の端末で受け取る）
     save.coins += boss ? boss.level * 5 : 100;
-    const RANK_EXP = { E:14, D:22, C:36, B:58, A:95, S:160, Z:300 };
-    const expGain = boss ? Math.round((RANK_EXP[boss.rank] || 58) * (0.6 + boss.level / 12)) : 80;
+    const RANK_EXP = { E:21, D:33, C:54, B:87, A:143, S:240, Z:450 };
+    let expGain = boss ? Math.round((RANK_EXP[boss.rank] || 58) * (0.6 + boss.level / 12)) : 120;
+    for (const e of (foes || [])){ expGain += Math.round((RANK_EXP[e.rank] || 58) * (0.6 + e.level / 12)); save.coins += e.level * 2; }
     for (const uid of myTeamSel){
       const m = save.monsters.find(x => x.uid === uid);
       if (!m) continue;
