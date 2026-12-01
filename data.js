@@ -1,9 +1,9 @@
 // モンスタータッグ Web版 — モンスターデータ（全273体）
 // stats はランク基礎値＋個体ごとの決定的なばらつきで算出（statOf関数）
 const RANK_BASE = {
-  Z:{hp:225,atk:142,def:118,spd:122},
-  S:{hp:175,atk:112,def:94,spd:98},
-  A:{hp:135,atk:88,def:73,spd:78},
+  Z:{hp:285,atk:180,def:150,spd:155},
+  S:{hp:205,atk:135,def:112,spd:118},
+  A:{hp:148,atk:96,def:80,spd:85},
   B:{hp:100,atk:64,def:55,spd:58},
   C:{hp:85, atk:52,def:46,spd:48},
   D:{hp:72, atk:43,def:38,spd:40},
@@ -328,7 +328,43 @@ const SPECIES = [
 ['odorikoshirufu',  'オドリコシルフ',     '電気', 'B', 'スパークダンス',   'かぜのステップ',     '必殺・ストームワルツ',     'まいひめの風'],
 ['nekomeidokyatto', 'ネコメイドキャット', '岩',   'C', 'ねこのてパンチ',   'おもてなしアタック', '必殺・ごしゅじんさまラッシュ', 'ごほうしの心'],
 ['koaraimpu',       'コアラインプ',       '火',   'C', 'いたずらパンチ',   'ちいほのお',         '必殺・あくまの大いたずら', 'いたずら心'],
-['chibisakyubasu',  'チビサキュバス',     '電気', 'E', 'ちいさなキス',     'でんきまくら',       '必殺・おねむアタック',     'ちいさなゆうわく']
+['chibisakyubasu',  'チビサキュバス',     '電気', 'E', 'ちいさなキス',     'でんきまくら',       '必殺・おねむアタック',     'ちいさなゆうわく'],
+  ['taitanmagunamu','タイタンマグナム','岩','S','鋼鉄の拳','重圧粉砕','必殺・タイタンハンマー','金剛の体'],
+  ['deusuekusumakina','デウスエクスマキナ','電気','S','ギアブレード','超電圧ブースト','必殺・マキナジャッジメント','雷神の威圧'],
+  ['buraddikuiin','ブラッディクイーン','氷','S','血の氷結','脆化の吹雪','必殺・ブラッディレクイエム','氷の化身'],
+  ['sakyubasuenpuresu','サキュバスエンプレス','火','S','魅惑の炎','闘志爆発','必殺・エンプレスインフェルノ','炎の体'],
+  ['howaitowidou','ホワイトウィドウ','氷','S','喪服の冷気','凍れる吐息','必殺・ウェディングマーチ','氷の化身'],
+  ['mementomori','メメントモリ','草','S','死神の鎌','蔦の重縛','必殺・メメントモリ','さいせい'],
+  ['magumagiganto','マグマギガント','火','S','溶岩パンチ','岩石ブレイク','必殺・マグマコアバースト','炎の体'],
+  ['diipushiienpuresu','ディープシーエンプレス','水','S','深海の歌声','深海の闘志','必殺・エンプレスオーシャン','すいりゅうの体'],
+  ['seresutiaru','セレスティアル','草','S','星屑ホーン','光合成','必殺・セレスティアルレイ','聖なる加護'],
+  ['kuronosudoragon','クロノスドラゴン','岩','S','クロノバイト','巨岩の闘志','必殺・クロノスインフィニティ','金剛の体'],
+  ['nejirobo','ネジロボ','電気','E','ネジタックル','チャージ','必殺・ゼンマイバースト','ゲージアップ'],
+  ['burikipengin','ブリキペンギン','氷','E','ブリキスライド','こおりのつぶて','必殺・ブリキダイブ','氷の化身'],
+  ['karakurihebi','カラクリヘビ','岩','D','からくりバイト','重力プレス','必殺・カラクリ大蛇','はんげき'],
+  ['doroonurufu','ドローンウルフ','電気','D','ドローンクロー','電磁ジャミング','必殺・ドローンラッシュ','ゲージアップ'],
+  ['suchiimutaatoru','スチームタートル','水','C','スチームジェット','潮流ガード','必殺・スチームプレス','すいりゅうの体'],
+  ['giahoosu','ギアホース','岩','C','ギアキック','岩の構え','必殺・ギアスタンピード','金剛の体'],
+  ['mekashaaku','メカシャーク','水','B','メカジョーズ','冷水シャワー','必殺・メカシャークトルネード','すいりゅうの体'],
+  ['aianbatafurai','アイアンバタフライ','草','B','鉄の羽ばたき','光合成','必殺・アイアンシンフォニー','さいせい'],
+  ['suchiimudoragon','スチームドラゴン','火','A','スチームブレス','闘志爆発','必殺・スチームインフェルノ','炎の体'],
+  ['kurokkuwaakunaito','クロックワークナイト','岩','A','クロックソード','巨岩の闘志','必殺・クロックワークジャッジ','金剛の体'],
+  ['chibivanpaia','チビヴァンパイア','氷','E','ちびキバ','こおりのうた','必殺・チビバットナイト','氷の化身'],
+  ['minigoosuto','ミニゴースト','氷','E','おばけタッチ','凍てつく霧','必殺・ミニゴーストパニック','氷の化身'],
+  ['panpukingaaru','パンプキンガール','草','D','かぼちゃボム','眠りの花粉','必殺・パンプキンパーティー','さいせい'],
+  ['sukerutonmeido','スケルトンメイド','岩','D','ボーンダスター','岩の構え','必殺・メイドインヘル','はんげき'],
+  ['goosutopurinsesu','ゴーストプリンセス','氷','C','幽霊のささやき','呪いの吹雪','必殺・ゴーストロイヤル','氷の化身'],
+  ['baniisakyubasu','バニーサキュバス','電気','C','バニーキック','チャージ','必殺・バニードリーム','ゲージアップ'],
+  ['zonbinaasu','ゾンビナース','水','B','注射アタック','生命の雫','必殺・ゾンビナースコール','さいせい'],
+  ['vanpaiabanii','ヴァンパイアバニー','火','B','ブラッドバイト','鼓舞の炎','必殺・ヴァンパイアバニーラッシュ','炎の体'],
+  ['miirapurinsesu','ミイラプリンセス','岩','A','包帯の鞭','重圧粉砕','必殺・ミイラロイヤルカース','金剛の体'],
+  ['goshikkuriipaa','ゴシックリーパー','氷','A','ゴシックサイズ','脆化の吹雪','必殺・ゴシックレクイエム','氷の化身'],
+  ['robonyan','ロボニャン','電気','E','ネコパンチ','チャージ','必殺・ロボニャンダッシュ','ゲージアップ'],
+  ['kyandorugoosuto','キャンドルゴースト','火','E','ろうそくの炎','焦がし煙','必殺・キャンドルナイト','炎の体'],
+  ['mogubotto','モグボット','岩','D','ドリルノーズ','重力プレス','必殺・ドリルラッシュ','はんげき'],
+  ['bebiikuraaken','ベビークラーケン','水','E','ちび触手','冷水シャワー','必殺・ベビースプラッシュ','すいりゅうの体'],
+  ['fuwamosu','フワモス','草','D','ふわふわタックル','眠りの花粉','必殺・フワモスダンス','さいせい'],
+  ['kurisutarugooremu','クリスタルゴーレム','氷','D','クリスタルパンチ','氷の鎧','必殺・クリスタルバースト','氷の化身'],
 ];
 // ステータス算出：ランク基礎値 × (1 + レベル補正) ＋ 個体ばらつき（決定的）
 function speciesById(id){ return SPECIES.find(s => s[0] === id); }
@@ -350,6 +386,7 @@ const RANK_EXP_MUL = { E:1, D:1.1, C:1.25, B:1.45, A:1.7, S:2, Z:2.4 }; // 高�
 function expNeedFor(level, rank){ return Math.round(expNeed(level) * (RANK_EXP_MUL[rank] || 1)); }
 // ===== Sランク合成レシピ（2026-11-30 ユーザー追加ルール） =====
 // Sは「決まったAランク同士」の合成でのみ生まれる。それ以外のA+Aは合成不可。
+const FUSION_ONLY = new Set(['taitanmagunamu','deusuekusumakina','buraddikuiin','sakyubasuenpuresu','howaitowidou','mementomori','magumagiganto','diipushiienpuresu','seresutiaru','kuronosudoragon']);
 const S_RECIPES = [
   { a:'hiryuu',            b:'inferunodragon',   result:'enouryuu' },
   { a:'homurakoma',        b:'enma',             result:'fenikkusu' },
@@ -372,7 +409,17 @@ const S_RECIPES = [
   { a: 'banshii', b: 'zonbiarisu', result: 'gekkoutei' },
 { a:'sakyubasu', b:'vanpaiaresi', result:'ririsu' },
   { a:'kirin', b:'varukirii', result:'serafimu' },
-  { a:'banshii', b:'zonbiarisu', result:'gekkoutei' }
+  { a:'banshii', b:'zonbiarisu', result:'gekkoutei' },
+  { a:'teragooremu', b:'kongouryuu', result:'taitanmagunamu' },
+  { a:'borutekkuriipaa', b:'shidenryuu', result:'deusuekusumakina' },
+  { a:'zonbiarisu', b:'vanpaiaresi', result:'buraddikuiin' },
+  { a:'sakyubasu', b:'kyuubinokitsune', result:'sakyubasuenpuresu' },
+  { a:'yukionna', b:'banshii', result:'howaitowidou' },
+  { a:'nekuromansaa', b:'yominokeruberosu', result:'mementomori' },
+  { a:'magumagorira', b:'igunisudoragon', result:'magumagiganto' },
+  { a:'shaakuroodo', b:'abisudoragon', result:'diipushiienpuresu' },
+  { a:'pegasasu', b:'garuuda', result:'seresutiaru' },
+  { a:'hekatonkeiru', b:'uroborosu', result:'kuronosudoragon' },
 ];
 function sRecipeFor(idA, idB){
   return S_RECIPES.find(r => (r.a === idA && r.b === idB) || (r.a === idB && r.b === idA)) || null;

@@ -578,6 +578,18 @@
   #bottom-nav button.active { color:#fff; border-color:#ffd94d; box-shadow:0 0 14px rgba(255,205,50,.5), inset 0 1px 0 rgba(255,255,255,.25); }
   .home-hero { border:2.5px solid #93a7dd; border-radius:14px;
     box-shadow:0 0 0 1px rgba(10,8,40,.9), 0 0 24px rgba(110,140,255,.5), inset 0 0 30px rgba(90,80,255,.2); }
+  /* ===== ホームを派手に ===== */
+  @keyframes heroPulse { 0%,100% { box-shadow: 0 0 18px rgba(255,215,77,.45), inset 0 0 24px rgba(120,80,255,.18); } 50% { box-shadow: 0 0 44px rgba(255,215,77,.9), inset 0 0 36px rgba(120,80,255,.32); } }
+  .home-hero { animation: heroPulse 2.6s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(0) scale(1.02); } 50% { transform: translateY(-6px) scale(1.05); } }
+  .home-hero img { animation: floaty 3.4s ease-in-out infinite; }
+  .sparkle { position:absolute; width:13px; height:13px; pointer-events:none; z-index:3;
+    background: radial-gradient(circle, #fff8d6 0%, #ffd94d 45%, rgba(255,217,77,0) 72%);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: twinkle 1.5s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { transform: scale(.4) rotate(0deg); opacity:.25; } 50% { transform: scale(1.3) rotate(45deg); opacity:1; } }
+  @keyframes coinGlow { 0%,100% { text-shadow: 0 0 6px rgba(255,217,77,.5); } 50% { text-shadow: 0 0 18px rgba(255,217,77,1); } }
+  #home-coins { animation: coinGlow 2s ease-in-out infinite; }
 </style>
 </head>
 <body>
@@ -970,6 +982,7 @@
         (rankW[speciesById(a.speciesId)[3]] - rankW[speciesById(b.speciesId)[3]]) || (b.level - a.level))[0];
       const bsp = speciesById(best.speciesId);
       hero.innerHTML = '<div class="home-hero"><img src="assets/' + bsp[0] + '.jpg" alt="">' +
+        '<div>' + [[8,18],[22,64],[38,12],[55,70],[70,20],[86,55],[92,15],[15,40],[48,38],[64,82],[80,78],[30,86]].map((p, i) => '<span class="sparkle" style="left:' + p[0] + '%;top:' + p[1] + '%;animation-delay:' + (i * 0.23).toFixed(2) + 's"></span>').join('') + '</div>' +
         '<div class="hero-cap"><div class="hero-name">' + (best.nickname || bsp[1]) + '</div>' +
         '<div class="hero-sub">' + bsp[3] + 'ランク / ' + bsp[2] + 'タイプ / Lv.' + best.level + '（あなたの最強モンスター）</div></div></div>';
     }
@@ -1433,7 +1446,7 @@
       for (const [key, name, weight] of GACHA_ITEMS){ if (w < weight) return { kind:'item', key, name }; w -= weight; }
       return { kind:'item', key:'expS', name:'経験値の書（小）' };
     }
-    const pool = SPECIES.filter(s => s[3] === rank);
+    const pool = SPECIES.filter(s => s[3] === rank && !FUSION_ONLY.has(s[0]));
     const sp = pool[Math.floor(Math.random() * pool.length)];
     return { kind:'monster', sp };
   }
@@ -1517,11 +1530,11 @@
     for (const [rk, p] of GACHA_RATES) rateOf[rk] = p;
     let html = '';
     html += '<div class="box-count" style="margin-top:12px">？ランク 合計' + rateOf['S'] + '%（シークレット）</div>' +
-      '<div class="gacha-grid">' + SPECIES.filter(s => s[3] === 'S').map(sp =>
+      '<div class="gacha-grid">' + SPECIES.filter(s => s[3] === 'S' && !FUSION_ONLY.has(s[0])).map(sp =>
         '<div class="gacha-cell r-S"><img src="assets/' + sp[0] + '.jpg" alt="シークレット" loading="lazy" style="filter:brightness(0) opacity(.55)">' +
         '<span class="gname">？？？</span></div>').join('') + '</div>';
     for (const rk of ['A','B','C','D','E']){
-      const pool = SPECIES.filter(s => s[3] === rk);
+      const pool = SPECIES.filter(s => s[3] === rk && !FUSION_ONLY.has(s[0]));
       const each = (rateOf[rk] / pool.length);
       html += '<div class="box-count" style="margin-top:12px">' + rk + 'ランク 合計' + rateOf[rk] + '%（1体あたり ' + each.toFixed(each < 0.01 ? 4 : 3) + '%）</div>' +
         '<div class="gacha-grid">' + pool.map(sp =>
@@ -1580,6 +1593,7 @@
     others:[330,392,330,294, 262,330,262,247, 294,349,294,262, 247,294,247,220],
     battle:[196,196,262,196, 220,220,294,220, 175,175,233,175, 196,262,196,294],
     boss:  [165,165,208,165, 175,175,220,175, 156,156,196,156, 185,185,233,185],
+    epic:  [165,196,247,196, 147,175,220,175, 131,165,196,165, 147,175,220,247],
     title: [262,392,330,392, 349,523,440,349, 262,392,330,392, 587,523,440,392],
     tower: [147,147,175,147, 156,156,185,156, 139,139,165,139, 147,175,147,196]
   };
@@ -1697,6 +1711,65 @@
       o.start(t); o2.start(t); o.stop(t + 0.3); o2.stop(t + 0.3);
     } catch(e) {}
   }
+  const ksCache = {};
+  function ksBuffer(freq, bright){
+    const key = Math.round(freq) + (bright ? 'b' : 's');
+    if (ksCache[key]) return ksCache[key];
+    const c = ac(), sr = c.sampleRate, len = Math.floor(sr * 1.2);
+    const buf = c.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    const N = Math.max(2, Math.round(sr / freq));
+    const ring = new Float32Array(N);
+    for (let i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
+    let idx = 0;
+    const damp = bright ? 0.996 : 0.992;
+    for (let i = 0; i < len; i++){
+      const cur = ring[idx];
+      const v = damp * 0.5 * (cur + ring[(idx + 1) % N]);
+      ring[idx] = v;
+      d[i] = cur;
+      idx = (idx + 1) % N;
+    }
+    ksCache[key] = buf;
+    return buf;
+  }
+  function pluckString(freq, vol, bright){
+    try {
+      const c = ac(), s2 = c.createBufferSource(), g = c.createGain();
+      s2.buffer = ksBuffer(freq, bright);
+      g.gain.value = vol;
+      s2.connect(g); g.connect(bgmOut());
+      s2.start();
+    } catch(e) {}
+  }
+  function celloNote(freq, dur, vol){
+    try {
+      const c = ac(), t = c.currentTime, d = dur || 0.7;
+      const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter(), vib = c.createOscillator(), vg = c.createGain();
+      o.type = 'sawtooth'; o.frequency.value = freq;
+      o2.type = 'sawtooth'; o2.frequency.value = freq * 1.003;
+      vib.frequency.value = 5.2; vg.gain.value = freq * 0.006;
+      vib.connect(vg); vg.connect(o.frequency);
+      fl.type = 'lowpass'; fl.frequency.value = 1100;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.09);
+      g.gain.setValueAtTime(vol, t + Math.max(0.09, d - 0.12));
+      g.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(fl); o2.connect(fl); fl.connect(g); g.connect(bgmOut());
+      o.start(t); o2.start(t); vib.start(t); o.stop(t + d + 0.05); o2.stop(t + d + 0.05); vib.stop(t + d + 0.05);
+    } catch(e) {}
+  }
+  function marimbaNote(freq, vol){
+    try {
+      const c = ac(), t = c.currentTime;
+      const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), g2 = c.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      o2.type = 'sine'; o2.frequency.value = freq * 4; g2.gain.value = 0.25;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bgmOut());
+      o.start(t); o2.start(t); o.stop(t + 0.25); o2.stop(t + 0.25);
+    } catch(e) {}
+  }
   let noiseBuf2 = null;
   function noiseHit(vol, freq, dur, type){
     try {
@@ -1776,18 +1849,20 @@
         case 'box':
           if (s % 2 === 0) violinNote(f, 0.5, 0.05);
           if (s % 4 === 0) pianoNote(f / 2, 0.05, 0.9);
+          if (s % 4 === 2) pluckString(f, 0.03);
           if (s % 8 === 6) fluteNote(f * 2, 0.02, 0.3);
           break;
         case 'gacha':
           pianoNote(f, 0.055, 0.7);
-          pluckNote(f * 2, 0.02);
+          pluckString(f * 2, 0.035, true);
           if (s % 4 === 2) bellNote(f * 2, 0.02);
           if (s % 4 === 0) pianoNote(f / 2, 0.045, 0.9);
           break;
         case 'fusion':
           if (s % 2 === 0) violinNote(f, 0.55, 0.045);
+          if (s % 4 === 0) celloNote(f / 2, 0.85, 0.04);
           if (s % 4 === 0) taiko(0.10, true);
-          if (s % 2 === 1) pluckNote(f, 0.025);
+          if (s % 2 === 1) pluckString(f, 0.03);
           if (s % 8 === 4) bellNote(f * 1.5, 0.015);
           break;
         case 'battle':
@@ -1795,31 +1870,31 @@
           if (s % 2 === 0) taiko(s % 4 === 0 ? 0.22 : 0.15, true);
           if (s % 8 === 4) noiseHit(0.10, 1800, 0.12);
           noiseHit(0.028, 7000, 0.04, 'highpass');
-          guitarNote(f / 2, 0.075, 0.17);
+          pluckString(f / 2, 0.085);
           if (s % 2 === 0) pianoNote(f / 4, 0.055, 0.5);
           if (s % 2 === 0) violinNote(f, 0.42, 0.038);
           if (s % 16 === 0) brassNote(f, 0.05, 0.4);
           break;
         case 'boss':
-          taiko(s % 2 === 0 ? 0.26 : 0.18, true);
-          if (s % 8 === 4) noiseHit(0.13, 1700, 0.13);
-          noiseHit(0.034, 7000, 0.04, 'highpass');
-          guitarNote(f / 2, 0.09, 0.18);
-          if (s % 4 === 2) guitarNote(f / 4, 0.08, 0.3);
-          if (s % 2 === 0) violinNote(f, 0.5, 0.05);
-          if (s % 8 === 0) brassNote(f * 2, 0.045, 0.35);
-          if (s % 32 === 0) noiseHit(0.10, 6000, 0.5, 'highpass');
+        case 'epic':
+          // 強い敵はピアノとバイオリンだけ（荘厳に）
+          if (s % 2 === 0) pianoNote(f, 0.075, 1.1);
+          if (s % 4 === 0) pianoNote(f / 2, 0.06, 1.6);
+          if (s % 8 === 0) pianoNote(f / 4, 0.05, 2.0);
+          if (s % 2 === 0) violinNote(f * 2, 0.85, 0.042);
+          if (s % 16 === 8) violinNote(f * 3, 1.4, 0.03);
           break;
         case 'tower':
           if (s % 2 === 0) pianoNote(f, 0.05, 0.8);
           if (s % 4 === 0) taiko(0.13, true);
-          if (s % 8 === 0) padNote(f / 2, 0.02, 1.8);
+          if (s % 8 === 0) celloNote(f / 2, 1.5, 0.035);
           if (s % 8 === 4) brassNote(f, 0.04, 0.3);
           break;
         case 'others':
           if (s % 2 === 0) fluteNote(f, 0.045, 0.5);
           if (s % 4 === 0) pianoNote(f / 2, 0.035, 0.9);
           if (s % 8 === 4) bellNote(f * 1.5, 0.014);
+          if (s % 8 === 2) pluckString(f, 0.026);
           if (s % 16 === 0) padNote(f / 2, 0.014, 1.9);
           break;
         default:
@@ -1827,7 +1902,9 @@
           if (s % 4 === 0) pianoNote(f / 2, 0.042, 1.0);
           if (s % 8 === 0) taiko(0.07, true);
           if (s % 8 === 4) bellNote(f * 1.5, 0.012);
-          if (s % 16 === 8) padNote(pat[(s - 8 + pat.length) % pat.length] / 2, 0.013, 1.9);
+          if (s % 2 === 1) pluckString(f, 0.030);
+          if (s % 16 === 8) pluckString(pat[(s - 8 + pat.length) % pat.length] / 2, 0.05);
+          if (s % 16 === 4) marimbaNote(f * 2, 0.02);
           if (s % 8 === 6) fluteNote(f * 2, 0.016, 0.3);
       }
       bgmStep++;
@@ -2093,11 +2170,11 @@
     let seed = floor * 7919 + 13;
     const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
     const pick = ranks => {
-      const pool = SPECIES.filter(s => ranks.includes(s[3]));
+      const pool = SPECIES.filter(s => ranks.includes(s[3]) && !FUSION_ONLY.has(s[0]));
       return pool[Math.floor(rnd() * pool.length)];
     };
     if (floor >= 100){
-      const zs = SPECIES.filter(s => s[3] === 'Z');
+      const zs = SPECIES.filter(s => s[3] === 'Z' && !FUSION_ONLY.has(s[0]));
       const team = [];
       for (let i = 0; i < 3; i++) team.push(makeFighter(zs[Math.floor(rnd() * zs.length)], 50, null));
       return team;
@@ -2215,7 +2292,8 @@
       B.enemy = enemy;
       B.mine.forEach(f => f.side = 'mine');
       B.enemy.forEach(f => f.side = 'enemy');
-      startBgm(B.mode === 'tower' ? (B.stageIdx >= 100 ? 'boss' : 'tower') : 'battle');
+      const strongFoe = enemy.some(f => f.sp[3] === 'S' || f.sp[3] === 'Z');
+      startBgm(strongFoe ? 'epic' : B.mode === 'tower' ? 'tower' : 'battle');
       B.myIdx = 0; B.enIdx = 0; B.phase = 'fight';
       B.log = [B.mode === 'tower' ? '無限回廊 ' + B.stageIdx + '階 バトル開始！' : 'バトル開始！'];
       renderBattle();
@@ -2871,7 +2949,8 @@
   let fuseSort = 'level';
   const NEXT_RANK = { E:'D', D:'C', C:'B', B:'A' };
   function fuseNeedLv(rank){ return rank === 'A' ? 50 : rank === 'S' ? 100 : 10; }
-  function closestChildPool(pool, m1, m2){
+  function closestChildPool(pool0, m1, m2){
+    const pool = pool0.filter(s => !FUSION_ONLY.has(s[0]));
     const t1 = speciesById(m1.speciesId)[2], t2 = speciesById(m2.speciesId)[2];
     const c = pool.filter(s => s[2] === t1 || s[2] === t2);
     return c.length ? c : pool;
@@ -2918,7 +2997,7 @@
           '<span class="rank-badge rank-' + sp[3] + '">' + sp[3] + '</span>' +
           '<span class="box-lv">Lv.' + m.level + '</span></div>';
       }).join('') + '</div>' +
-      '<button class="btn-3d btn-blue modal-close" id="recipe-btn">Sランクのレシピ一覧</button>' +
+      '<button class="btn-3d btn-blue modal-close" id="recipe-btn">配合表（Sランクのレシピ一覧）</button>' +
       '<div id="recipe-list" style="display:none"></div>';
     root.querySelectorAll('[data-fuse]').forEach(c => c.addEventListener('click', () => {
       if (fusePick.length < 2){ fusePick.push(Number(c.dataset.fuse)); renderFusion(); }
@@ -2935,7 +3014,9 @@
       if (d.style.display === 'none'){
         d.innerHTML = S_RECIPES.map(r =>
           '<div class="move-row" style="margin-top:6px">' + speciesById(r.a)[1] + ' ＋ ' + speciesById(r.b)[1] +
-          ' → <b style="color:#ffd94d">' + speciesById(r.result)[1] + '</b></div>').join('');
+          ' → <b style="color:#ffd94d">' + speciesById(r.result)[1] + '</b>' +
+          (FUSION_ONLY.has(r.result) ? ' <span style="color:#ff9ecf;font-size:11px;font-weight:900">合成限定</span>' : '') +
+          (save.monsters.some(m => m.speciesId === r.result) ? ' <span style="color:#7be495;font-size:11px">所持中</span>' : '') + '</div>').join('');
         d.style.display = 'block';
       } else d.style.display = 'none';
     });
@@ -3104,7 +3185,7 @@
     ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」を使うと新しい技を覚えられます。技には、自分の攻撃を大きく上げるバフ技や、相手の能力を大きく下げるデバフ技もあります。'],
     ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：2ターン動けません。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下します。'],
     ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
-    ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれます。'],
+    ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれます。「配合表」ボタンで特定の組み合わせも確認できます。合成でしか生まれない「合成限定」モンスターもいます。'],
     ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.09%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
     ['level', 'レベルと育成', 'レベルの上限は100。バトルに勝つと経験値が入り、相手が強いほど多くもらえます。高ランクのモンスターほどレベルが上がりにくくなっています。「経験値の書」でも育てられます。「特訓の書」で好きな能力を+8、おやつでなつき度アップ（必殺技が強くなり、たまに瀕死で耐えます）。なつき度が高いモンスターは、バトルでもらえる経験値も少し増えます（最大+25%）。'],
     ['online', 'オンライン・フレンド', 'タイトル画面でGoogleログインすると使えます。オンライン対戦（ルームの合言葉／ランダムマッチ）、協力ボス戦（2人で1体ずつ出して強敵に挑む）、フレンド追加（8桁のIDで検索）ができます。'],
