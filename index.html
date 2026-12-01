@@ -467,8 +467,17 @@
     animation:bannerShine 4.6s ease-in-out infinite; }
   @keyframes bannerShine { 0%, 55% { left:-70px; } 85%, 100% { left:110%; } }
   .home-hero img { animation:heroZoom 14s ease-in-out infinite alternate; }
-  .gacha-cell.r-S { animation: sCellGlow 1s ease-in-out infinite alternate; border-color:#ffd94d !important; }
-  @keyframes sCellGlow { from { box-shadow:0 0 6px rgba(255,217,77,.5); } to { box-shadow:0 0 22px rgba(255,95,210,.95); } }
+  .gacha-cell.r-S { animation: sRainbow 1.1s linear infinite; border-color:#ffd94d !important; }
+  @keyframes sRainbow {
+    0% { box-shadow:0 0 20px #ff5f5f; } 20% { box-shadow:0 0 24px #ffb75f; }
+    40% { box-shadow:0 0 24px #fff45f; } 60% { box-shadow:0 0 24px #7dff5f; }
+    80% { box-shadow:0 0 24px #5fc9ff; } 100% { box-shadow:0 0 20px #ff5fd2; }
+  }
+  #gacha-capsule.rainbow-cap::before {
+    background:linear-gradient(90deg,#ff5f5f,#ffb75f,#fff45f,#7dff5f,#5fc9ff,#b75fff,#ff5f5f);
+    background-size:200% 100%; animation:capRainbow .8s linear infinite;
+  }
+  @keyframes capRainbow { to { background-position:200% 0; } }
   @keyframes heroZoom { from { transform:scale(1); } to { transform:scale(1.09); } }
   .fighter img { filter:drop-shadow(0 0 14px rgba(160,200,255,.55)); }
   .stage-row, .move-row { border:1px solid rgba(120,160,255,.4); box-shadow:inset 0 0 12px rgba(80,60,220,.15); }
@@ -769,6 +778,8 @@
     updatePityLabel();
     renderHome();
   });
+  // アプリを開きっぱなしでも日付が変わればボーナスを受け取れるようにする
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkLoginBonus(); });
 
   // ===== プレイヤーデータ（仮：Firebase接続までは端末内保存） =====
   const SAVE_KEY = 'monstertag-web-save-v1';
@@ -807,6 +818,19 @@
   if (!Array.isArray(save.parties)) save.parties = [];
   if (typeof save.gachaSinceA !== 'number') save.gachaSinceA = 0;
   if (!save.settings) save.settings = { bgm: true, se: true };
+  // 古いセーブや復元データで項目が欠けていても画面が真っ白にならないよう補完する
+  if (!save.profile || typeof save.profile !== 'object') save.profile = { comment:'', favorites:[] };
+  if (!Array.isArray(save.profile.favorites)) save.profile.favorites = [];
+  if (typeof save.profile.comment !== 'string') save.profile.comment = '';
+  if (!Array.isArray(save.friends)) save.friends = [];
+  if (!save.friendProfiles || typeof save.friendProfiles !== 'object') save.friendProfiles = {};
+  if (!Array.isArray(save.tradeOffers)) save.tradeOffers = [];
+  if (!save.items || typeof save.items !== 'object') save.items = {};
+  if (!Array.isArray(save.clearedStages)) save.clearedStages = [];
+  if (!Array.isArray(save.usedPasswords)) save.usedPasswords = [];
+  if (typeof save.coins !== 'number') save.coins = 0;
+  if (typeof save.name !== 'string' || !save.name) save.name = 'プレイヤー';
+  if (!speciesById(save.iconSpecies)) save.iconSpecies = 'hinokoguma';
   applyTheme();
   applyFontSize();
   function applyFontSize(){
@@ -1353,6 +1377,7 @@
     const colors = { S:'#ff5fd2', A:'#f5b301', B:'#8b3fd9', C:'#2277ee', E:'#e5482e' };
     capsule.style.setProperty('--cap', colors[best]);
     capsule.classList.remove('pop');
+    capsule.classList.toggle('rainbow-cap', best === 'S');
     teaser.innerHTML = ranks.includes('S')
       ? '<div class="rainbow-text">超激レア確定！</div>'
       : ((ranks.includes('A') || ranks.includes('B')) ? '<div class="rainbow-text">高レア確定！</div>' : '');
@@ -1360,6 +1385,7 @@
     const finish = () => {
       if (gachaShowTimer){ clearTimeout(gachaShowTimer); gachaShowTimer = null; }
       overlay.classList.remove('open');
+      capsule.classList.remove('rainbow-cap');
       overlay.removeEventListener('click', finish);
       revealGachaResults(results);
     };
@@ -2459,7 +2485,20 @@
       persist(); refreshHeader(); renderBox();
       renderWinResult(
         '勝利！ ' + floor + '階クリア！ ' + coins + '金貨獲得' + (frontier && floor < 100 ? '（次の階が開かれた）' : floor >= 100 ? '（無限回廊 制覇！）' : ''),
-        expGain, snaps, 'ホームへ', goHomeAfterBattle, dropName);
+        expGain, snaps, 'ホームに戻る', goHomeAfterBattle, dropName);
+      if (floor < 100){
+        const nb = document.createElement('button');
+        nb.className = 'btn-3d btn-purple modal-close';
+        nb.style.cssText = 'width:100%;margin-top:8px;padding:12px';
+        nb.textContent = '次の階へ進む（' + (floor + 1) + '階・同じメンバー）';
+        nb.addEventListener('click', () => {
+          const team = partyPick.slice();
+          startBattle('tower', floor + 1);
+          partyPick = team;
+          confirmParty();
+        });
+        document.getElementById('battle-actions').appendChild(nb);
+      }
       return;
     }
     const stage = STAGES[B.stageIdx];
