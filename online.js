@@ -409,6 +409,7 @@ const FIREBASE_CONFIG = {
     const sorted = window.MT_sortMonsters ? window.MT_sortMonsters(save.monsters, pickSort) : save.monsters;
     root().innerHTML =
       '<div class="box-count">自分の' + (mode === 'versus' ? '3体' : '1体') + 'を選んでね（' + '0/' + need + '）</div>' +
+      '<button class="btn-3d btn-gold modal-close" id="opick-go-top" disabled>決定</button>' +
       '<div style="margin-top:8px"><select id="opick-sort">' + (window.MT_SORT_OPTIONS || '') + '</select></div>' +
       '<div class="party-pick">' + sorted.map(m => {
         const sp = speciesById(m.speciesId);
@@ -427,7 +428,7 @@ const FIREBASE_CONFIG = {
         myTeamSel = keep;
         root().querySelectorAll('[data-opick]').forEach(c => c.classList.toggle('picked', myTeamSel.includes(Number(c.dataset.opick))));
         root().querySelector('.box-count').textContent = '自分の' + (mode === 'versus' ? '3体' : '1体') + 'を選んでね（' + myTeamSel.length + '/' + need + '）';
-        document.getElementById('opick-go').disabled = myTeamSel.length !== need;
+        document.querySelectorAll('#opick-go, #opick-go-top').forEach(b => b.disabled = myTeamSel.length !== need);
       });
     }
     document.getElementById('opick-back').addEventListener('click', () => O.openOnlineLobby(mode));
@@ -438,13 +439,15 @@ const FIREBASE_CONFIG = {
       else if (myTeamSel.length < need) myTeamSel.push(uid);
       c.classList.toggle('picked', myTeamSel.includes(uid));
       root().querySelector('.box-count').textContent = '自分の' + (mode === 'versus' ? '3体' : '1体') + 'を選んでね（' + myTeamSel.length + '/' + need + '）';
-      document.getElementById('opick-go').disabled = myTeamSel.length !== need;
+      document.querySelectorAll('#opick-go, #opick-go-top').forEach(b => b.disabled = myTeamSel.length !== need);
     }));
-    document.getElementById('opick-go').addEventListener('click', () => {
+    const goFn = () => {
       if (host === 'quick') quickJoinOrCreate();
       else if (host) createRoom(false);
       else joinRoom(joinCode);
-    });
+    };
+    document.getElementById('opick-go').addEventListener('click', goFn);
+    document.getElementById('opick-go-top').addEventListener('click', goFn);
   }
   async function quickJoinOrCreate(){
     if (!O.ready) return msg('ログイン中です…少し待ってね', true);
@@ -733,7 +736,7 @@ const FIREBASE_CONFIG = {
     if (!bar){
       bar = document.createElement('div');
       bar.id = 'trade-inbox';
-      bar.style.cssText = 'position:fixed;left:10px;right:10px;bottom:86px;z-index:45;background:linear-gradient(180deg,#2a1c56,#171038);border:2px solid #ffd94d;border-radius:14px;padding:12px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.5)';
+      bar.style.cssText = 'position:fixed;left:10px;right:10px;bottom:86px;max-height:calc(100dvh - 110px);overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:45;background:linear-gradient(180deg,#2a1c56,#171038);border:2px solid #ffd94d;border-radius:14px;padding:12px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.5)';
       document.body.appendChild(bar);
     }
     bar.innerHTML = '<div style="font-weight:900">交換の申し込みが届いています（' + trades.length + '件）</div>' +

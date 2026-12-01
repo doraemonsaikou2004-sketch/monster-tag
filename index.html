@@ -2005,6 +2005,7 @@
       '<button class="btn-3d btn-red preset-del" data-preset-del="' + i + '">×</button></span>').join('');
     document.getElementById('battle-root').innerHTML =
       '<div class="box-count">' + title + '（' + partyPick.length + '/3）</div>' +
+      '<button class="btn-3d btn-gold modal-close" id="party-go-top"' + (partyPick.length === 0 ? ' disabled' : '') + '>このメンバーで戦う</button>' +
       (presets ? '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:#9fc2ff">保存した編成：</span>' + presets + '</div>' : '') +
       (partyPick.length === 3 ? '<button class="btn-3d btn-blue modal-close" id="party-save">この編成を保存する</button>' : '') +
       '<div style="margin-top:8px"><select id="party-sort">' + SORT_OPTIONS_HTML + '</select></div>' +
@@ -2050,6 +2051,7 @@
       else renderBattleMenu();
     });
     document.getElementById('party-go').addEventListener('click', confirmParty);
+    document.getElementById('party-go-top').addEventListener('click', confirmParty);
   }
   function confirmParty(){
     const team = partyPick.map(uid => save.monsters.find(m => m.uid === uid)).filter(Boolean);
@@ -2493,7 +2495,7 @@
         nb.textContent = '次の階へ進む（' + (floor + 1) + '階・同じメンバー）';
         nb.addEventListener('click', () => {
           const team = partyPick.slice();
-          startBattle('tower', floor + 1);
+          startPartySelect('tower', floor + 1);
           partyPick = team;
           confirmParty();
         });
@@ -2940,7 +2942,7 @@
     ['type', 'タイプ相性', 'タイプは火・水・草・電気・氷・岩の6つ。技のタイプが相手に強いとダメージ1.5倍、弱いと0.75倍になります。詳しくは「相性表」ボタンを見てね。'],
     ['stab', 'タイプ一致', '技のタイプと自分のタイプが同じだと、威力が1.2倍になります（「タイプ一致！」と表示されます）。必殺技にも適用されます。'],
     ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」を使うと新しい技を覚えられます。'],
-    ['status', '状態異常と能力変化', 'どく・のろい・やどりぎ＝毎ターンダメージ（やどりぎは吸収）。やけど＝毎ターンダメージ＋攻撃ダウン。まひ＝たまに動けない＋速さダウン。こおり・ねむり＝動けない（ねむりは数ターン）。こんらん＝自分を攻撃することがあります。能力変化は攻撃・防御・速さが最大3段階まで上下します。'],
+    ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：2ターン動けません。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下します。'],
     ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
     ['fusion', '合成', '同じランク同士・両方Lv.10以上・推しロックなしで合成できます。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれます。'],
     ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.09%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
