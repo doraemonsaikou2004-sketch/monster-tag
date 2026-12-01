@@ -220,8 +220,9 @@
     background:linear-gradient(180deg,#6a3fd4,#3a1a7a); color:#fff; font-size:15px; font-weight:900; cursor:pointer;
     box-shadow:0 0 14px rgba(255,217,77,.45); flex:none; }
   #settings-modal { position:fixed; inset:0; z-index:200; background:rgba(4,4,18,.72);
-    display:flex; align-items:flex-start; justify-content:center; padding:70px 14px 14px; }
-  .set-card { width:100%; max-width:430px; padding:16px; max-height:82vh; overflow-y:auto; }
+    display:flex; align-items:flex-start; justify-content:center; padding:26px 14px 20px; overflow-y:auto;
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+  .set-card { width:100%; max-width:430px; padding:16px; }
   #toast { position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px); z-index:300;
     background:rgba(10,8,30,.94); border:2px solid #ffd94d; color:#fff; font-weight:800; font-size:14px;
     padding:10px 16px; border-radius:12px; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
@@ -459,6 +460,14 @@
   .btn-green { box-shadow:0 4px 0 #14532a, 0 0 14px rgba(90,255,160,.45); }
   .btn-red { box-shadow:0 4px 0 #6e1420, 0 0 14px rgba(255,90,110,.5); }
   .battle-stage { border:2px solid rgba(120,200,255,.7); box-shadow:0 0 26px rgba(70,150,255,.4), inset 0 0 34px rgba(40,80,220,.35); }
+  .battle-stage.shake { animation:stageShake .45s ease; }
+  @keyframes stageShake { 0%,100% { transform:translate(0,0); } 20% { transform:translate(-7px,3px); } 40% { transform:translate(6px,-3px); } 60% { transform:translate(-4px,-2px); } 80% { transform:translate(3px,2px); } }
+  .pd-banner::after { content:""; position:absolute; top:0; bottom:0; width:44px; left:-70px; z-index:2;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform:skewX(-18deg);
+    animation:bannerShine 4.6s ease-in-out infinite; }
+  @keyframes bannerShine { 0%, 55% { left:-70px; } 85%, 100% { left:110%; } }
+  .home-hero img { animation:heroZoom 14s ease-in-out infinite alternate; }
+  @keyframes heroZoom { from { transform:scale(1); } to { transform:scale(1.09); } }
   .fighter img { filter:drop-shadow(0 0 14px rgba(160,200,255,.55)); }
   .stage-row, .move-row { border:1px solid rgba(120,160,255,.4); box-shadow:inset 0 0 12px rgba(80,60,220,.15); }
   .rainbow-text { filter:drop-shadow(0 0 10px rgba(255,120,240,.65)) drop-shadow(0 3px 0 rgba(30,10,70,.8)); }
@@ -760,7 +769,9 @@
 
   // ===== プレイヤーデータ（仮：Firebase接続までは端末内保存） =====
   const SAVE_KEY = 'monstertag-web-save-v1';
-  let save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+  let save = null;
+  try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch(e) { save = null; }
+  if (!save || typeof save !== 'object' || Array.isArray(save)) save = null;
   if (!save){
     save = {
       name: 'プレイヤー',
@@ -1303,6 +1314,7 @@
     playGachaShow(results);
   }
   function revealGachaResults(results){
+    if (results.some(r => r.kind === 'monster' && r.sp[3] === 'A')) se('rare');
     document.getElementById('gacha-result').innerHTML =
       '<div class="box-count">結果</div><div class="gacha-grid">' + results.map(r =>
         r.kind === 'monster'
@@ -1383,6 +1395,11 @@
     if (name === 'levelup'){ [523,659,784,1046].forEach((f,i) => beep(f, .14, 'square', .05, i * .09)); }
     if (name === 'gacha'){ [392,523,659,784].forEach((f,i) => beep(f, .12, 'triangle', .06, i * .07)); }
     if (name === 'special'){ [196,262,392,523,784].forEach((f,i) => beep(f, .16, 'sawtooth', .05, i * .06)); }
+    if (name === 'crit'){ beep(160, .1, 'sawtooth', .09); beep(1200, .16, 'square', .07, .03); beep(70, .25, 'square', .1, .02); }
+    if (name === 'charge'){ [440,554,659,880,1108].forEach((f,i) => beep(f, .12, 'triangle', .055, i * .06)); }
+    if (name === 'rare'){ [659,784,988,1175,1568].forEach((f,i) => beep(f, .18, 'triangle', .06, i * .08)); beep(156, .4, 'sine', .07, 0); }
+    if (name === 'fusion'){ [330,415,494,659,830,988].forEach((f,i) => beep(f, .14, 'sawtooth', .04, i * .07)); }
+    if (name === 'down'){ [392,330,262,196].forEach((f,i) => beep(f, .15, 'triangle', .05, i * .08)); }
   }
   const BGM_PATTERNS = {
     home:  [262,330,392,330, 294,349,440,349, 262,330,392,330, 392,330,294,262],
@@ -1608,6 +1625,7 @@
           if (s % 8 === 4) noiseHit(0.10, 1800, 0.12);
           noiseHit(0.028, 7000, 0.04, 'highpass');
           guitarNote(f / 2, 0.075, 0.17);
+          if (s % 2 === 0) pianoNote(f / 4, 0.055, 0.5);
           if (s % 2 === 0) violinNote(f, 0.42, 0.038);
           if (s % 16 === 0) brassNote(f, 0.05, 0.4);
           break;
@@ -1670,7 +1688,11 @@
     if (attEl) attEl.classList.add(att.side === 'enemy' ? 'lunge-enemy' : 'lunge-mine');
     if (defEl && dmg != null){
       setTimeout(() => {
-        defEl.classList.add('hit'); se('hit');
+        defEl.classList.add('hit'); if (crit) se('crit'); else se('hit');
+        if (isSpecial){
+          const st = document.querySelector('.battle-stage');
+          if (st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
+        }
         const burst = document.createElement('div');
         burst.className = 'fx-burst';
         const col = TYPE_COLORS[att.sp[2]] || '#fff';
@@ -2010,6 +2032,8 @@
   }
   function renderBattle(){
     const me = B.mine[B.myIdx], en = B.enemy[B.enIdx];
+    if (me.gauge >= 100 && !me._cf){ me._cf = true; se('charge'); }
+    if (me.gauge < 100) me._cf = false;
     document.getElementById('battle-root').innerHTML =
       '<div class="battle-stage">' +
         hpPanel(en, 'enemy', '相手') + hpPanel(me, 'mine', '自分') +
@@ -2689,7 +2713,7 @@
     save.monsters = save.monsters.filter(x => x.uid !== m1.uid && x.uid !== m2.uid);
     save.monsters.push(child);
     fusePick = [];
-    persist(); renderBox(); se('levelup');
+    persist(); renderBox(); se('fusion');
     renderFusion();
     document.getElementById('fuse-result').innerHTML =
       '<div class="gold-panel" style="padding:14px;text-align:center;margin-top:10px">' +

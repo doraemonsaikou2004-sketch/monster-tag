@@ -318,7 +318,17 @@ const SPECIES = [
   ['supuunkitsune', 'スプーンキツネ', '火', 'D', 'スプーンアタック', 'ひのこフォーク', '必殺・ゴールデンスプーン', '炎の鬣'],
   ['kappukeekibatto', 'カップケーキバット', '氷', 'D', 'チョコウィング', 'こおりのキッス', '必殺・スイートバイト', '雪の体'],
   ['amedamasuraimu', 'あめだまスライム', '水', 'E', 'あめだまアタック', 'べたべたバブル', '必殺・レインボーあめ', '滑らかな鱗'],
-  ['chibitaiya', 'ちびタイヤ', '岩', 'E', 'タイヤロール', 'ごろごろアタック', '必殺・ゴロゴロクラッシュ', '岩の体']
+  ['chibitaiya', 'ちびタイヤ', '岩', 'E', 'タイヤロール', 'ごろごろアタック', '必殺・ゴロゴロクラッシュ', '岩の体'],
+['sakyubasu',       'サキュバス',         '火',   'A', 'あまいキス',       'ゆめくいドレイン',   '必殺・ナイトメアキス',     'ゆめまの体'],
+['vanpaiaresi',     'ヴァンパイアレディ', '氷',   'A', 'きゅうけつファング','ブラッドニードル',   '必殺・ブラッドムーン',     'きゅうけつの体'],
+['kyuubinokitsune', 'キュウビノキツネ',   '火',   'A', 'きつねびラッシュ', 'ようかいのしっぽ',   '必殺・コンゴウランブ',     'きゅうびの加護'],
+['undiine',         'ウンディーネ',       '水',   'A', 'みずのヴェール',   'せいれいのうた',     '必殺・オーシャンアリア',   'すいりゅうの体'],
+['ririsu',          'リリス',             '電気', 'S', 'あくまのムチ',     'ゆめまぼろし',       '必殺・クイーンズナイト',   '夜の女王の威厳'],
+['muunraitobanii',  'ムーンライトバニー', '草',   'B', 'バニーステップ',   'つきあかりヒール',   '必殺・ムーンダンス',       'つきの加護'],
+['odorikoshirufu',  'オドリコシルフ',     '電気', 'B', 'スパークダンス',   'かぜのステップ',     '必殺・ストームワルツ',     'まいひめの風'],
+['nekomeidokyatto', 'ネコメイドキャット', '岩',   'C', 'ねこのてパンチ',   'おもてなしアタック', '必殺・ごしゅじんさまラッシュ', 'ごほうしの心'],
+['koaraimpu',       'コアラインプ',       '火',   'C', 'いたずらパンチ',   'ちいほのお',         '必殺・あくまの大いたずら', 'いたずら心'],
+['chibisakyubasu',  'チビサキュバス',     '電気', 'E', 'ちいさなキス',     'でんきまくら',       '必殺・おねむアタック',     'ちいさなゆうわく']
 ];
 // ステータス算出：ランク基礎値 × (1 + レベル補正) ＋ 個体ばらつき（決定的）
 function speciesById(id){ return SPECIES.find(s => s[0] === id); }
@@ -356,7 +366,10 @@ const S_RECIPES = [
     { a:'raikou',         b:'denkouhouou',  result:'takemikazuchi' },  // ライコウ＋デンコウホウオウ → タケミカヅチ（電気）
     { a:'kokyuutosu',     b:'hyougaou',     result:'yukinojoou' },     // コキュートス＋ヒョウガオウ → ユキノジョオウ（氷）
   { a: 'kirin', b: 'varukirii', result: 'serafimu' },
-  { a: 'banshii', b: 'zonbiarisu', result: 'gekkoutei' }
+  { a: 'banshii', b: 'zonbiarisu', result: 'gekkoutei' },
+{ a:'sakyubasu', b:'vanpaiaresi', result:'ririsu' },
+  { a:'kirin', b:'varukirii', result:'serafimu' },
+  { a:'banshii', b:'zonbiarisu', result:'gekkoutei' }
 ];
 function sRecipeFor(idA, idB){
   return S_RECIPES.find(r => (r.a === idA && r.b === idB) || (r.a === idB && r.b === idA)) || null;
