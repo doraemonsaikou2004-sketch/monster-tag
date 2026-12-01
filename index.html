@@ -670,6 +670,14 @@
 
   .dmg-num.effect-num { font-size:19px; left:0; right:0; top:0; text-align:center; white-space:nowrap;
     text-shadow:0 0 8px rgba(80,60,200,.95), 0 2px 0 rgba(10,5,40,.85); animation:dmgpop 1.35s ease forwards; }
+
+  /* ===== 背景スッキリ＋キラキラ強化 ===== */
+  #app::before, #app::after { display:none !important; }
+  #screen-home { position:relative; }
+  #home-sparkles { position:absolute; inset:0; pointer-events:none; z-index:2; }
+  .sparkle-bg { z-index:2; }
+  .sparkle.sp-w { background:radial-gradient(circle, #ffffff 0%, #cfe4ff 45%, rgba(207,228,255,0) 72%); }
+  .sparkle.sp-b { background:radial-gradient(circle, #eaf6ff 0%, #7ec3ff 45%, rgba(126,195,255,0) 72%); }
 </style>
 </head>
 <body>
@@ -1047,6 +1055,13 @@
   }
   // ===== ホーム画面（プレ版と同じレイアウト） =====
   function renderHome(){
+    const hs = document.getElementById('screen-home');
+    if (hs && !document.getElementById('home-sparkles')){
+      const layer = document.createElement('div');
+      layer.id = 'home-sparkles';
+      layer.innerHTML = [[6,4],[18,12],[32,6],[47,14],[63,5],[78,11],[91,7],[12,30],[88,34],[25,52],[70,58],[40,74],[58,88],[85,80],[5,66],[95,52]].map((p, i) => '<span class="sparkle sparkle-bg' + (i % 3 === 1 ? ' sp-w' : i % 3 === 2 ? ' sp-b' : '') + '" style="left:' + p[0] + '%;top:' + p[1] + '%;width:' + (9 + (i % 4) * 3) + 'px;height:' + (9 + (i % 4) * 3) + 'px;animation-delay:' + (i * 0.31).toFixed(2) + 's"></span>').join('');
+      hs.appendChild(layer);
+    }
     const hc = document.getElementById('home-coins');
     if (!hc) return;
     hc.textContent = save.coins.toLocaleString();
@@ -1073,7 +1088,7 @@
         (rankW[speciesById(a.speciesId)[3]] - rankW[speciesById(b.speciesId)[3]]) || (b.level - a.level))[0];
       const bsp = speciesById(best.speciesId);
       hero.innerHTML = '<div class="home-hero"><img src="assets/' + bsp[0] + '.jpg" alt="">' +
-        '<div>' + [[8,18],[22,64],[38,12],[55,70],[70,20],[86,55],[92,15],[15,40],[48,38],[64,82],[80,78],[30,86]].map((p, i) => '<span class="sparkle" style="left:' + p[0] + '%;top:' + p[1] + '%;animation-delay:' + (i * 0.23).toFixed(2) + 's"></span>').join('') + '</div>' +
+        '<div>' + [[8,18],[22,64],[38,12],[55,70],[70,20],[86,55],[92,15],[15,40],[48,38],[64,82],[80,78],[30,86],[5,55],[60,45],[44,90],[96,38]].map((p, i) => '<span class="sparkle" style="left:' + p[0] + '%;top:' + p[1] + '%;animation-delay:' + (i * 0.23).toFixed(2) + 's"></span>').join('') + '</div>' +
         '<div class="hero-cap"><div class="hero-name">' + (best.nickname || bsp[1]) + '</div>' +
         '<div class="hero-sub">' + bsp[3] + 'ランク / ' + bsp[2] + 'タイプ / Lv.' + best.level + ((save.profile && save.profile.hero === bsp[0]) ? '（あなたの選んだ主役）' : '（あなたの最強モンスター）') + '</div></div></div>';
     }
