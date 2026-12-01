@@ -178,7 +178,7 @@ const FIREBASE_CONFIG = {
     let h = 0; for (const ch of sp[0] + name) h = (h * 31 + ch.charCodeAt(0)) % 997;
     const type = moveTypeOfO(sp, name);
     const healWords = ['回復','恵み','癒し','暖か','お茶','甘い香り'];
-    if (healWords.some(w => name.includes(w))) return { name, kind:'heal', power:0, pp:10, type, rider: null };
+    if (healWords.some(w => name.includes(w))) return { name, kind:'heal', power:0, pp:5, type, rider: null };
     const tiers = [60, 80, 100, 120];
     const power = tiers[h % 4];
     const pp = power <= 60 ? 25 : power <= 90 ? 15 : power <= 120 ? 10 : 5;
@@ -718,6 +718,60 @@ const FIREBASE_CONFIG = {
       await roomRef.update(upd);
     }));
   }
+  // ===== オンラインバトルのエフェクト（HP変化を見て再生） =====
+  let fxPrevHp = null, fxPrevGauge = null, fxPrevSp = null, fxRoomKey = null;
+  function oFxNum(el, text, cls){
+    if (!el) return;
+    const pop = document.createElement('div');
+    pop.className = 'dmg-num ' + (cls || '');
+    pop.style.left = '50%'; pop.style.top = '30%'; pop.style.marginLeft = '-30px';
+    pop.textContent = text;
+    el.appendChild(pop);
+    setTimeout(() => pop.remove(), 950);
+  }
+  function oFxBurst(el, n, color){
+    if (!el) return;
+    for (let i = 0; i < n; i++){
+      const p = document.createElement('div');
+      const sz = 6 + Math.random() * 9;
+      p.style.cssText = 'position:absolute;z-index:6;left:50%;top:45%;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + color + ';pointer-events:none';
+      el.appendChild(p);
+      const ang = (Math.PI * 2 * i) / n + Math.random() * .5, dist = 44 + Math.random() * 55;
+      if (p.animate){
+        const anim = p.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + (Math.cos(ang) * dist).toFixed(0) + 'px,' + (Math.sin(ang) * dist).toFixed(0) + 'px)', opacity: 0 }], { duration: 600 + Math.random() * 260, easing: 'ease-out' });
+        anim.onfinish = () => p.remove();
+      } else setTimeout(() => p.remove(), 650);
+    }
+  }
+  function oFxApply(d, elems){
+    const key = (d.code || '') + ':' + d.mode;
+    const cur = {}, curG = {}, curS = {};
+    for (const k of Object.keys(elems)){ cur[k] = elems[k].f.hp; curG[k] = elems[k].f.gauge || 0; curS[k] = elems[k].f.speciesId; }
+    if (fxRoomKey === key && fxPrevHp){
+      let specialUsed = false;
+      for (const k of Object.keys(elems)) if ((fxPrevGauge[k] || 0) >= 100 && (curG[k] || 0) < 100) specialUsed = true;
+      for (const k of Object.keys(elems)){
+        if (fxPrevSp[k] !== curS[k]) continue;
+        const before = fxPrevHp[k]; if (before === undefined) continue;
+        const diff = Math.round(cur[k] - before);
+        const el = elems[k].el; if (!el) continue;
+        if (diff < 0){
+          const img = el.querySelector('img');
+          if (img){ img.style.animation = 'none'; void img.offsetWidth; img.style.animation = 'hitflash .45s ease'; }
+          oFxNum(el, String(-diff), -diff >= 120 ? 'dmg-big' : -diff < 25 ? 'dmg-small' : '');
+          oFxBurst(el, specialUsed ? 22 : 12, specialUsed ? '#ffd54f' : '#90caf9');
+          if (cur[k] <= 0 && el.classList.contains('fighter')) el.classList.add('faint');
+        } else if (diff > 0){
+          oFxNum(el, '+' + diff, 'heal-num');
+        }
+      }
+      if (specialUsed){
+        const stage = root().querySelector('.battle-stage');
+        if (stage){ const fl = document.createElement('div'); fl.className = 'fx-flash'; stage.appendChild(fl); setTimeout(() => fl.remove(), 520); }
+      }
+    }
+    fxRoomKey = key; fxPrevHp = cur; fxPrevGauge = curG; fxPrevSp = curS;
+  }
   function renderVersusRoom(d){
     const foe = isHost ? d.teamG[d.iG] : d.teamH[d.iH];
     const me = myActive(d);
@@ -731,6 +785,7 @@ const FIREBASE_CONFIG = {
     bindActions(d);
     const blv = root().querySelector('.battle-log');
     if (blv) blv.scrollTop = blv.scrollHeight;
+    oFxApply(d, { foe: { f: foe, el: root().querySelector('.fighter.enemy') }, me: { f: me, el: root().querySelector('.fighter.mine') } });
   }
   function renderBossRoom(d){
     const me = myActive(d);
@@ -743,8 +798,8 @@ const FIREBASE_CONFIG = {
       '<div class="battle-stage">' + hpPanelO(d.boss, 'enemy', 'ボス') + hpPanelO(me, 'mine', '自分') +
       '<div class="fighter enemy"><img src="assets/' + d.boss.speciesId + '.jpg" alt=""></div>' +
       '<div class="fighter mine"><img src="assets/' + me.speciesId + '.jpg" alt=""></div></div>' +
-      (foes.length ? '<div style="display:flex;gap:8px;margin-top:8px">' + foes.map(e =>
-        '<div style="flex:1">' + hpPanelO(e, 'enemy', 'お供') + '<img src="assets/' + e.speciesId + '.jpg" alt="" style="width:100%;height:84px;object-fit:cover;border-radius:10px;margin-top:4px"></div>').join('') + '</div>' : '') +
+      (foes.length ? '<div style="display:flex;gap:8px;margin-top:8px">' + foes.map((e, ei) =>
+        '<div style="flex:1;position:relative" data-oguard="' + ei + '">' + hpPanelO(e, 'enemy', 'お供') + '<img src="assets/' + e.speciesId + '.jpg" alt="" style="width:100%;height:84px;object-fit:cover;border-radius:10px;margin-top:4px"></div>').join('') + '</div>' : '') +
       allies +
       '<div class="battle-log">' + (d.log || []).slice(-12).join('<br>') + '</div>' +
       '<div id="o-actions">' + actionButtons(d, me) + '</div>' +
@@ -752,6 +807,9 @@ const FIREBASE_CONFIG = {
     bindActions(d);
     const bl = root().querySelector('.battle-log');
     if (bl) bl.scrollTop = bl.scrollHeight;
+    const fxElems = { boss: { f: d.boss, el: root().querySelector('.fighter.enemy') }, me: { f: me, el: root().querySelector('.fighter.mine') } };
+    foes.forEach((e, ei) => { fxElems['guard' + ei] = { f: e, el: root().querySelector('[data-oguard="' + ei + '"]') }; });
+    oFxApply(d, fxElems);
   }
   async function maybeResolve(d){
     if (d.mode === 'boss'){
@@ -848,7 +906,7 @@ const FIREBASE_CONFIG = {
   function rewardBoss(boss, foes){
     // 自分の参加モンスターに経験値（ボスの強さに応じて）、コイン100（各プレイヤーが自分の端末で受け取る）
     save.coins += boss ? boss.level * 5 : 100;
-    const RANK_EXP = { E:42, D:66, C:108, B:174, A:286, S:480, Z:900 };
+    const RANK_EXP = { E:55, D:85, C:140, B:225, A:370, S:620, Z:1150 };
     let expGain = boss ? Math.round((RANK_EXP[boss.rank] || 58) * (0.6 + boss.level / 12)) : 120;
     for (const e of (foes || [])){ expGain += Math.round((RANK_EXP[e.rank] || 58) * (0.6 + e.level / 12)); save.coins += e.level * 2; }
     for (const uid of myTeamSel){

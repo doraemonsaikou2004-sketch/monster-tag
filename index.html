@@ -405,7 +405,7 @@
     background:#7a3fd1; color:#fff; margin-left:5px; }
   .battle-log { margin-top:10px; background:linear-gradient(180deg, rgba(10,20,48,.92), rgba(4,8,22,.94));
     border:1.5px solid #57a8e8; border-radius:10px; box-shadow:0 0 10px rgba(90,170,255,.35), inset 0 1px 0 rgba(255,255,255,.14);
-    padding:9px 11px; font-size:13px; font-weight:700; line-height:1.75; min-height:52px; max-height:200px; overflow-y:auto; }
+    padding:7px 9px; font-size:12px; font-weight:700; line-height:1.6; min-height:38px; max-height:118px; overflow-y:auto; }
   .battle-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:10px; }
   .battle-actions button { padding:13px 8px; font-size:15px; border-radius:16px;
     box-shadow:0 5px 0 rgba(0,0,0,.4), 0 8px 16px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.18); }
@@ -813,8 +813,8 @@
           Cランク 12% / Dランク 27% / Eランク 32.91% / アイテム 25%
         </div>
         <div style="display:flex;gap:10px;margin-top:14px">
-          <button class="btn-3d btn-gold" id="gacha-1" style="flex:1">1回引く（10）</button>
-          <button class="btn-3d btn-purple" id="gacha-10" style="flex:1">10連（100）</button>
+          <button class="btn-3d btn-gold" id="gacha-1" style="flex:1">1回引く（10金貨）</button>
+          <button class="btn-3d btn-purple" id="gacha-10" style="flex:1">10連引く（100金貨）</button>
         </div>
         <div id="gacha-pity" style="font-size:12px;color:#9fc2ff;margin-top:8px"></div>
         <div id="gacha-msg" style="margin-top:10px"></div>
@@ -2371,7 +2371,7 @@
     let h = 0; for (const ch of sp[0] + name) h = (h * 31 + ch.charCodeAt(0)) % 997;
     const type = moveTypeOf(sp, name);
     const healWords = ['回復','恵み','癒し','暖か','お茶','甘い香り'];
-    if (healWords.some(w => name.includes(w))) return { name, kind:'heal', power:0, pp:10, type, rider: null };
+    if (healWords.some(w => name.includes(w))) return { name, kind:'heal', power:0, pp:5, type, rider: null };
     const tiers = [60, 80, 100, 120];
     const power = tiers[h % 4];
     const pp = power <= 60 ? 25 : power <= 90 ? 15 : power <= 120 ? 10 : 5;
@@ -2953,7 +2953,7 @@
     renderHome();
   }
   // ===== 勝利時の経験値（相手の強さで変わる）＆演出 =====
-  const RANK_EXP = { E:42, D:66, C:108, B:174, A:286, S:480, Z:900 };
+  const RANK_EXP = { E:55, D:85, C:140, B:225, A:370, S:620, Z:1150 };
   function expFromEnemies(enemies){
     return enemies.reduce((sum, f) => sum + Math.round((RANK_EXP[f.sp[3]] || 14) * (0.6 + f.level / 12)), 0);
   }
