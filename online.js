@@ -227,8 +227,7 @@ const FIREBASE_CONFIG = {
   }
   function oAttack(att, def, mv, log){
     if (att.status === 'ねむり'){
-      att.statusTurns--;
-      if (att.statusTurns <= 0){ att.status = null; log.push(att.name + 'は目を覚ました！'); }
+      if (Math.random() < 0.25){ att.status = null; log.push(att.name + 'は目を覚ました！'); }
       else { log.push(att.name + 'は眠っている…'); return; }
     }
     if (att.status === 'こおり'){

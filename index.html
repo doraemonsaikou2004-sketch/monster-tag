@@ -3,7 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>モンスタータッグ</title>
+<title>モンスタータッグ｜モンスター育成・配合・オンライン対戦ブラウザゲーム</title>
+<meta name="description" content="モンスタータッグは、355体のモンスターを集めて育てて配合する、無料のブラウザ対戦ゲーム。ガチャ・配合で強いモンスターを作り、ステージや無限回廊、オンライン対戦・協力ボス戦でバトルしよう。登録不要、スマホでもPCでも遊べます。">
+<meta name="keywords" content="モンスタータッグ,モンスター,育成ゲーム,配合,オンライン対戦,ブラウザゲーム,無料ゲーム,ガチャ">
+<link rel="canonical" href="https://monster-tag.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="モンスタータッグ">
+<meta property="og:title" content="モンスタータッグ｜モンスター育成・配合・オンライン対戦ブラウザゲーム">
+<meta property="og:description" content="355体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。オンライン対戦・協力ボス戦対応。スマホでもPCでも遊べます。">
+<meta property="og:url" content="https://monster-tag.vercel.app/">
+<meta property="og:image" content="https://monster-tag.vercel.app/assets/title-bg.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="モンスタータッグ｜モンスター育成・配合・オンライン対戦ブラウザゲーム">
+<meta name="twitter:description" content="355体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。オンライン対戦・協力ボス戦対応。">
+<meta name="twitter:image" content="https://monster-tag.vercel.app/assets/title-bg.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"モンスタータッグ","url":"https://monster-tag.vercel.app/","description":"355体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。ガチャ・配合・オンライン対戦・協力ボス戦が楽しめます。","genre":["育成","対戦","RPG"],"applicationCategory":"Game","operatingSystem":"Web browser","playMode":["SinglePlayer","MultiPlayer"],"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { height:100%; }
@@ -2686,8 +2700,7 @@
   }
   function canAct(f){
     if (f.status === 'ねむり'){
-      f.statusTurns--;
-      if (f.statusTurns <= 0){ f.status = null; B.log.push(f.sp[1] + 'は目を覚ました！'); return true; }
+      if (Math.random() < 0.25){ f.status = null; B.log.push(f.sp[1] + 'は目を覚ました！'); return true; }
       B.log.push(f.sp[1] + 'は眠っている…'); return false;
     }
     if (f.status === 'こおり'){
@@ -2709,8 +2722,8 @@
     return true;
   }
   let fxDelay = 700;
-  function doAttack(att, def, mv, ppIdx){
-    if (!canAct(att)) return;
+  function doAttack(att, def, mv, ppIdx, skipCan){
+    if (!skipCan && !canAct(att)) return;
     if (ppIdx !== 'special' && ppIdx != null) att.pp[ppIdx]--;
     if (mv.kind === 'heal'){
       const heal = Math.floor(att.maxHp * 0.35);
@@ -3192,7 +3205,7 @@
   function vDoAttack(att, def, mv, ppIdx){
     const oldB = B;
     B = { log: V.log };
-    doAttack(att, def, mv, ppIdx);
+    doAttack(att, def, mv, ppIdx, true);
     B = oldB;
   }
   function vAct(sel){
@@ -3995,5 +4008,6 @@
   applyLang();
   mtObs.observe(document.body, { childList: true, subtree: true, characterData: true });
 </script>
+<noscript><div style="padding:20px;font-family:sans-serif;line-height:1.8"><h1>モンスタータッグ</h1><p>モンスタータッグは、355体のモンスターを集めて、育てて、配合して強くする無料のブラウザゲームです。ガチャでモンスターを集め、配合で新しいモンスターを生み出し、ステージや無限回廊（全100階）に挑戦できます。フレンドとのオンライン対戦や、最大3人で挑む協力ボス戦も楽しめます。このゲームを遊ぶにはJavaScriptを有効にしてください。</p></div></noscript>
 </body>
 </html>
