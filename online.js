@@ -139,23 +139,36 @@ const FIREBASE_CONFIG = {
       maxHp, hp: maxHp, atk: st.atk + (bonus.atk || 0), def, spd,
       moves: specs.map(ms => ({ name: ms.name, kind: ms.kind, power: ms.power, pp: ms.pp, status: ms.status || null, stat: ms.stat || null, dir: ms.dir || null, target: ms.target || null })),
       pp: specs.map(ms => ms.pp),
-      special: { name: sp[6], power: 160 }, gauge: 0, status: null, statusTurns: 0, fainted: false, uid: mon ? mon.uid : 0, flags: fl,
+      special: { name: sp[6], power: 160, type: moveTypeOfO(sp, sp[6]) }, gauge: 0, status: null, statusTurns: 0, fainted: false, uid: mon ? mon.uid : 0, flags: fl,
       stages: { atk: 0, def: 0, spd: 0 } };
+  }
+  const MOVE_TYPE_WORDS_O = [
+    ['電気', ['電','雷','サンダー','スパーク','ボルト','ビリ']],
+    ['火', ['火','炎','フレイム','マグマ','溶岩','バーン','ほのお']],
+    ['水', ['水','アクア','バブル','波','シャワー','みず','海','うみ']],
+    ['氷', ['氷','雪','フロスト','ブリザード','つらら','こおり','冷']],
+    ['草', ['草','リーフ','つる','花','種','はっぱ','木','森']],
+    ['岩', ['岩','ロック','ストーン','砂','グランド','地']]
+  ];
+  function moveTypeOfO(sp, name){
+    for (const [t, words] of MOVE_TYPE_WORDS_O) if (words.some(w => name.includes(w))) return t;
+    return sp[2];
   }
   function moveSpecOfName(sp, name){
     if (typeof MOVE_POOL !== 'undefined'){
       for (const t of Object.keys(MOVE_POOL)){
         const hit = MOVE_POOL[t].find(p => p.name === name);
         if (hit){
-          if (hit.kind === 'damage') return { name, kind:'attack', power: hit.power, pp: hit.power <= 60 ? 25 : hit.power <= 90 ? 15 : hit.power <= 120 ? 10 : 5, status: hit.effect || null };
-          if (hit.kind === 'status') return { name, kind:'statusOnly', power: 0, pp: 10, status: hit.effect };
-          return { name, kind:'stat', power: 0, pp: 15, stat: hit.stat, dir: hit.dir, target: hit.target };
+          if (hit.kind === 'damage') return { name, kind:'attack', power: hit.power, pp: hit.power <= 60 ? 25 : hit.power <= 90 ? 15 : hit.power <= 120 ? 10 : 5, status: hit.effect || null, type: t, rider: null };
+          if (hit.kind === 'status') return { name, kind:'statusOnly', power: 0, pp: 10, status: hit.effect, type: t, rider: null };
+          return { name, kind:'stat', power: 0, pp: 15, stat: hit.stat, dir: hit.dir, target: hit.target, type: t, rider: null };
         }
       }
     }
     let h = 0; for (const ch of sp[0] + name) h = (h * 31 + ch.charCodeAt(0)) % 997;
+    const type = moveTypeOfO(sp, name);
     const healWords = ['回復','恵み','癒し','暖か','お茶','甘い香り'];
-    if (healWords.some(w => name.includes(w))) return { name, kind:'heal', power:0, pp:10 };
+    if (healWords.some(w => name.includes(w))) return { name, kind:'heal', power:0, pp:10, type, rider: null };
     const tiers = [60, 80, 100, 120];
     const power = tiers[h % 4];
     const pp = power <= 60 ? 25 : power <= 90 ? 15 : power <= 120 ? 10 : 5;
@@ -167,26 +180,33 @@ const FIREBASE_CONFIG = {
     else if (['眠り','ねむ','子守','歌'].some(w => name.includes(w))) status = 'ねむり';
     else if (['こんらん','混乱','あやしい','フラフラ','超音波'].some(w => name.includes(w))) status = 'こんらん';
     else if (['呪い','のろい'].some(w => name.includes(w))) status = 'のろい';
-    return { name, kind:'attack', power, pp, status };
+    let rider = null;
+    const r = h % 8;
+    if (r === 0) rider = { target:'foe', stat:'def', dir:'down' };
+    else if (r === 1) rider = { target:'foe', stat:'atk', dir:'down' };
+    else if (r === 2) rider = { target:'self', stat:'atk', dir:'up' };
+    return { name, kind:'attack', power, pp, status, type, rider };
   }
   function oStageMult(f, key){
     if (!f.stages) return 1;
     const s = Math.max(-3, Math.min(3, f.stages[key] || 0));
     return s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
   }
-  function oDamage(att, def, power){
-    const mult = (TYPE_CHART[att.type] || []).includes(def.type) ? 1.5
-      : (TYPE_CHART[def.type] || []).includes(att.type) ? 0.75 : 1;
+  function oDamage(att, def, power, mType){
+    const mt = mType || att.type;
+    const mult = (TYPE_CHART[mt] || []).includes(def.type) ? 1.5
+      : (TYPE_CHART[def.type] || []).includes(mt) ? 0.75 : 1;
+    const stab = mt === att.type ? 1.2 : 1;
     const aAtk = att.atk * oStageMult(att, 'atk');
     const dDef = def.def * oStageMult(def, 'def');
-    let dmg = Math.floor(((2 * att.level / 5 + 2) * power * aAtk / dDef) / 50) + 2;
+    let dmg = Math.floor(((2 * att.level / 5 + 2) * power * stab * aAtk / dDef) / 50) + 2;
     if (att.status === 'やけど') dmg = Math.floor(dmg * 0.7);
     if (def.flags && def.flags.intimidate) dmg = Math.floor(dmg * 0.9);
     if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.1);
     dmg = Math.max(1, Math.floor(dmg * mult * (0.85 + Math.random() * 0.15)));
     const crit = Math.random() < 1 / 16;
     if (crit) dmg = Math.max(1, Math.floor(dmg * 1.5));
-    return { dmg, mult, crit };
+    return { dmg, mult, crit, stab: stab > 1 };
   }
   function oAttack(att, def, mv, log){
     if (att.status === 'ねむり'){
@@ -241,15 +261,25 @@ const FIREBASE_CONFIG = {
       att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 30 : 20));
       return;
     }
-    const { dmg, mult, crit } = oDamage(att, def, mv.power);
+    const { dmg, mult, crit, stab } = oDamage(att, def, mv.power, mv.type || att.type);
     def.hp -= dmg;
-    log.push(att.name + 'の' + mv.name + '！ ' + def.name + 'に' + dmg + 'ダメージ' + (crit ? '（急所に当たった！）' : '') + (mult > 1 ? '（効果ばつぐん！）' : mult < 1 ? '（いまひとつ…）' : ''));
+    log.push(att.name + 'の' + mv.name + '！ ' + def.name + 'に' + dmg + 'ダメージ' + (crit ? '（急所に当たった！）' : '') + (stab ? '（タイプ一致！）' : '') + (mult > 1 ? '（効果ばつぐん！）' : mult < 1 ? '（いまひとつ…）' : ''));
     att.gauge = Math.min(100, att.gauge + (att.flags && att.flags.gaugeUp ? 38 : 25));
     def.gauge = Math.min(100, def.gauge + (def.flags && def.flags.gaugeUp ? 23 : 15));
     if (mv.status && !def.status && !(def.flags && def.flags.immune) && def.hp > 0 && Math.random() < 0.3){
       def.status = mv.status;
       def.statusTurns = mv.status === 'こんらん' ? 3 : (mv.status === 'のろい' || mv.status === 'やどりぎ') ? 4 : 2;
       log.push(def.name + 'は' + mv.status + 'になった！');
+    }
+    if (mv.rider && def.hp > 0){
+      const rt = mv.rider.target === 'self' ? att : def;
+      if (rt.hp > 0 && !rt.fainted){
+        if (!rt.stages) rt.stages = { atk: 0, def: 0, spd: 0 };
+        const key = mv.rider.stat, before = rt.stages[key] || 0;
+        rt.stages[key] = Math.max(-3, Math.min(3, before + (mv.rider.dir === 'up' ? 1 : -1)));
+        const label = key === 'atk' ? '攻撃' : key === 'def' ? '防御' : '素早さ';
+        if (rt.stages[key] !== before) log.push(rt.name + 'の' + label + (mv.rider.dir === 'up' ? 'が上がった！' : 'が下がった！'));
+      }
     }
     if (def.hp <= 0){ def.hp = 0; def.fainted = true; log.push(def.name + 'は倒れた！'); }
     if (att.hp > 0 && !att.fainted){
@@ -522,13 +552,24 @@ const FIREBASE_CONFIG = {
     if (d.mode === 'versus') return isHost ? d.teamH[d.iH] : d.teamG[d.iG];
     return isHost ? d.pH.team[d.pH.idx] : d.pG.team[d.pG.idx];
   }
+  function oBadge(t){ return t ? '<span class="type-badge type-' + t + '">' + t + '</span>' : ''; }
+  function oSpecInfo(mv){
+    if (!mv) return '';
+    if (mv.kind === 'heal') return 'HP回復';
+    if (mv.kind === 'statusOnly') return mv.status + 'にする';
+    if (mv.kind === 'stat') return (mv.target === 'self' ? '自分の' : '相手の') + (mv.stat === 'atk' ? '攻撃' : mv.stat === 'def' ? '防御' : '素早さ') + (mv.dir === 'up' ? '↑' : '↓');
+    let s = '';
+    if (mv.status) s = mv.status + '30%';
+    if (mv.rider) s += (s ? '・' : '') + (mv.rider.target === 'self' ? '自分の' : '相手の') + (mv.rider.stat === 'atk' ? '攻撃' : mv.rider.stat === 'def' ? '防御' : '素早さ') + (mv.rider.dir === 'up' ? '↑' : '↓');
+    return s;
+  }
   function actionButtons(d, f){
     const myKey = isHost ? 'host' : 'guest';
     if (d.status === 'done') return '<div class="detail-msg">' + (d.winner === (isHost ? 'host' : 'guest') ? '勝ちました！' : d.winner === 'coop' ? 'ボスを倒した！' : '負けてしまいました…') + '</div><button class="btn-3d btn-gold modal-close" id="o-exit">バトルメニューへ</button>';
     if (d.actions[myKey]) return '<div class="box-count">相手の入力を待っています…</div>';
     return '<div class="battle-actions">' +
-      f.moves.map((mv, i) => '<button class="btn-3d btn-blue" data-oact="move:' + i + '"' + (f.pp[i] <= 0 ? ' disabled' : '') + '>' + mv.name + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + f.pp[i] + '/' + mv.pp + '</small></button>').join('') +
-      '<button class="btn-3d btn-gold" data-oact="special"' + (f.gauge < 100 ? ' disabled' : '') + '>' + f.special.name + '（必殺技・威力160）</button>' +
+      f.moves.map((mv, i) => '<button class="btn-3d btn-blue" data-oact="move:' + i + '"' + (f.pp[i] <= 0 ? ' disabled' : '') + '>' + mv.name + ' ' + oBadge(mv.type) + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + f.pp[i] + '/' + mv.pp + (oSpecInfo(mv) ? ' / ' + oSpecInfo(mv) : '') + '</small></button>').join('') +
+      '<button class="btn-3d btn-gold" data-oact="special"' + (f.gauge < 100 ? ' disabled' : '') + '>' + f.special.name + '（必殺技・威力160）' + oBadge(f.special.type) + '</button>' +
       (d.mode === 'boss' ? '<button class="btn-3d btn-purple" data-oact="heal">回復アイテム（' + (save.items.heal || 0) + '）</button>' +
       '<button class="btn-3d btn-red" data-oact="revive">蘇生アイテム（' + (save.items.revive || 0) + '）</button>' : '') +
       '</div>';
