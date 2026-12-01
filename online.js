@@ -132,7 +132,7 @@ const FIREBASE_CONFIG = {
     const st = statOf(sp, level);
     const bonus = mon ? mon.bonus : {hp:0, atk:0, def:0, spd:0};
     const maxHp = st.hp + (bonus.hp || 0);
-    const fl = abilityFlagsOf(sp);
+    const fl = flagsOfMon(sp, mon);
     let def = st.def + (bonus.def || 0);
     let spd = st.spd + (bonus.spd || 0);
     if (fl.sturdy) def = Math.floor(def * 1.12);
@@ -143,7 +143,7 @@ const FIREBASE_CONFIG = {
       maxHp, hp: maxHp, atk: st.atk + (bonus.atk || 0), def, spd,
       moves: specs.map(ms => ({ name: ms.name, kind: ms.kind, power: ms.power, pp: ms.pp, status: ms.status || null, stat: ms.stat || null, dir: ms.dir || null, target: ms.target || null })),
       pp: specs.map(ms => ms.pp),
-      special: { name: sp[6], power: 160, type: moveTypeOfO(sp, sp[6]) }, gauge: 0, status: null, statusTurns: 0, fainted: false, uid: mon ? mon.uid : 0, flags: fl,
+      special: { name: sp[6], power: 160, type: moveTypeOfO(sp, sp[6]) }, gauge: 0, status: null, statusTurns: 0, fainted: false, uid: mon ? mon.uid : 0, ability: abilityOfMon(sp, mon), flags: fl,
       stages: { atk: 0, def: 0, spd: 0 } };
   }
   const MOVE_TYPE_WORDS_O = [
@@ -163,7 +163,7 @@ const FIREBASE_CONFIG = {
       for (const t of Object.keys(MOVE_POOL)){
         const hit = MOVE_POOL[t].find(p => p.name === name);
         if (hit){
-          if (hit.kind === 'damage') return { name, kind:'attack', power: hit.power, pp: hit.power <= 60 ? 25 : hit.power <= 90 ? 15 : hit.power <= 120 ? 10 : 5, status: hit.effect || null, type: t, rider: null };
+          if (hit.kind === 'damage') return { name, kind:'attack', power: hit.power, pp: hit.rider ? 5 : (hit.power <= 60 ? 25 : hit.power <= 90 ? 15 : hit.power <= 120 ? 10 : 5), status: hit.effect || null, type: t, rider: hit.rider || null };
           if (hit.kind === 'status') return { name, kind:'statusOnly', power: 0, pp: 10, status: hit.effect, type: t, rider: null };
           return { name, kind:'stat', power: 0, pp: hit.amount >= 2 ? 5 : 15, stat: hit.stat, dir: hit.dir, target: hit.target, amount: hit.amount || 1, type: t, rider: null };
         }
@@ -204,7 +204,7 @@ const FIREBASE_CONFIG = {
   }
   function oDamage(att, def, power, mType){
     const mt = mType || att.type;
-    const mult = (TYPE_CHART[mt] || []).includes(def.type) ? 1.5
+    const mult = (TYPE_CHART[mt] || []).includes(def.type) ? 2
       : (TYPE_CHART[def.type] || []).includes(mt) ? 0.75 : 1;
     const stab = mt === att.type ? 1.2 : 1;
     const aAtk = att.atk * oStageMult(att, 'atk');
@@ -212,8 +212,8 @@ const FIREBASE_CONFIG = {
     let dmg = Math.floor(((2 * att.level / 5 + 2) * power * stab * aAtk / dDef) / 50) + 2;
     if (att.status === 'やけど') dmg = Math.floor(dmg * 0.7);
     if (def.flags && def.flags.intimidate) dmg = Math.floor(dmg * 0.9);
-    if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.5);
-    if (def.flags && def.flags.tough) dmg = Math.floor(dmg / 1.5);
+    if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.3);
+    if (def.flags && def.flags.tough) dmg = Math.floor(dmg / 1.3);
     dmg = Math.max(1, Math.floor(dmg * mult * (0.85 + Math.random() * 0.15)));
     const crit = Math.random() < (att.flags && att.flags.critUp ? 1 / 6 : 1 / 16);
     if (crit) dmg = Math.max(1, Math.floor(dmg * 1.5));
@@ -290,14 +290,16 @@ const FIREBASE_CONFIG = {
       def.statusTurns = mv.status === 'こんらん' ? 3 : (mv.status === 'のろい' || mv.status === 'やどりぎ') ? 4 : 2;
       log.push(def.name + 'は' + mv.status + 'になった！');
     }
-    if (mv.rider && def.hp > 0){
+    if (mv.rider && (mv.rider.target === 'self' ? att.hp > 0 : def.hp > 0)){
       const rt = mv.rider.target === 'self' ? att : def;
       if (rt.hp > 0 && !rt.fainted){
         if (!rt.stages) rt.stages = { atk: 0, def: 0, spd: 0 };
-        const key = mv.rider.stat, before = rt.stages[key] || 0;
-        rt.stages[key] = Math.max(-3, Math.min(3, before + (mv.rider.dir === 'up' ? 1 : -1)));
-        const label = key === 'atk' ? '攻撃' : key === 'def' ? '防御' : '素早さ';
-        if (rt.stages[key] !== before) log.push(rt.name + 'の' + label + (mv.rider.dir === 'up' ? 'が少し上がった！' : 'が少し下がった！'));
+        const key = mv.rider.stat, label = key === 'atk' ? '攻撃' : key === 'def' ? '防御' : '素早さ';
+        for (let ri = 0; ri < (mv.rider.amount || 1); ri++){
+          const before = rt.stages[key] || 0;
+          rt.stages[key] = Math.max(-3, Math.min(3, before + (mv.rider.dir === 'up' ? 1 : -1)));
+          if (rt.stages[key] !== before) log.push(rt.name + 'の' + label + (mv.rider.dir === 'up' ? 'が少し上がった！' : 'が少し下がった！'));
+        }
       }
     }
     if (def.hp <= 0){ def.hp = 0; def.fainted = true; log.push(def.name + 'は倒れた！'); }
@@ -857,10 +859,10 @@ const FIREBASE_CONFIG = {
   const seenDone = new Set(JSON.parse(localStorage.getItem('mt-trade-done') || '[]'));
 
   function monsterData(m){
-    return { speciesId: m.speciesId, level: m.level, exp: m.exp || 0, affection: m.affection || 0, bonus: m.bonus };
+    return { speciesId: m.speciesId, level: m.level, exp: m.exp || 0, affection: m.affection || 0, bonus: m.bonus, ability: m.ability || null };
   }
   function addMonsterFromData(d){
-    save.monsters.push({ uid: save.nextUid++, speciesId: d.speciesId, level: d.level, exp: d.exp || 0, affection: d.affection || 0, bonus: d.bonus || {hp:0, atk:0, def:0, spd:0} });
+    save.monsters.push({ uid: save.nextUid++, speciesId: d.speciesId, level: d.level, exp: d.exp || 0, affection: d.affection || 0, bonus: d.bonus || {hp:0, atk:0, def:0, spd:0}, ability: d.ability || rollAbilityFor(speciesById(d.speciesId)) });
     persist();
     if (typeof renderBox === 'function') renderBox();
   }

@@ -406,13 +406,13 @@
   @keyframes hitflash { 0%,60%{filter:brightness(2.4) saturate(.2)} 30%{transform:translateX(-7px)} 70%{transform:translateX(6px)} }
   .fighter.faint img { animation:faintdown .6s ease forwards; }
   @keyframes faintdown { to{transform:translateY(16px); opacity:.25; filter:grayscale(.8)} }
-  .dmg-num { position:absolute; z-index:5; font-size:30px; font-weight:900; color:#fff;
+  .dmg-num { position:absolute; z-index:5; font-size:42px; font-weight:900; color:#fff;
     text-shadow:0 0 6px #e5482e, 0 2px 0 #7a1400; animation:dmgpop .8s ease forwards; pointer-events:none; }
   @keyframes dmgpop { 0%{transform:translateY(6px) scale(.6); opacity:0} 25%{opacity:1; transform:scale(1.25)}
     100%{transform:translateY(-34px) scale(1); opacity:0} }
-  .dmg-num.dmg-big { font-size:38px; color:#ffb74d; text-shadow:0 0 10px #ff6d00, 0 2px 0 #7a1400; }
-  .dmg-num.dmg-small { font-size:21px; color:#cfd8dc; text-shadow:0 0 4px #455a64, 0 1px 0 #263238; }
-  .dmg-num.dmg-crit { font-size:44px; color:#ffe082; text-shadow:0 0 14px #ff1744, 0 2px 0 #7a1400; }
+  .dmg-num.dmg-big { font-size:54px; color:#ffb74d; text-shadow:0 0 10px #ff6d00, 0 2px 0 #7a1400; }
+  .dmg-num.dmg-small { font-size:27px; color:#cfd8dc; text-shadow:0 0 4px #455a64, 0 1px 0 #263238; }
+  .dmg-num.dmg-crit { font-size:64px; color:#ffe082; text-shadow:0 0 14px #ff1744, 0 2px 0 #7a1400; }
   .dmg-num.heal-num { color:#a5d6a7; text-shadow:0 0 8px #2e7d32, 0 2px 0 #1b5e20; }
   .fighter .lv-badge { position:absolute; left:4px; bottom:4px; z-index:3; background:rgba(5,10,30,.82); color:#ffe082;
     font-size:11px; font-weight:900; padding:2px 7px; border-radius:20px; border:1px solid rgba(255,224,130,.7); }
@@ -420,7 +420,7 @@
     text-shadow:0 0 6px #4527a0; animation:stfloat 1.6s ease-in-out infinite; }
   @keyframes stfloat { 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-5px) rotate(6deg)} }
   .fx-burst { position:absolute; left:50%; top:45%; width:0; height:0; z-index:4; pointer-events:none; }
-  .fx-burst span { position:absolute; width:9px; height:9px; border-radius:50%; box-shadow:0 0 8px currentColor;
+  .fx-burst span { position:absolute; width:15px; height:15px; border-radius:50%; box-shadow:0 0 8px currentColor;
     animation:burst .6s ease-out forwards; transform:rotate(var(--a)) translateX(0); }
   @keyframes burst { to { transform:rotate(var(--a)) translateX(52px) scale(.4); opacity:0; } }
   .fighter.healing img { filter:brightness(1.25) saturate(1.3); }
@@ -678,6 +678,14 @@
   .sparkle-bg { z-index:2; }
   .sparkle.sp-w { background:radial-gradient(circle, #ffffff 0%, #cfe4ff 45%, rgba(207,228,255,0) 72%); }
   .sparkle.sp-b { background:radial-gradient(circle, #eaf6ff 0%, #7ec3ff 45%, rgba(126,195,255,0) 72%); }
+  /* 派手エフェクト強化 */
+  .battle-stage { position:relative; overflow:hidden; }
+  .fx-flash { position:absolute; inset:0; z-index:6; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,255,255,.95), rgba(255,220,120,.55) 45%, transparent 75%);
+    animation:fxflash .55s ease forwards; }
+  @keyframes fxflash { from{opacity:1} to{opacity:0} }
+  @keyframes stageShake { 0%,100% { transform:translate(0,0); } 20% { transform:translate(-13px,5px); } 40% { transform:translate(11px,-5px); } 60% { transform:translate(-8px,-4px); } 80% { transform:translate(6px,3px); } }
+  @keyframes hitflash { 0%,60%{filter:brightness(3.2) saturate(.2)} 30%{transform:translateX(-12px)} 70%{transform:translateX(10px)} }
 </style>
 </head>
 <body>
@@ -967,7 +975,7 @@
     let uid = 1;
     save.monsters = ['hinokoguma','mizutamapenguin','happatokage'].map(id => ({
       uid: uid++, speciesId: id, level: 3, exp: 0, affection: 0,
-      bonus: {hp:0, atk:0, def:0, spd:0}
+      bonus: {hp:0, atk:0, def:0, spd:0}, ability: rollAbilityFor(speciesById(id))
     }));
     save.nextUid = uid;
     save.items = { expS: 0, expM: 0, expL: 0, heal: 2, revive: 1, train: 0, snack: 0 };
@@ -976,6 +984,7 @@
     save.usedPasswords = [];
     persist();
   }
+  if (Array.isArray(save.monsters)) for (const mm of save.monsters){ if (!mm.ability){ const ssp = speciesById(mm.speciesId); if (ssp) mm.ability = rollAbilityFor(ssp); } }
   if (typeof save.towerCleared !== 'number') save.towerCleared = 0;
   if (!Array.isArray(save.parties)) save.parties = [];
   if (typeof save.gachaSinceA !== 'number') save.gachaSinceA = 0;
@@ -1318,8 +1327,9 @@
         '<div class="move-row"><small>技2</small>' + moveNames[1] + '<small style="margin-left:auto">' + mvLabel(moveNames[1]) + '</small></div>' +
         '<div class="move-row special"><small>必殺技</small>' + sp[6] + '<small style="margin-left:auto">' + specialSpec(sp).type + 'タイプ / 威力160</small></div>' +
       '</div>' +
-      '<div class="detail-sec">とくせい：<b>' + sp[7] + '</b>' +
-      (abilityDescOf(sp) ? '<div style="font-size:12px;color:#9fc2ff;margin-top:2px">' + abilityDescOf(sp) + '</div>' : '') + '</div>' +
+      '<div class="detail-sec">とくせい：<b>' + abilityOfMon(sp, m) + '</b>' +
+      (descOfMon(sp, m) ? '<div style="font-size:12px;color:#9fc2ff;margin-top:2px">' + descOfMon(sp, m) + '</div>' : '') + '</div>' +
+      '<button class="btn-3d btn-gold modal-close" id="move-custom-btn" style="margin-top:10px">技構成をかえる（5金貨）</button>' +
       '<div id="detail-actions"></div>' +
       (typeof FLAVOR !== 'undefined' && FLAVOR[sp[0]]
         ? '<div class="detail-sec" style="text-align:left;line-height:1.85"><b>📖 ' + sp[1] + 'のストーリー</b>' +
@@ -1328,6 +1338,8 @@
       '<button class="btn-3d btn-blue modal-close" id="detail-close">閉じる</button>';
     document.getElementById('detail-bg').classList.add('open');
     document.getElementById('detail-close').addEventListener('click', closeDetail);
+    const mcBtn = document.getElementById('move-custom-btn');
+    if (mcBtn) mcBtn.addEventListener('click', () => { learnMode = 'coin'; renderLearnArea(); });
     document.getElementById('lock-btn').addEventListener('click', () => {
       m.locked = !m.locked; persist(); openDetail(detailUid);
     });
@@ -1407,7 +1419,7 @@
       '<button class="btn-3d btn-red item-use" id="snack-use"' + ((save.items.snack || 0) === 0 ? ' disabled' : '') + '>あげる</button>' +
     '</div>' +
     '<div class="item-row">' +
-      '<div class="item-info"><div>技の教科書</div><small>所持 ' + (save.items.textbook || 0) + '個 / 自分のタイプの技を覚える</small></div>' +
+      '<div class="item-info"><div>技の教科書</div><small>所持 ' + (save.items.textbook || 0) + '個 / いろんなタイプの技・専用技を覚える</small></div>' +
       '<button class="btn-3d btn-purple item-use" id="textbook-use"' + ((save.items.textbook || 0) === 0 ? ' disabled' : '') + '>使う</button>' +
     '</div>' +
     '<div id="learn-area"></div>' +
@@ -1415,7 +1427,7 @@
     '<div id="sell-area"></div>';
     renderSellArea();
     const tbBtn = document.getElementById('textbook-use');
-    if (tbBtn) tbBtn.addEventListener('click', renderLearnArea);
+    if (tbBtn) tbBtn.addEventListener('click', () => { learnMode = 'book'; renderLearnArea(); });
     const trainBtn = document.getElementById('train-use');
     if (trainBtn) trainBtn.addEventListener('click', useTrainItem);
     box.querySelectorAll('button[data-book]').forEach(b => b.addEventListener('click', () => useStatBook(b.dataset.book, b.dataset.stat)));
@@ -1453,6 +1465,20 @@
       renderDetailActions();
     }));
   }
+  let learnMode = 'book';
+  function learnInfoFor(sp, name){
+    const pm = poolMove(name);
+    if (pm){
+      if (pm.kind === 'damage') return pm._type + 'タイプ・威力' + pm.power + (pm.effect ? '・' + pm.effect + '30%' : '') + (pm.rider ? '・使ったあと自分の' + STAT_JP[pm.rider.stat] + 'が' + (pm.rider.amount || 1) + '段階下がる' : '') + '・PP' + (pm.rider ? 5 : (pm.power <= 60 ? 20 : pm.power <= 90 ? 15 : 10));
+      if (pm.kind === 'status') return pm._type + 'タイプ・相手を' + pm.effect + 'にする・PP10';
+      return pm._type + 'タイプ・' + (pm.target === 'self' ? '自分の' : '相手の') + STAT_JP[pm.stat] + 'を' + (pm.amount || 1) + '段階' + (pm.dir === 'up' ? '上げる' : '下げる') + '・PP' + ((pm.amount || 1) >= 2 ? 5 : 15);
+    }
+    const s = moveSpecByName(sp, name);
+    if (s.kind === 'heal') return s.type + 'タイプ・HP回復・PP' + s.pp;
+    if (s.kind === 'statusOnly') return s.type + 'タイプ・相手を' + s.status + 'にする・PP' + s.pp;
+    if (s.kind === 'stat') return s.type + 'タイプ・' + specInfo(s) + '・PP' + s.pp;
+    return s.type + 'タイプ・威力' + s.power + (s.status ? '・' + s.status + '30%' : '') + '・PP' + s.pp;
+  }
   function renderLearnArea(){
     const area = document.getElementById('learn-area');
     if (!area || detailUid == null) return;
@@ -1460,23 +1486,39 @@
     if (!m) return;
     const sp = speciesById(m.speciesId);
     const known = (Array.isArray(m.moves) && m.moves.length === 2) ? m.moves : [sp[4], sp[5]];
-    const pool = (typeof MOVE_POOL !== 'undefined' && MOVE_POOL[sp[2]]) || [];
-    const cands = pool.filter(p => !known.includes(p.name));
-    if (!cands.length){ area.innerHTML = '<div class="detail-msg" style="margin-top:8px">このタイプで覚えられる技は全部覚えています</div>'; return; }
-    const info = p => p.kind === 'damage' ? '威力' + p.power + (p.effect ? '・' + p.effect + 'のチャンス' : '') :
-      p.kind === 'status' ? '相手を' + p.effect + 'にする' :
-      (p.target === 'self' ? '自分の' : '相手の') + ({ atk:'攻撃', def:'防御', spd:'素早さ' })[p.stat] + 'を' + (p.dir === 'up' ? '上げる' : '下げる');
-    area.innerHTML = '<div class="detail-sec" style="margin-top:10px"><b>覚える技を選んでね</b></div>' +
-      cands.map((p, i) => '<button class="btn-3d btn-blue modal-close" data-learn="' + i + '">' + p.name + '<br><small>' + info(p) + '</small></button>').join('');
+    const poolNames = new Set();
+    if (typeof MOVE_POOL !== 'undefined') for (const t of Object.keys(MOVE_POOL)) for (const p of MOVE_POOL[t]) poolNames.add(p.name);
+    const exclusive = [sp[4], sp[5]].filter((n, i, a) => a.indexOf(n) === i && !poolNames.has(n) && !known.includes(n));
+    const learnCands = [];
+    const btn = (name, gold) => {
+      const idx = learnCands.length; learnCands.push(name);
+      return '<button class="btn-3d ' + (gold ? 'btn-gold' : 'btn-blue') + ' modal-close" data-learn="' + idx + '" style="padding:7px 10px;font-size:13px;margin:3px 0">' +
+        (gold ? '★専用技 ' : '') + name + '<br><small>' + learnInfoFor(sp, name) + '</small></button>';
+    };
+    let html = '<div class="detail-sec" style="margin-top:10px"><b>覚える技を選んでね</b><br><small>' +
+      (learnMode === 'coin' ? '覚えると5金貨かかります（必殺技は変えられません）' : '技の教科書を1個使って覚えます（必殺技は変えられません）') + '</small></div>';
+    if (exclusive.length) html += '<div class="detail-sec"><b>★ このモンスターの専用技</b></div>' + exclusive.map(n => btn(n, true)).join('');
+    if (typeof MOVE_POOL !== 'undefined') for (const t of Object.keys(MOVE_POOL)){
+      const cands = MOVE_POOL[t].filter(p => !known.includes(p.name));
+      if (!cands.length) continue;
+      html += '<div class="detail-sec"><b>' + t + 'タイプの技</b></div>' + cands.map(p => btn(p.name, false)).join('');
+    }
+    if (!learnCands.length){ area.innerHTML = '<div class="detail-msg" style="margin-top:8px">覚えられる技は全部覚えています</div>'; return; }
+    area.innerHTML = html;
     area.querySelectorAll('[data-learn]').forEach(b => b.addEventListener('click', () => {
-      const p = cands[Number(b.dataset.learn)];
-      area.innerHTML = '<div class="detail-sec" style="margin-top:10px"><b>どちらの技と入れ替える？</b></div>' +
+      const name = learnCands[Number(b.dataset.learn)];
+      area.innerHTML = '<div class="detail-sec" style="margin-top:10px"><b>「' + name + '」を覚えるよ。どちらの技と入れ替える？</b></div>' +
         known.map((n, i) => '<button class="btn-3d btn-red modal-close" data-forget="' + i + '">' + n + ' を忘れる</button>').join('') +
         '<button class="btn-3d btn-blue modal-close" id="learn-cancel">やめる</button>';
       area.querySelectorAll('[data-forget]').forEach(fb => fb.addEventListener('click', () => {
-        const nm = known.slice(); nm[Number(fb.dataset.forget)] = p.name;
+        if (learnMode === 'coin'){
+          if (save.coins < 5){ area.innerHTML = '<div class="detail-msg" style="margin-top:8px">金貨が足りないよ（5金貨必要です）</div>'; return; }
+          save.coins -= 5;
+        } else {
+          save.items.textbook = Math.max(0, (save.items.textbook || 0) - 1);
+        }
+        const nm = known.slice(); nm[Number(fb.dataset.forget)] = name;
         m.moves = nm;
-        save.items.textbook = Math.max(0, (save.items.textbook || 0) - 1);
         persist(); se('levelup');
         openDetail(detailUid);
       }));
@@ -1704,7 +1746,7 @@
       if (r.kind === 'monster' && (r.sp[3] === 'A' || r.sp[3] === 'S')) save.gachaSinceA = 0;
       else save.gachaSinceA = (save.gachaSinceA || 0) + 1;
       if (r.kind === 'monster'){
-        save.monsters.push({ uid: save.nextUid++, speciesId: r.sp[0], level: 1, exp: 0, affection: 0, bonus: {hp:0, atk:0, def:0, spd:0} });
+        save.monsters.push({ uid: save.nextUid++, speciesId: r.sp[0], level: 1, exp: 0, affection: 0, bonus: {hp:0, atk:0, def:0, spd:0}, ability: rollAbilityFor(r.sp) });
       } else {
         save.items[r.key] = (save.items[r.key] || 0) + 1;
       }
@@ -2174,15 +2216,20 @@
         defEl.classList.add('hit'); if (crit) se('crit'); else se('hit');
         if (isSpecial){
           const st = document.querySelector('.battle-stage');
-          if (st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
+          if (st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+            const fl2 = document.createElement('div');
+            fl2.className = 'fx-flash';
+            st.appendChild(fl2);
+            setTimeout(() => fl2.remove(), 550);
+          }
         }
         const burst = document.createElement('div');
         burst.className = 'fx-burst';
         const col = TYPE_COLORS[att.sp[2]] || '#fff';
-        for (let i = 0; i < 7; i++){
+        for (let i = 0; i < (isSpecial ? 30 : 16); i++){
           const p = document.createElement('span');
           p.style.background = col;
-          p.style.setProperty('--a', (i * 51 + 15) + 'deg');
+          p.style.setProperty('--a', (i * (360 / (isSpecial ? 30 : 16)) + 15) + 'deg');
           burst.appendChild(p);
         }
         defEl.appendChild(burst);
@@ -2282,7 +2329,7 @@
     if (spec.kind === 'stat') return (spec.target === 'self' ? '自分の' : '相手の') + STAT_JP[spec.stat] + (spec.dir === 'up' ? '↑' : '↓') + (spec.amount >= 2 ? '×2' : '');
     let s = '';
     if (spec.status) s = spec.status + '30%';
-    if (spec.rider) s += (s ? '・' : '') + (spec.rider.target === 'self' ? '自分の' : '相手の') + STAT_JP[spec.rider.stat] + (spec.rider.dir === 'up' ? '↑' : '↓');
+    if (spec.rider) s += (s ? '・' : '') + (spec.rider.target === 'self' ? '自分の' : '相手の') + STAT_JP[spec.rider.stat] + (spec.rider.dir === 'up' ? '↑' : '↓') + (spec.rider.amount >= 2 ? '×2' : '');
     return s;
   }
   function applyStage(tgt, stat, dir, logArr, userName){
@@ -2297,7 +2344,7 @@
   function moveSpecByName(sp, name){
     const pm = poolMove(name);
     if (pm){
-      if (pm.kind === 'damage') return { name, kind:'attack', power: pm.power, pp: pm.power <= 60 ? 20 : pm.power <= 90 ? 15 : 10, status: pm.effect || null, type: pm._type, rider: null };
+      if (pm.kind === 'damage') return { name, kind:'attack', power: pm.power, pp: pm.rider ? 5 : (pm.power <= 60 ? 20 : pm.power <= 90 ? 15 : 10), status: pm.effect || null, type: pm._type, rider: pm.rider || null };
       if (pm.kind === 'status') return { name, kind:'statusOnly', power: 0, pp: 10, status: pm.effect, type: pm._type, rider: null };
       if (pm.kind === 'stat') return { name, kind:'stat', power: 0, pp: pm.amount >= 2 ? 5 : 15, stat: pm.stat, dir: pm.dir, target: pm.target, amount: pm.amount || 1, type: pm._type, rider: null };
     }
@@ -2330,7 +2377,7 @@
   }
   function specialSpec(sp){ return { name: sp[6], kind:'attack', power:160, pp:0, status:null, type: moveTypeOf(sp, sp[6]), rider: null }; }
   function typeMult(atkType, defType){
-    if ((TYPE_CHART[atkType] || []).includes(defType)) return 1.5;
+    if ((TYPE_CHART[atkType] || []).includes(defType)) return 2;
     if ((TYPE_CHART[defType] || []).includes(atkType)) return 0.75;
     return 1;
   }
@@ -2338,7 +2385,7 @@
     const st = statOf(sp, level);
     const bonus = mon ? mon.bonus : {hp:0, atk:0, def:0, spd:0};
     const maxHp = st.hp + (bonus.hp || 0);
-    const fl = abilityFlagsOf(sp);
+    const fl = flagsOfMon(sp, mon);
     let def = st.def + (bonus.def || 0);
     let spd = st.spd + (bonus.spd || 0);
     if (fl.sturdy) def = Math.floor(def * 1.12);
@@ -2346,7 +2393,7 @@
     const moveNames = (mon && Array.isArray(mon.moves) && mon.moves.length === 2) ? mon.moves : [sp[4], sp[5]];
     const mvSpecs = moveNames.map(n => moveSpecByName(sp, n));
     return {
-      sp, level, mon: mon || null,
+      sp, level, mon: mon || null, abilityName: abilityOfMon(sp, mon),
       dname: (mon && mon.nickname) || sp[1],
       maxHp, hp: maxHp,
       atk: st.atk + (bonus.atk || 0), def, spd,
@@ -2558,8 +2605,8 @@
     for (const f of [me, en]){
       if (f && !f._abShown){
         f._abShown = true;
-        if (f.flags && f.flags.intimidate) B.log.push(f.sp[1] + 'の特性『' + f.sp[7] + '』！ 威圧で相手の攻撃が弱まった');
-        if (f.flags && f.flags.powerUp) B.log.push(f.sp[1] + 'の特性『' + f.sp[7] + '』！ 攻撃が上がっている');
+        if (f.flags && f.flags.intimidate) B.log.push(f.sp[1] + 'の特性『' + (f.abilityName || f.sp[7]) + '』！ 威圧で相手の攻撃が弱まった');
+        if (f.flags && f.flags.powerUp) B.log.push(f.sp[1] + 'の特性『' + (f.abilityName || f.sp[7]) + '』！ 攻撃が上がっている');
       }
     }
     if (me.gauge >= 100 && !me._cf){ me._cf = true; se('charge'); }
@@ -2624,8 +2671,8 @@
     let dmg = Math.floor(((2 * att.level / 5 + 2) * mv.power * stab * aEff / dEff) / 50) + 2;
     if (att.status === 'やけど') dmg = Math.floor(dmg * 0.7);
     if (def.flags && def.flags.intimidate) dmg = Math.floor(dmg * 0.9);
-    if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.5);
-    if (def.flags && def.flags.tough) dmg = Math.floor(dmg / 1.5);
+    if (att.flags && att.flags.powerUp) dmg = Math.floor(dmg * 1.3);
+    if (def.flags && def.flags.tough) dmg = Math.floor(dmg / 1.3);
     dmg = Math.max(1, Math.floor(dmg * mult * (0.85 + Math.random() * 0.15)));
     const crit = Math.random() < (att.flags && att.flags.critUp ? 1 / 6 : 1 / 16);
     if (crit) dmg = Math.max(1, Math.floor(dmg * 1.5));
@@ -2729,7 +2776,7 @@
     }
     if (mv.rider){
       const rt = mv.rider.target === 'self' ? att : def;
-      if (rt.hp > 0 && !rt.fainted) applyStage(rt, mv.rider.stat, mv.rider.dir, B.log, att.sp[1] + 'の' + mv.name);
+      if (rt.hp > 0 && !rt.fainted) for (let ri = 0; ri < (mv.rider.amount || 1); ri++) applyStage(rt, mv.rider.stat, mv.rider.dir, B.log, att.sp[1] + 'の' + mv.name);
     }
     if (def.hp <= 0){ def.hp = 0; def.fainted = true; B.log.push(def.sp[1] + 'は倒れた！'); }
     // とくせい効果（吸収・トゲ・反撃・接触状態異常）
@@ -2784,9 +2831,17 @@
       if (sel === 'special'){ me.gauge = 0; doAttack(me, en, me.special, 'special'); }
       else doAttack(me, en, me.moves[sel], sel);
     };
-    if (mySpd >= enSpd){ myMove(); if (!en.fainted && !me.fainted) cpuAction(); }
-    else { cpuAction(); if (!me.fainted) myMove(); }
-    setTimeout(() => { if (B){ B.busy = false; endTurn(); } }, fxDelay);
+    const iFirst = mySpd >= enSpd;
+    const doFirst = iFirst ? myMove : () => cpuAction();
+    const doSecond = iFirst ? () => cpuAction() : myMove;
+    const secondOk = () => iFirst ? (!en.fainted && !me.fainted) : !me.fainted;
+    doFirst();
+    setTimeout(() => {
+      if (!B) return;
+      renderBattle();
+      if (secondOk()) doSecond();
+      setTimeout(() => { if (B){ B.busy = false; endTurn(); } }, 850);
+    }, 1000);
   }
   function endTurn(){
     const pair = [B.mine[B.myIdx], B.enemy[B.enIdx]];
@@ -3092,8 +3147,8 @@
     for (const f of [p1, p2]){
       if (f && !f._abShown){
         f._abShown = true;
-        if (f.flags && f.flags.intimidate) V.log.push(f.sp[1] + 'の特性『' + f.sp[7] + '』！ 威圧で相手の攻撃が弱まった');
-        if (f.flags && f.flags.powerUp) V.log.push(f.sp[1] + 'の特性『' + f.sp[7] + '』！ 攻撃が上がっている');
+        if (f.flags && f.flags.intimidate) V.log.push(f.sp[1] + 'の特性『' + (f.abilityName || f.sp[7]) + '』！ 威圧で相手の攻撃が弱まった');
+        if (f.flags && f.flags.powerUp) V.log.push(f.sp[1] + 'の特性『' + (f.abilityName || f.sp[7]) + '』！ 攻撃が上がっている');
       }
     }
     const cur = vActive(V.turn);
@@ -3146,7 +3201,7 @@
       if (sel === 'special'){ att.gauge = 0; vDoAttack(att, def, att.special, 'special'); }
       else vDoAttack(att, def, att.moves[sel], sel);
     }
-    setTimeout(() => { V.busy = false; vAfterTurn(att, def); }, fxDelay);
+    setTimeout(() => { V.busy = false; vAfterTurn(att, def); }, 1050);
   }
   function vAfterTurn(att, def){
     for (const f of [att, def]) if (f && !f.fainted && f.flags && f.flags.spCharge) f.gauge = Math.min(100, f.gauge + 10);
@@ -3335,7 +3390,7 @@
     }
     const child = {
       uid: save.nextUid++, speciesId: childSp[0], level: childLevel, exp: 0,
-      affection: Math.round(((m1.affection || 0) + (m2.affection || 0)) / 2), bonus
+      affection: Math.round(((m1.affection || 0) + (m2.affection || 0)) / 2), bonus, ability: rollAbilityFor(childSp)
     };
     save.monsters = save.monsters.filter(x => x.uid !== m1.uid && x.uid !== m2.uid);
     save.monsters.push(child);
@@ -3473,7 +3528,7 @@
       '<tr><th style="padding:6px 2px;font-size:12px;color:#9fc2ff;border:1px solid #3a4a75">攻撃＼防御</th>' + types.map(d => '<th style="padding:6px 1px;border:1px solid #3a4a75">' + pill(d) + '</th>').join('') + '</tr>' +
       types.map(a => '<tr><th style="padding:6px 1px;border:1px solid #3a4a75">' + pill(a) + '</th>' + types.map(d => cell(a, d)).join('') + '</tr>').join('') +
       '</table></div>' +
-      '<div style="font-size:13px;color:#cfe0ff;margin-top:8px">◎＝強い（ダメージ1.5倍）　✕＝弱い（0.75倍）　－＝ふつう（1倍）</div>';
+      '<div style="font-size:13px;color:#cfe0ff;margin-top:8px">◎＝強い（ダメージ2倍）　✕＝弱い（0.75倍）　－＝ふつう（1倍）</div>';
     return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
       '<div style="font-weight:900;font-size:16px">タイプ相性表</div>' +
       matrix +
@@ -3497,9 +3552,9 @@
   }
   const GUIDE_TOPICS = [
     ['battle', 'バトルの基本', '3体編成のターン制バトル。速さの高い順に行動し、倒れたら次のモンスターに交代します。会心の一撃（1/16）でダメージ1.5倍。バトル中は他の画面に移動できません（逃げるか決着まで）。'],
-    ['type', 'タイプ相性', 'タイプは火・水・草・電気・氷・岩の6つ。技のタイプが相手に強いとダメージ1.5倍、弱いと0.75倍になります。詳しくは「相性表」ボタンを見てね。'],
+    ['type', 'タイプ相性', 'タイプは火・水・草・電気・氷・岩の6つ。技のタイプが相手に強いとダメージ2倍、弱いと0.75倍になります。詳しくは「相性表」ボタンを見てね。'],
     ['stab', 'タイプ一致', '技のタイプと自分のタイプが同じだと、威力が1.2倍になります（「タイプ一致！」と表示されます）。必殺技にも適用されます。'],
-    ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」を使うと新しい技を覚えられます。技には、自分の攻撃を大きく上げるバフ技や、相手の能力を大きく下げるデバフ技もあります。'],
+    ['moves', '技とPP・必殺技', '技は2つ＋必殺技1つ。技にはPP（使える回数）があり、威力が低い技ほど多く使えます。PPはバトルが終わると全回復。必殺技は攻撃したりダメージを受けるとゲージが溜まり、満タンならいつでも使えます（威力160・PPなし）。「技の教科書」か詳細画面の「技構成をかえる」（5金貨）で新しい技を覚えられます（必殺技は固定です）。技には、自分の攻撃を大きく上げるバフ技や、相手の能力を大きく下げるデバフ技もあります。'],
     ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：2ターン動けません。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下し、1段階ごとに1.3倍ずつ変わります。<br>素早さが高い方が先に攻撃します。素早さが相手より高いと、差が大きいほど攻撃をかわしやすくなります（最大25%）。'],
     ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、急所に当たりやすい、倒れそうでHP1で耐える、毎ターン必殺技ゲージがたまる、受けるダメージが大きく減る、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
     ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士・Z同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれ、Z＋ZでもランダムなZランクが生まれます。「配合表」ボタンで特定の組み合わせも確認できます。合成でしか生まれない「合成限定」モンスターもいます。'],
@@ -3804,7 +3859,7 @@
       const tsp = speciesById(pw.monster);
       const tst = statOf(tsp, 100);
       save.monsters.push({ uid: save.nextUid++, speciesId: pw.monster, level: 100, exp: 0, affection: 100,
-        bonus: { hp: 999999 - tst.hp, atk: 999999 - tst.atk, def: 999999 - tst.def, spd: 999999 - tst.spd } });
+        bonus: { hp: 999999 - tst.hp, atk: 999999 - tst.atk, def: 999999 - tst.def, spd: 999999 - tst.spd }, ability: '月晶の加護' });
     }
     if (pw.items) for (const k of Object.keys(pw.items)) save.items[k] = (save.items[k] || 0) + pw.items[k];
     let label = pw.label;

@@ -470,6 +470,23 @@ function abilityFlagsOf(sp){
     gaugeUp: has('ゲージアップ')
   };
 }
+function abilityFlagsOfName(name){
+  return abilityFlagsOf([null, null, null, null, null, null, null, name || '']);
+}
+function abilityOfMon(sp, mon){ return (mon && mon.ability) || sp[7]; }
+function flagsOfMon(sp, mon){ return abilityFlagsOfName(abilityOfMon(sp, mon)); }
+function descOfMon(sp, mon){
+  const n = abilityOfMon(sp, mon);
+  if (typeof ABILITY_INFO !== 'undefined' && ABILITY_INFO[n] && ABILITY_INFO[n].d) return ABILITY_INFO[n].d;
+  return abilityDescOf(sp);
+}
+function rollAbilityFor(sp){
+  if (!sp) return '';
+  const def = sp[7];
+  if (typeof ABILITY_INFO === 'undefined' || Math.random() < 0.5) return def;
+  const keys = Object.keys(ABILITY_INFO).filter(k => k !== def && k !== '月晶の加護');
+  return keys[Math.floor(Math.random() * keys.length)];
+}
 function abilityDescOf(sp){
   const n = sp[7] || '';
   if (typeof ABILITY_INFO !== 'undefined' && ABILITY_INFO[n] && ABILITY_INFO[n].d) return ABILITY_INFO[n].d;
