@@ -951,13 +951,15 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkLoginBonus(); });
 
   // ===== プレイヤーデータ（仮：Firebase接続までは端末内保存） =====
-  const SAVE_KEY = 'monstertag-web-save-v2';
-  try { localStorage.removeItem('monstertag-web-save-v1'); } catch(e) {}
+  const SAVE_KEY = 'monstertag-web-save-v3';
+  try { localStorage.removeItem('monstertag-web-save-v1'); localStorage.removeItem('monstertag-web-save-v2'); } catch(e) {}
   let save = null;
   try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch(e) { save = null; }
   if (!save || typeof save !== 'object' || Array.isArray(save)) save = null;
+  if (save && save.gen !== 2) save = null; // 全消し前の古いデータは読み込まない
   if (!save){
     save = {
+      gen: 2,
       name: 'プレイヤー',
       playerId: String(Math.floor(10000000 + Math.random() * 90000000)),
       coins: 100,

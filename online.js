@@ -67,12 +67,15 @@ const FIREBASE_CONFIG = {
       const snap = await ref.get();
       if (snap.exists){
         const data = snap.data();
-        if (data && data.saveJson && (data.updatedAt || 0) > (save.cloudUpdatedAt || 0) && (data.updatedAt || 0) >= 1796113496654){
-          const cloud = JSON.parse(data.saveJson);
-          cloud.cloudUpdatedAt = data.updatedAt;
-          localStorage.setItem('monstertag-web-save-v2', JSON.stringify(cloud));
-          location.reload();
-          return;
+        if (data && data.saveJson && (data.updatedAt || 0) > (save.cloudUpdatedAt || 0)){
+          let cloud = null;
+          try { cloud = JSON.parse(data.saveJson); } catch(e) { cloud = null; }
+          if (cloud && cloud.gen === 2){
+            cloud.cloudUpdatedAt = data.updatedAt;
+            localStorage.setItem('monstertag-web-save-v3', JSON.stringify(cloud));
+            location.reload();
+            return;
+          }
         }
       }
       await uploadSave();
@@ -88,8 +91,9 @@ const FIREBASE_CONFIG = {
   async function uploadSave(){
     if (!user) return;
     try {
+      save.gen = 2;
       save.cloudUpdatedAt = Date.now();
-      localStorage.setItem('monstertag-web-save-v1', JSON.stringify(save));
+      localStorage.setItem('monstertag-web-save-v3', JSON.stringify(save));
       await db.collection('users').doc(user.uid).set({
         saveJson: JSON.stringify(save), updatedAt: save.cloudUpdatedAt
       }, { merge: true });
