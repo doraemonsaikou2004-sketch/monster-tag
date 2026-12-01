@@ -59,7 +59,12 @@
     border:2px solid transparent; border-radius:16px;
     background-clip:padding-box; position:relative;
     box-shadow:0 0 0 2px #7a4fd0, 0 0 18px rgba(150,90,255,.32), inset 0 0 24px rgba(120,80,255,.12);
+    animation:panelglow 3.6s ease-in-out infinite alternate;
   }
+  @keyframes panelglow { from { box-shadow:0 0 0 2px #7a4fd0, 0 0 12px rgba(150,90,255,.25), inset 0 0 24px rgba(120,80,255,.10); }
+    to { box-shadow:0 0 0 2px #9a6ff0, 0 0 26px rgba(170,110,255,.5), inset 0 0 30px rgba(140,100,255,.18); } }
+  .gold-panel::before { content:""; position:absolute; top:0; left:10%; right:10%; height:1px; pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent); }
   .btn-3d {
     display:inline-block; border:none; cursor:pointer; color:#fff; font-weight:800;
     border-radius:14px; padding:12px 18px; font-size:16px; letter-spacing:.05em;
@@ -189,8 +194,9 @@
   .rank-badge { position:absolute; top:3px; left:3px; font-size:10px; font-weight:900; line-height:1;
     padding:3px 5px; border-radius:6px; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.5);
     box-shadow:0 1px 3px rgba(0,0,0,.5); }
-  .rank-Z { background:linear-gradient(180deg,#2b2b3d,#05050d); color:#fff; border:1.5px solid #b388ff; box-shadow:0 0 7px rgba(200,110,255,.95), inset 0 0 5px rgba(200,110,255,.6); text-shadow:0 0 5px #e9d5ff; }
-  .rank-S { background:linear-gradient(90deg,#ff5f6d,#ffc371,#f9f871,#6ef3a5,#4fc3f7,#b388ff); color:#221; text-shadow:none; }
+  .rank-Z { background:linear-gradient(180deg,#2b2b3d,#05050d); color:#fff; border:1.5px solid #b388ff; box-shadow:0 0 7px rgba(200,110,255,.95), inset 0 0 5px rgba(200,110,255,.6); text-shadow:0 0 5px #e9d5ff; animation:zglow 1.6s ease-in-out infinite alternate; }
+  @keyframes zglow { from { box-shadow:0 0 5px rgba(200,110,255,.7), inset 0 0 4px rgba(200,110,255,.5); } to { box-shadow:0 0 13px rgba(220,140,255,1), inset 0 0 8px rgba(220,140,255,.85); } }
+  .rank-S { background:linear-gradient(90deg,#ff5f6d,#ffc371,#f9f871,#6ef3a5,#4fc3f7,#b388ff,#ff5f6d); background-size:300% 100%; color:#221; text-shadow:none; animation:logoflow 4s linear infinite; }
   .rank-A { background:linear-gradient(180deg,#ffe066,#d9820f); color:#3a2400; text-shadow:none; }
   .rank-B { background:linear-gradient(180deg,#d29bff,#6a24c9); }
   .rank-C { background:linear-gradient(180deg,#6ec3ff,#1558c4); }
@@ -298,7 +304,16 @@
   @keyframes stagebeam { from { opacity:.55 } to { opacity:1 } }
   .battle-stage::after { content:""; position:absolute; left:8%; right:8%; bottom:6%; height:26%; z-index:0; pointer-events:none;
     border-radius:50%; border:3px solid rgba(190,235,255,.55);
-    box-shadow:0 0 24px rgba(140,210,255,.65), inset 0 0 24px rgba(140,210,255,.35); }
+    box-shadow:0 0 24px rgba(140,210,255,.65), inset 0 0 24px rgba(140,210,255,.35);
+    animation:ringpulse 2.2s ease-in-out infinite alternate; }
+  @keyframes ringpulse { from { box-shadow:0 0 14px rgba(140,210,255,.45), inset 0 0 16px rgba(140,210,255,.25); } to { box-shadow:0 0 34px rgba(170,225,255,.9), inset 0 0 30px rgba(170,225,255,.5); } }
+  .home-hero { position:relative; border-radius:16px; overflow:hidden; margin-bottom:12px; border:2px solid #ffd94d;
+    box-shadow:0 0 22px rgba(255,217,77,.35); }
+  .home-hero img { width:100%; height:170px; object-fit:cover; display:block; }
+  .home-hero .hero-cap { position:absolute; left:0; right:0; bottom:0; padding:22px 14px 10px;
+    background:linear-gradient(180deg,transparent,rgba(5,5,25,.88)); }
+  .home-hero .hero-name { font-size:19px; font-weight:900; text-shadow:0 2px 6px #000; }
+  .home-hero .hero-sub { font-size:12px; color:#ffe082; }
   .fighter { position:absolute; width:38%; text-align:center; z-index:2; }
   .fighter img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:14px; border:2px solid rgba(255,255,255,.75);
     box-shadow:0 6px 14px rgba(0,0,0,.35); background:#dfeeff; }
@@ -422,6 +437,7 @@
   <main id="main">
     <section class="screen active" id="screen-home">
       <div id="bonus-msg"></div>
+      <div id="home-hero"></div>
       <div class="home-top">
         <div class="coin-pill"><span class="coin-ico"></span><span id="home-coins">100</span><span class="coin-unit">金貨</span></div>
         <div class="own-pill"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="4.8" ry="3.9"/><circle cx="4.4" cy="11" r="2"/><circle cx="7.6" cy="7.2" r="2.2"/><circle cx="12" cy="5.9" r="2.2"/><circle cx="16.4" cy="7.2" r="2.2"/><circle cx="19.6" cy="11" r="2"/></svg>所持モンスター：<span id="home-moncount">0</span>体</div>
@@ -641,6 +657,16 @@
     if (zk) zk.textContent = ownedSpecies.size;
     const zm = document.getElementById('home-zukan-max');
     if (zm) zm.textContent = SPECIES.length;
+    const hero = document.getElementById('home-hero');
+    if (hero && save.monsters.length){
+      const rankW = { Z:0, S:1, A:2, B:3, C:4, D:5, E:6 };
+      const best = save.monsters.slice().sort((a, b) =>
+        (rankW[speciesById(a.speciesId)[3]] - rankW[speciesById(b.speciesId)[3]]) || (b.level - a.level))[0];
+      const bsp = speciesById(best.speciesId);
+      hero.innerHTML = '<div class="home-hero"><img src="assets/' + bsp[0] + '.jpg" alt="">' +
+        '<div class="hero-cap"><div class="hero-name">' + (best.nickname || bsp[1]) + '</div>' +
+        '<div class="hero-sub">' + bsp[3] + 'ランク / ' + bsp[2] + 'タイプ / Lv.' + best.level + '（あなたの最強モンスター）</div></div></div>';
+    }
     const favBox = document.getElementById('home-favs');
     if (favBox){
       const favs = (save.profile && save.profile.favorites) || [];
@@ -1178,6 +1204,79 @@
     battle:[196,196,262,196, 220,220,294,220, 175,175,233,175, 196,262,196,294],
     boss:  [165,165,208,165, 175,175,220,175, 156,156,196,156, 185,185,233,185]
   };
+  // ===== 楽器シンセ（BGM用：ピアノ／バイオリン／太鼓／ベル） =====
+  let bgmGain = null, noiseBuf = null;
+  function bgmOut(){
+    const c = ac();
+    if (!bgmGain){ bgmGain = c.createGain(); bgmGain.gain.value = 0.9; bgmGain.connect(c.destination); }
+    return bgmGain;
+  }
+  function pianoNote(freq, vol, dur){
+    try {
+      const c = ac(), t = c.currentTime, d = dur || 0.8;
+      const o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter(), g2 = c.createGain();
+      o1.type = 'triangle'; o1.frequency.value = freq;
+      o2.type = 'sine'; o2.frequency.value = freq * 2; g2.gain.value = 0.35;
+      fl.type = 'lowpass'; fl.frequency.value = 2600;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o1.connect(fl); o2.connect(g2); g2.connect(fl); fl.connect(g); g.connect(bgmOut());
+      o1.start(t); o2.start(t); o1.stop(t + d); o2.stop(t + d);
+    } catch(e) {}
+  }
+  function violinNote(freq, dur, vol){
+    try {
+      const c = ac(), t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
+      const lfo = c.createOscillator(), lg = c.createGain();
+      o.type = 'sawtooth'; o.frequency.value = freq;
+      fl.type = 'lowpass'; fl.frequency.value = 1900;
+      lfo.frequency.value = 5.4; lg.gain.value = freq * 0.006;
+      lfo.connect(lg); lg.connect(o.frequency);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.09);
+      g.gain.setValueAtTime(vol, t + Math.max(0.09, dur - 0.08));
+      g.gain.linearRampToValueAtTime(0, t + dur);
+      o.connect(fl); fl.connect(g); g.connect(bgmOut());
+      o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+    } catch(e) {}
+  }
+  function bellNote(freq, vol){
+    try {
+      const c = ac(), t = c.currentTime;
+      const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), g2 = c.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      o2.type = 'sine'; o2.frequency.value = freq * 2.76; g2.gain.value = 0.3;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bgmOut());
+      o.start(t); o2.start(t); o.stop(t + 1.1); o2.stop(t + 1.1);
+    } catch(e) {}
+  }
+  function taiko(vol, deep){
+    try {
+      const c = ac(), t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(deep ? 120 : 165, t);
+      o.frequency.exponentialRampToValueAtTime(46, t + 0.22);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+      o.connect(g); g.connect(bgmOut());
+      o.start(t); o.stop(t + 0.35);
+      if (!noiseBuf){
+        noiseBuf = c.createBuffer(1, Math.floor(c.sampleRate * 0.1), c.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      }
+      const ns = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain();
+      ns.buffer = noiseBuf; nf.type = 'bandpass'; nf.frequency.value = 900;
+      ng.gain.value = vol * 0.5;
+      ns.connect(nf); nf.connect(ng); ng.connect(bgmOut());
+      ns.start(t);
+    } catch(e) {}
+  }
   let bgmTimer = null, bgmStep = 0, bgmMode = 'home';
   function startBgm(mode){
     bgmMode = mode || bgmMode;
@@ -1185,10 +1284,43 @@
     bgmTimer = setInterval(() => {
       if (!save.settings.bgm) return;
       const pat = BGM_PATTERNS[bgmMode] || BGM_PATTERNS.home;
-      const f = pat[bgmStep % pat.length];
-      beep(f, .22, 'triangle', .035);
-      if (bgmStep % 4 === 0) beep(f / 2, .5, 'sine', .028);           // 低音（ベース）
-      if (bgmStep % 8 === 4) beep(f * 1.5, .18, 'sine', .014);        // きらめき音
+      const s = bgmStep, f = pat[s % pat.length];
+      switch (bgmMode){
+        case 'box':
+          if (s % 2 === 0) violinNote(f, 0.5, 0.05);
+          if (s % 4 === 0) pianoNote(f / 2, 0.05, 0.9);
+          break;
+        case 'gacha':
+          pianoNote(f, 0.055, 0.7);
+          if (s % 4 === 2) bellNote(f * 2, 0.02);
+          if (s % 4 === 0) pianoNote(f / 2, 0.045, 0.9);
+          break;
+        case 'fusion':
+          if (s % 2 === 0) violinNote(f, 0.55, 0.045);
+          if (s % 4 === 0) taiko(0.10, true);
+          if (s % 8 === 4) bellNote(f * 1.5, 0.015);
+          break;
+        case 'battle':
+          if (s % 2 === 0) taiko(s % 4 === 0 ? 0.20 : 0.13, s % 4 === 0);
+          if (s % 2 === 0) violinNote(f, 0.42, 0.042);
+          if (s % 4 === 0) pianoNote(f / 2, 0.05, 0.7);
+          break;
+        case 'boss':
+          taiko(s % 2 === 0 ? 0.24 : 0.16, true);
+          if (s % 2 === 0) violinNote(f, 0.5, 0.05);
+          if (s % 4 === 0) pianoNote(f / 2, 0.055, 0.8);
+          break;
+        case 'others':
+          pianoNote(f, 0.045, 0.85);
+          if (s % 8 === 4) bellNote(f * 1.5, 0.014);
+          if (s % 4 === 0) pianoNote(f / 2, 0.038, 0.9);
+          break;
+        default:
+          pianoNote(f, 0.05, 0.85);
+          if (s % 4 === 0) pianoNote(f / 2, 0.042, 1.0);
+          if (s % 8 === 0) taiko(0.07, true);
+          if (s % 8 === 4) bellNote(f * 1.5, 0.012);
+      }
       bgmStep++;
     }, 240);
   }
@@ -1364,7 +1496,7 @@
         return '<button class="stage-row gold-panel" data-stage="' + i + '">' +
           '<img src="assets/' + lead[0] + '.jpg" alt="">' +
           '<div><div class="st-name">' + s.name + (cleared ? ' ✅' : '') + '</div>' +
-          '<div class="st-sub">相手：' + s.team.map(t => speciesById(t[0])[1] + ' Lv.' + t[1]).join(' / ') + '</div></div></button>';
+          '<div class="st-sub">相手：' + s.team.map(t => { const tsp = speciesById(t[0]); return tsp[1] + ' <span class="type-badge type-' + tsp[2] + '">' + tsp[2] + '</span> Lv.' + t[1]; }).join(' / ') + '</div></div></button>';
       }).join('') +
       '<button class="btn-3d btn-blue modal-close" id="stage-back">もどる</button>';
     document.querySelectorAll('[data-stage]').forEach(b =>
@@ -1412,7 +1544,7 @@
       cells += '<button class="tower-cell gold-panel" data-floor="' + f + '"' + (unlocked ? '' : ' disabled') + '>' +
         '<img src="assets/' + lead.sp[0] + '.jpg" alt="" loading="lazy">' +
         '<div class="tw-floor">' + f + '階' + (f <= cleared ? ' ✅' : f === 100 ? ' 👑' : '') + '</div>' +
-        '<div class="tw-sub">' + lead.sp[1] + ' Lv.' + lead.level + (unlocked ? '' : ' 🔒') + '</div></button>';
+        '<div class="tw-sub">' + lead.sp[1] + ' <span class="type-badge type-' + lead.sp[2] + '">' + lead.sp[2] + '</span> Lv.' + lead.level + (unlocked ? '' : ' 🔒') + '</div></button>';
     }
     document.getElementById('battle-root').innerHTML =
       '<div class="box-count">無限回廊（クリアで次の階が開かれるよ）</div>' +
