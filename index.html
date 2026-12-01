@@ -482,6 +482,48 @@
     #app { max-width:1220px; }
     .box-grid, .gacha-grid { grid-template-columns:repeat(10, 1fr); }
   }
+  /* ===== パズドラ風デザイン ===== */
+  body { background:#14100e; }
+  body::after { background:radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.5)); }
+  #app::before { background:
+      radial-gradient(900px 420px at 50% -8%, rgba(255,176,66,.14), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.4) 0 3px, transparent 3px 44px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.32) 0 3px, transparent 3px 88px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 2px, transparent 2px 88px),
+      linear-gradient(180deg, #453a33, #2b2326 55%, #1a151d);
+    animation:twinkle 5s ease-in-out infinite alternate; }
+  #app::after { background:radial-gradient(60% 100% at 50% 0, rgba(255,166,48,.16), transparent 70%); animation:none; opacity:.9; }
+  header { background:linear-gradient(180deg,#f6e7c1,#e3cb96 70%,#d3b578); border-bottom:4px solid #8a6a34;
+    box-shadow:0 4px 14px rgba(0,0,0,.5); }
+  .player-name { color:#3a2a16; text-shadow:0 1px 0 rgba(255,255,255,.5); }
+  .player-id { color:#7a5f30; }
+  #profile-icon { border:3px solid #8a6a34; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  .coin-box { background:linear-gradient(180deg,#3a2f24,#241b12); border:2px solid #8a6a34; color:#ffd94d;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.85); }
+  #gear-btn { background:linear-gradient(180deg,#8a6a34,#6b4e22); border-color:#5d431d; box-shadow:0 3px 0 #4a3512; }
+  .gold-panel { background:linear-gradient(180deg, rgba(52,42,34,.96), rgba(30,24,24,.97));
+    border:3px solid #a8874f; border-radius:14px; animation:none;
+    box-shadow:0 4px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,230,170,.25); }
+  .gold-panel::before { display:none; }
+  #bottom-nav { background:linear-gradient(180deg,#4a3a29,#2b2015); border-top:3px solid #a8874f; box-shadow:0 -4px 14px rgba(0,0,0,.5); }
+  #bottom-nav button { background:linear-gradient(180deg,#5f4b33,#3c2d1e); border:2px solid #97753d; border-radius:10px;
+    margin:5px 3px; color:#f3e5c3; box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,235,190,.35); }
+  #bottom-nav button.active { background:linear-gradient(180deg,#a07c3a,#7c5c24); border-color:#ffd94d; color:#fff;
+    box-shadow:0 3px 0 rgba(0,0,0,.5), 0 0 14px rgba(255,205,60,.5); text-shadow:0 2px 0 rgba(0,0,0,.4); }
+  .btn-3d { border:2px solid rgba(40,24,8,.55); text-shadow:0 2px 0 rgba(0,0,0,.35); }
+  .pd-banner { position:relative; height:94px; border-radius:12px; overflow:hidden; cursor:pointer; margin-top:12px;
+    border:3px solid #a8874f; box-shadow:0 4px 0 rgba(0,0,0,.45), 0 6px 16px rgba(0,0,0,.4); background:#241c26; }
+  .pd-banner img { position:absolute; right:0; top:0; height:100%; width:52%; object-fit:cover;
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 38%); mask-image:linear-gradient(90deg, transparent, #000 38%); }
+  .pd-banner .pd-shade { position:absolute; inset:0; }
+  .pd-banner .pd-title { position:absolute; left:14px; top:15px; font-size:23px; font-weight:900; color:#fff; letter-spacing:.02em;
+    text-shadow:0 0 6px rgba(0,0,0,.55), 2px 2px 0 rgba(20,10,0,.75), -1px -1px 0 rgba(20,10,0,.6), 1px -1px 0 rgba(20,10,0,.6), -1px 1px 0 rgba(20,10,0,.6); }
+  .pd-banner .pd-sub { position:absolute; left:14px; bottom:13px; font-size:12.5px; font-weight:800; color:#fff;
+    padding:3px 10px; border-radius:6px; text-shadow:0 1px 0 rgba(0,0,0,.4); box-shadow:0 2px 0 rgba(0,0,0,.35); }
+  .home-hero { border:3px solid #a8874f; border-radius:14px; box-shadow:0 4px 0 rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.45); }
+  /* ===== 文字の大きさ設定 ===== */
+  #app[data-font="small"] { zoom:.93; height:calc(100dvh / .93); }
+  #app[data-font="large"] { zoom:1.1; height:calc(100dvh / 1.1); }
 </style>
 </head>
 <body>
@@ -539,6 +581,13 @@
         <div class="prog-line">クリアしたステージ：<span id="home-progress">0</span> / <span id="home-progress-max">20</span></div>
         <div class="prog-line">無限回廊：<span id="home-tower">0</span> / 100階</div>
         <div class="prog-line">図鑑：<span id="home-zukan">0</span> / <span id="home-zukan-max">0</span>種</div>
+      </div>
+      <div id="home-banners">
+        <div class="pd-banner" data-goto="battle"><img src="assets/bahamuuto.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(27,94,32,.88) 22%, rgba(27,94,32,.25) 60%, transparent)"></div><div class="pd-title">ステージバトル</div><div class="pd-sub" style="background:#43a047">全20ステージに挑戦しよう！</div></div>
+        <div class="pd-banner" data-goto="battle"><img src="assets/shinryuu.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(74,20,140,.88) 22%, rgba(74,20,140,.25) 60%, transparent)"></div><div class="pd-title">無限回廊</div><div class="pd-sub" style="background:#8e24aa">100階の頂を目指せ！</div></div>
+        <div class="pd-banner" data-goto="gacha"><img src="assets/serafimu.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(136,14,79,.88) 22%, rgba(136,14,79,.25) 60%, transparent)"></div><div class="pd-title">ガチャ</div><div class="pd-sub" style="background:#d81b60">10金貨で1回！</div></div>
+        <div class="pd-banner" data-goto="fusion"><img src="assets/ketsuarukoatoru.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(191,54,12,.88) 22%, rgba(191,54,12,.25) 60%, transparent)"></div><div class="pd-title">合成</div><div class="pd-sub" style="background:#ef6c00">2体を合わせて強くしよう！</div></div>
+        <div class="pd-banner" data-goto="battle"><img src="assets/kosumoendo.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(13,71,161,.88) 22%, rgba(13,71,161,.25) 60%, transparent)"></div><div class="pd-title">オンライン対戦</div><div class="pd-sub" style="background:#1565c0">友達や世界のみんなとバトル！</div></div>
       </div>
       <div class="gold-panel" id="home-favs-panel">
         <div class="panel-head">💖 あなたの推し</div>
@@ -745,6 +794,11 @@
   if (typeof save.gachaSinceA !== 'number') save.gachaSinceA = 0;
   if (!save.settings) save.settings = { bgm: true, se: true };
   applyTheme();
+  applyFontSize();
+  function applyFontSize(){
+    const app = document.getElementById('app');
+    if (app) app.dataset.font = (save.settings && save.settings.fontSize) || 'medium';
+  }
   function persist(){ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
   function applyTheme(){
     const app = document.getElementById('app');
@@ -2771,6 +2825,11 @@
         '<button class="btn-3d ' + (save.settings.bgm ? 'btn-gold' : 'btn-blue') + '" id="set-bgm" style="flex:1">BGM ' + (save.settings.bgm ? 'ON' : 'OFF') + '</button>' +
         '<button class="btn-3d ' + (save.settings.se ? 'btn-gold' : 'btn-blue') + '" id="set-se" style="flex:1">効果音 ' + (save.settings.se ? 'ON' : 'OFF') + '</button>' +
       '</div>' +
+      '<div style="font-size:13px;font-weight:800;margin-top:14px">文字の大きさ</div>' +
+      '<div style="display:flex;gap:8px;margin-top:6px">' +
+        [['small','小'],['medium','中'],['large','大']].map(([v, label]) =>
+          '<button class="btn-3d ' + (((save.settings.fontSize || 'medium') === v) ? 'btn-gold' : 'btn-blue') + '" data-font-pick="' + v + '" style="flex:1">' + label + '</button>').join('') +
+      '</div>' +
       '<div style="font-size:13px;font-weight:800;margin-top:14px">画面テーマ</div>' +
       '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">' +
         [['purple','むらさき'],['blue','あお'],['red','あか'],['green','みどり'],['pink','ピンク']].map(([k, label]) =>
@@ -2789,6 +2848,9 @@
     document.getElementById('set-se').addEventListener('click', () => { save.settings.se = !save.settings.se; persist(); renderSettings(); });
     body.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => {
       save.theme = b.dataset.themePick; persist(); applyTheme(); renderSettings();
+    }));
+    body.querySelectorAll('[data-font-pick]').forEach(b => b.addEventListener('click', () => {
+      save.settings.fontSize = b.dataset.fontPick; persist(); applyFontSize(); renderSettings();
     }));
     document.getElementById('set-login').addEventListener('click', () => {
       if (window.MT_ONLINE && window.MT_ONLINE.toggleLogin) window.MT_ONLINE.toggleLogin();
