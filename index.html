@@ -559,8 +559,12 @@
     padding:3px 10px; border-radius:6px; text-shadow:0 1px 0 rgba(0,0,0,.4); box-shadow:0 2px 0 rgba(0,0,0,.35); }
   .home-hero { border:3px solid #a8874f; border-radius:14px; box-shadow:0 4px 0 rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.45); }
   /* ===== 文字の大きさ設定 ===== */
-  #app[data-font="small"] { zoom:.93; height:calc(100dvh / .93); width:calc(100% / .93); }
-  #app[data-font="large"] { zoom:1.1; height:calc(100dvh / 1.1); width:calc(100% / 1.1); }
+  #app[data-font="small"] { zoom:.86; height:calc(100dvh / .86); width:calc(100% / .86); }
+  #app[data-font="large"] { zoom:1.18; height:calc(100dvh / 1.18); width:calc(100% / 1.18); }
+  #settings-modal[data-font="small"] { zoom:.86; }
+  #settings-modal[data-font="large"] { zoom:1.18; }
+  #toast[data-font="small"] { zoom:.86; }
+  #toast[data-font="large"] { zoom:1.18; }
 
   /* ===== 豪華ダークファンタジー・リスキン（見本デザイン） ===== */
   #app { background:linear-gradient(180deg, rgba(7,5,26,.6), rgba(7,5,26,.8)), url('assets/app-bg.jpg') center/cover no-repeat; }
@@ -910,8 +914,11 @@
   applyTheme();
   applyFontSize();
   function applyFontSize(){
-    const app = document.getElementById('app');
-    if (app) app.dataset.font = (save.settings && save.settings.fontSize) || 'medium';
+    const v = (save.settings && save.settings.fontSize) || 'medium';
+    ['app', 'settings-modal', 'toast', 'trade-inbox'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.dataset.font = v;
+    });
   }
 
   // ===== 言語設定（UIの文字を翻訳。モンスター名・技名は日本語のまま） =====
@@ -3138,6 +3145,7 @@
   if (save.profile.hero === undefined) save.profile.hero = null;
   let othersSection = 'profile';
   let profileEdit = false;
+  let profSort = 'rank';
   function profileHtml(iconSp){
     const favs = (save.profile && save.profile.favorites) || [];
     if (!profileEdit){
@@ -3155,17 +3163,32 @@
         '<button class="btn-3d btn-gold" id="prof-edit-btn" style="width:100%;margin-top:14px;padding:11px">プロフィールを編集</button>' +
       '</div>';
     }
+    const ownedIds = [...new Set(save.monsters.map(m => m.speciesId))];
+    const bestLvOf = id => save.monsters.filter(m => m.speciesId === id).reduce((a, m) => Math.max(a, m.level), 0);
+    const rW2 = { Z:0, S:1, A:2, B:3, C:4, D:5, E:6 };
+    const tO2 = { '火':0, '水':1, '草':2, '電気':3, '氷':4, '岩':5 };
+    const sortedIds = ownedIds.slice().sort((a, b) => {
+      const sa = speciesById(a), sb = speciesById(b);
+      if (profSort === 'rank') return (rW2[sa[3]] - rW2[sb[3]]) || (bestLvOf(b) - bestLvOf(a));
+      if (profSort === 'level') return (bestLvOf(b) - bestLvOf(a)) || (rW2[sa[3]] - rW2[sb[3]]);
+      if (profSort === 'type') return (tO2[sa[2]] - tO2[sb[2]]) || (rW2[sa[3]] - rW2[sb[3]]);
+      if (profSort === 'name') return sa[1].localeCompare(sb[1], 'ja');
+      return 0;
+    });
     return '<div class="gold-panel" style="padding:14px;margin-top:12px">' +
       '<div style="display:flex;gap:12px;align-items:center">' +
         '<img src="assets/' + iconSp[0] + '.jpg" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid #ffd94d">' +
         '<div style="font-size:16px;font-weight:900">プロフィール編集</div>' +
       '</div>' +
+      '<div style="margin-top:10px;display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:#9fc2ff">並び替え</span><select id="prof-sort">' +
+        '<option value="new">入手順</option><option value="rank">ランク順</option><option value="level">レベル順</option><option value="type">タイプ順</option><option value="name">名前順</option>' +
+      '</select></div>' +
       '<div style="display:flex;gap:8px;margin-top:12px">' +
         '<input id="prof-name" type="text" maxlength="12" value="' + save.name + '" style="flex:1;background:rgba(8,14,34,.9);color:#fff;border:1.5px solid #3f66b0;border-radius:10px;padding:9px 10px;font-weight:700">' +
         '<button class="btn-3d btn-blue" id="prof-save" style="padding:8px 14px">名前変更</button>' +
       '</div>' +
       '<div class="box-count" style="margin-top:12px">アイコンにするモンスター（所持している中から）</div>' +
-      '<div class="party-pick">' + [...new Set(save.monsters.map(m => m.speciesId))].map(id => {
+      '<div class="party-pick">' + sortedIds.map(id => {
         const sp = speciesById(id);
         return '<div class="box-cell' + (save.iconSpecies === id ? ' picked' : '') + '" data-icon="' + id + '">' +
           '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
@@ -3173,7 +3196,7 @@
       '<div class="box-count" style="margin-top:12px">ホームの主役モンスター（ホーム画面に大きく出る子）</div>' +
       '<div class="party-pick">' +
         '<div class="box-cell' + (!save.profile.hero ? ' picked' : '') + '" data-hero=""><div style="display:flex;align-items:center;justify-content:center;height:100%;font-weight:900;font-size:12px;text-align:center;padding:4px">おまかせ<br>（自動）</div></div>' +
-        [...new Set(save.monsters.map(m => m.speciesId))].map(id => {
+        sortedIds.map(id => {
           const sp = speciesById(id);
           return '<div class="box-cell' + (save.profile.hero === id ? ' picked' : '') + '" data-hero="' + id + '">' +
             '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
@@ -3183,7 +3206,7 @@
         '<button class="btn-3d btn-blue" id="prof-comment-save" style="padding:8px 14px">コメント保存</button>' +
       '</div>' +
       '<div class="box-count" style="margin-top:12px">推しモンスター（4体まで・フレンドにも見えます）</div>' +
-      '<div class="party-pick">' + [...new Set(save.monsters.map(m => m.speciesId))].map(id => {
+      '<div class="party-pick">' + sortedIds.map(id => {
         const sp = speciesById(id);
         return '<div class="box-cell' + (save.profile.favorites.includes(id) ? ' picked' : '') + '" data-fav="' + id + '">' +
           '<img src="assets/' + id + '.jpg" alt="' + sp[1] + '"></div>';
@@ -3305,6 +3328,8 @@
         const v = document.getElementById('prof-name').value.trim();
         if (v){ save.name = v; persist(); document.getElementById('player-name').textContent = v; renderOthers(); }
       });
+      const psort = document.getElementById('prof-sort');
+      if (psort){ psort.value = profSort; psort.addEventListener('change', e => { profSort = e.target.value; renderOthers(); }); }
       root.querySelectorAll('[data-hero]').forEach(c => c.addEventListener('click', () => {
         if (!save.profile) save.profile = { comment:'', favorites:[] };
         save.profile.hero = c.dataset.hero || null; persist(); renderOthers();
