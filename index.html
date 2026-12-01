@@ -596,6 +596,42 @@
   @keyframes twinkle { 0%,100% { transform: scale(.4) rotate(0deg); opacity:.25; } 50% { transform: scale(1.3) rotate(45deg); opacity:1; } }
   @keyframes coinGlow { 0%,100% { text-shadow: 0 0 6px rgba(255,217,77,.5); } 50% { text-shadow: 0 0 18px rgba(255,217,77,1); } }
   #home-coins { animation: coinGlow 2s ease-in-out infinite; }
+
+  /* ===== 豪華フレーム第2弾（見本デザイン寄せ） ===== */
+  .gold-panel { border:3px solid transparent; border-radius:14px;
+    background:linear-gradient(180deg, rgba(18,20,58,.94), rgba(8,8,32,.96)) padding-box,
+               linear-gradient(165deg, #e6ecff 0%, #7d92dd 28%, #8b5cf6 52%, #4256a8 78%, #c3d2ff 100%) border-box;
+    box-shadow:0 0 0 1px rgba(8,6,30,.9), 0 0 22px rgba(120,110,255,.4), inset 0 0 24px rgba(110,90,255,.18), inset 0 1px 0 rgba(255,255,255,.35); }
+  .coin-pill { border:3px solid #6e4a02; font-size:19px;
+    box-shadow:0 3px 0 #54370a, 0 0 18px rgba(255,190,40,.55), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -3px 6px rgba(120,70,0,.45); }
+  .own-pill { border:3px solid transparent; font-size:13px;
+    background:linear-gradient(180deg, #43259b, #1d0e4a) padding-box, linear-gradient(165deg, #d9c8ff, #8b5cf6 45%, #4c1d95 80%, #c4b5fd) border-box;
+    box-shadow:0 3px 0 rgba(20,5,50,.8), 0 0 16px rgba(150,90,255,.45), inset 0 1px 0 rgba(255,255,255,.3); }
+  .home-hero { border:3px solid transparent;
+    background:linear-gradient(180deg, rgba(18,20,58,.3), rgba(8,8,32,.45)) padding-box,
+               linear-gradient(165deg, #e6ecff 0%, #7d92dd 28%, #8b5cf6 52%, #4256a8 78%, #c3d2ff 100%) border-box;
+    box-shadow:0 0 0 1px rgba(8,6,30,.9), 0 0 26px rgba(120,110,255,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+  .home-hero img { height:auto; max-height:560px; object-fit:contain; animation:none;
+    background:radial-gradient(ellipse at 50% 32%, rgba(96,120,230,.42), rgba(6,6,24,.94) 78%); }
+  .hero-name { font-size:30px; }
+  .hero-sub { color:#ffd94d; font-size:13px; }
+  .pd-banner { border:3px solid transparent;
+    background:linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0)) padding-box,
+               linear-gradient(165deg, #e6ecff, #7d92dd 30%, #8b5cf6 55%, #4256a8 80%, #c3d2ff) border-box;
+    box-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 18px rgba(120,110,255,.35); }
+  .pd-banner .pd-title { font-size:26px; }
+  .pd-arrow { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:36px; font-weight:900; color:#fff; z-index:3;
+    text-shadow:0 0 12px rgba(170,180,255,.95), 0 2px 0 rgba(0,0,0,.5); }
+  #bottom-nav button { border:2px solid transparent; border-radius:12px;
+    background:linear-gradient(180deg, #262862, #10122e) padding-box, linear-gradient(170deg, #aebfff, #5f74c9 50%, #3730a3) border-box;
+    box-shadow:0 2px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+  #bottom-nav button.active { color:#3a2403; text-shadow:none;
+    background:linear-gradient(180deg, #ffedb0, #f7b733 55%, #c47f06) padding-box, linear-gradient(170deg, #fff3c4, #b97a0e) border-box;
+    box-shadow:0 2px 0 #54370a, 0 0 16px rgba(255,190,40,.5), inset 0 1px 0 rgba(255,255,255,.85); }
+  #gear-btn { border:2px solid transparent;
+    background:linear-gradient(180deg, #2a2c66, #14142f) padding-box, linear-gradient(170deg, #aebfff, #5f74c9 50%, #3730a3) border-box;
+    color:#fff; box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+  .monster-card, .gacha-cell { border-color:#7186d8; box-shadow:0 0 10px rgba(110,120,255,.22), inset 0 1px 0 rgba(255,255,255,.14); }
 </style>
 </head>
 <body>
@@ -658,11 +694,11 @@
         <div class="prog-line">図鑑：<span id="home-zukan">0</span> / <span id="home-zukan-max">0</span>種</div>
       </div>
       <div id="home-banners">
-        <div class="pd-banner" data-goto="battle"><img src="assets/bahamuuto.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(27,94,32,.88) 22%, rgba(27,94,32,.25) 60%, transparent)"></div><div class="pd-title">ステージバトル</div><div class="pd-sub" style="background:#43a047">全20ステージに挑戦しよう！</div></div>
-        <div class="pd-banner" data-goto="battle"><img src="assets/shinryuu.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(74,20,140,.88) 22%, rgba(74,20,140,.25) 60%, transparent)"></div><div class="pd-title">無限回廊</div><div class="pd-sub" style="background:#8e24aa">100階の頂を目指せ！</div></div>
-        <div class="pd-banner" data-goto="gacha"><img src="assets/serafimu.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(136,14,79,.88) 22%, rgba(136,14,79,.25) 60%, transparent)"></div><div class="pd-title">ガチャ</div><div class="pd-sub" style="background:#d81b60">10金貨で1回！</div></div>
-        <div class="pd-banner" data-goto="fusion"><img src="assets/ketsuarukoatoru.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(191,54,12,.88) 22%, rgba(191,54,12,.25) 60%, transparent)"></div><div class="pd-title">合成</div><div class="pd-sub" style="background:#ef6c00">2体を合わせて強くしよう！</div></div>
-        <div class="pd-banner" data-goto="battle"><img src="assets/kosumoendo.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(13,71,161,.88) 22%, rgba(13,71,161,.25) 60%, transparent)"></div><div class="pd-title">オンライン対戦</div><div class="pd-sub" style="background:#1565c0">友達や世界のみんなとバトル！</div></div>
+        <div class="pd-banner" data-goto="battle"><img src="assets/bahamuuto.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(27,94,32,.88) 22%, rgba(27,94,32,.25) 60%, transparent)"></div><div class="pd-title">ステージバトル</div><div class="pd-sub" style="background:#43a047">全50ステージに挑戦しよう！</div><span class="pd-arrow">»</span></div>
+        <div class="pd-banner" data-goto="battle"><img src="assets/shinryuu.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(74,20,140,.88) 22%, rgba(74,20,140,.25) 60%, transparent)"></div><div class="pd-title">無限回廊</div><div class="pd-sub" style="background:#8e24aa">100階の頂を目指せ！</div><span class="pd-arrow">»</span></div>
+        <div class="pd-banner" data-goto="gacha"><img src="assets/serafimu.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(136,14,79,.88) 22%, rgba(136,14,79,.25) 60%, transparent)"></div><div class="pd-title">ガチャ</div><div class="pd-sub" style="background:#d81b60">10金貨で1回！</div><span class="pd-arrow">»</span></div>
+        <div class="pd-banner" data-goto="fusion"><img src="assets/ketsuarukoatoru.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(191,54,12,.88) 22%, rgba(191,54,12,.25) 60%, transparent)"></div><div class="pd-title">合成</div><div class="pd-sub" style="background:#ef6c00">2体を合わせて強くしよう！</div><span class="pd-arrow">»</span></div>
+        <div class="pd-banner" data-goto="battle"><img src="assets/kosumoendo.jpg" alt=""><div class="pd-shade" style="background:linear-gradient(90deg, rgba(13,71,161,.88) 22%, rgba(13,71,161,.25) 60%, transparent)"></div><div class="pd-title">オンライン対戦</div><div class="pd-sub" style="background:#1565c0">友達や世界のみんなとバトル！</div><span class="pd-arrow">»</span></div>
       </div>
       <div class="gold-panel" id="home-favs-panel">
         <div class="panel-head">💖 あなたの推し</div>
@@ -1001,7 +1037,7 @@
       hero.innerHTML = '<div class="home-hero"><img src="assets/' + bsp[0] + '.jpg" alt="">' +
         '<div>' + [[8,18],[22,64],[38,12],[55,70],[70,20],[86,55],[92,15],[15,40],[48,38],[64,82],[80,78],[30,86]].map((p, i) => '<span class="sparkle" style="left:' + p[0] + '%;top:' + p[1] + '%;animation-delay:' + (i * 0.23).toFixed(2) + 's"></span>').join('') + '</div>' +
         '<div class="hero-cap"><div class="hero-name">' + (best.nickname || bsp[1]) + '</div>' +
-        '<div class="hero-sub">' + bsp[3] + 'ランク / ' + bsp[2] + 'タイプ / Lv.' + best.level + '（あなたの最強モンスター）</div></div></div>';
+        '<div class="hero-sub">' + bsp[3] + 'ランク / ' + bsp[2] + 'タイプ / Lv.' + best.level + ((save.profile && save.profile.hero === bsp[0]) ? '（あなたの選んだ主役）' : '（あなたの最強モンスター）') + '</div></div></div>';
     }
     const favBox = document.getElementById('home-favs');
     if (favBox){
@@ -1479,6 +1515,53 @@
     if (msg) msg.innerHTML = '<div class="detail-msg">' + it.name + 'を' + n + '個使った！' +
       (ups > 0 ? '<br>レベルアップ！ Lv.' + m.level + 'になった！' : '') + '</div>';
   }
+  function openSpeciesDetail(spId, secret){
+    const sp = speciesById(spId);
+    if (!sp) return;
+    detailUid = null;
+    const st = statOf(sp, 1);
+    const mvLabel = n => {
+      const s = moveSpecByName(sp, n);
+      const base = s.kind === 'heal' ? '回復' : s.kind === 'attack' ? '威力' + s.power : '変化';
+      const info = specInfo(s);
+      return s.type + 'タイプ / ' + base + (info ? ' / ' + info : '');
+    };
+    const owned = save.monsters.filter(m => m.speciesId === spId).length;
+    let html;
+    if (secret){
+      html = '<img class="detail-img" src="assets/' + sp[0] + '.jpg" alt="シークレット" style="filter:brightness(0) opacity(.55)">' +
+        '<div class="detail-name">？？？<span class="rank-badge rank-S">？ランク</span></div>' +
+        '<div class="detail-sec">シークレット：ガチャで当てるか、合成で作ると分かるよ</div>' +
+        '<button class="btn-3d btn-blue modal-close" id="detail-close">閉じる</button>';
+    } else {
+      html = '<img class="detail-img" src="assets/' + sp[0] + '.jpg" alt="' + sp[1] + '">' +
+        '<div class="detail-name">' + sp[1] +
+          '<span class="rank-badge rank-' + sp[3] + '">' + sp[3] + 'ランク</span>' +
+          '<span class="type-badge type-' + sp[2] + '">' + sp[2] + 'タイプ</span></div>' +
+        '<div class="detail-sec">所持数：<b>' + owned + '体</b>（能力はLv.1のときの目安）</div>' +
+        '<div class="stat-grid">' +
+          '<div class="stat-cell"><span>HP</span><span>' + st.hp + '</span></div>' +
+          '<div class="stat-cell"><span>攻撃</span><span>' + st.atk + '</span></div>' +
+          '<div class="stat-cell"><span>防御</span><span>' + st.def + '</span></div>' +
+          '<div class="stat-cell"><span>速さ</span><span>' + st.spd + '</span></div>' +
+        '</div>' +
+        '<div class="move-list">' +
+          '<div class="move-row"><small>技1</small>' + sp[4] + '<small style="margin-left:auto">' + mvLabel(sp[4]) + '</small></div>' +
+          '<div class="move-row"><small>技2</small>' + sp[5] + '<small style="margin-left:auto">' + mvLabel(sp[5]) + '</small></div>' +
+          '<div class="move-row special"><small>必殺技</small>' + sp[6] + '<small style="margin-left:auto">' + specialSpec(sp).type + 'タイプ / 威力160</small></div>' +
+        '</div>' +
+        '<div class="detail-sec">とくせい：<b>' + sp[7] + '</b>' +
+        (abilityDescOf(sp) ? '<div style="font-size:12px;color:#9fc2ff;margin-top:2px">' + abilityDescOf(sp) + '</div>' : '') + '</div>' +
+        (typeof FLAVOR !== 'undefined' && FLAVOR[sp[0]]
+          ? '<div class="detail-sec" style="text-align:left;line-height:1.85"><b>📖 ' + sp[1] + 'のストーリー</b>' +
+            '<div style="font-size:13px;color:#dbe7ff;margin-top:4px">' + FLAVOR[sp[0]] + '</div></div>'
+          : '') +
+        '<button class="btn-3d btn-blue modal-close" id="detail-close">閉じる</button>';
+    }
+    document.getElementById('detail-modal').innerHTML = html;
+    document.getElementById('detail-bg').classList.add('open');
+    document.getElementById('detail-close').addEventListener('click', closeDetail);
+  }
   function closeDetail(){
     document.getElementById('detail-bg').classList.remove('open');
     detailUid = null;
@@ -1585,16 +1668,17 @@
     const rateOf = {};
     for (const [rk, p] of GACHA_RATES) rateOf[rk] = p;
     let html = '';
+    html += '<div style="font-size:12px;color:#9fc2ff;margin-top:10px">モンスターをタップすると詳細が見れるよ（Sランクはシークレット）</div>';
     html += '<div class="box-count" style="margin-top:12px">？ランク 合計' + rateOf['S'] + '%（シークレット）</div>' +
       '<div class="gacha-grid">' + SPECIES.filter(s => s[3] === 'S' && !FUSION_ONLY.has(s[0])).map(sp =>
-        '<div class="gacha-cell r-S"><img src="assets/' + sp[0] + '.jpg" alt="シークレット" loading="lazy" style="filter:brightness(0) opacity(.55)">' +
+        '<div class="gacha-cell r-S" data-sp-secret="' + sp[0] + '" style="cursor:pointer"><img src="assets/' + sp[0] + '.jpg" alt="シークレット" loading="lazy" style="filter:brightness(0) opacity(.55)">' +
         '<span class="gname">？？？</span></div>').join('') + '</div>';
     for (const rk of ['A','B','C','D','E']){
       const pool = SPECIES.filter(s => s[3] === rk && !FUSION_ONLY.has(s[0]));
       const each = (rateOf[rk] / pool.length);
       html += '<div class="box-count" style="margin-top:12px">' + rk + 'ランク 合計' + rateOf[rk] + '%（1体あたり ' + each.toFixed(each < 0.01 ? 4 : 3) + '%）</div>' +
         '<div class="gacha-grid">' + pool.map(sp =>
-          '<div class="gacha-cell r-' + rk + '"><img src="assets/' + sp[0] + '.jpg" alt="' + sp[1] + '" loading="lazy">' +
+          '<div class="gacha-cell r-' + rk + '" data-sp-detail="' + sp[0] + '" style="cursor:pointer"><img src="assets/' + sp[0] + '.jpg" alt="' + sp[1] + '" loading="lazy">' +
           '<span class="gname">' + sp[1] + '</span></div>').join('') + '</div>';
     }
     html += '<div class="box-count" style="margin-top:12px">アイテム 合計' + rateOf['ITEM'] + '%</div>' +
@@ -1604,6 +1688,12 @@
     document.getElementById('gacha-detail').innerHTML = html;
   }
   renderGachaDetail();
+  document.getElementById('gacha-detail').addEventListener('click', e => {
+    const c1 = e.target.closest('[data-sp-detail]');
+    if (c1) return openSpeciesDetail(c1.dataset.spDetail, false);
+    const c2 = e.target.closest('[data-sp-secret]');
+    if (c2) return openSpeciesDetail(c2.dataset.spSecret, true);
+  });
   document.getElementById('gacha-detail-btn').addEventListener('click', () => {
     const d = document.getElementById('gacha-detail');
     d.style.display = d.style.display === 'none' ? 'block' : 'none';
