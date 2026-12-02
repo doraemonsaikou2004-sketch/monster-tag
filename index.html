@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>モンスタータッグ｜モンスター育成・配合・オンライン対戦ブラウザゲーム</title>
-<meta name="description" content="モンスタータッグは、356体のモンスターを集めて育てて配合する、無料のブラウザ対戦ゲーム。ガチャ・配合で強いモンスターを作り、ステージや無限回廊、オンライン対戦・協力ボス戦でバトルしよう。登録不要、スマホでもPCでも遊べます。">
+<meta name="description" content="モンスタータッグは、362体のモンスターを集めて育てて配合する、無料のブラウザ対戦ゲーム。ガチャ・配合で強いモンスターを作り、ステージや無限回廊、オンライン対戦・協力ボス戦でバトルしよう。登録不要、スマホでもPCでも遊べます。">
 <meta name="keywords" content="モンスタータッグ,モンスター,育成ゲーム,配合,オンライン対戦,ブラウザゲーム,無料ゲーム,ガチャ">
 <link rel="canonical" href="https://monster-tag.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="モンスタータッグ">
 <meta property="og:title" content="モンスタータッグ｜モンスター育成・配合・オンライン対戦ブラウザゲーム">
-<meta property="og:description" content="356体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。オンライン対戦・協力ボス戦対応。スマホでもPCでも遊べます。">
+<meta property="og:description" content="362体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。オンライン対戦・協力ボス戦対応。スマホでもPCでも遊べます。">
 <meta property="og:url" content="https://monster-tag.vercel.app/">
 <meta property="og:image" content="https://monster-tag.vercel.app/assets/title-bg.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="モンスタータッグ｜モンスター育成・配合・オンライン対戦ブラウザゲーム">
-<meta name="twitter:description" content="356体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。オンライン対戦・協力ボス戦対応。">
+<meta name="twitter:description" content="362体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。オンライン対戦・協力ボス戦対応。">
 <meta name="twitter:image" content="https://monster-tag.vercel.app/assets/title-bg.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"モンスタータッグ","url":"https://monster-tag.vercel.app/","description":"356体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。ガチャ・配合・オンライン対戦・協力ボス戦が楽しめます。","genre":["育成","対戦","RPG"],"applicationCategory":"Game","operatingSystem":"Web browser","playMode":["SinglePlayer","MultiPlayer"],"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"モンスタータッグ","url":"https://monster-tag.vercel.app/","description":"362体のモンスターを集めて育てて配合する無料ブラウザ対戦ゲーム。ガチャ・配合・オンライン対戦・協力ボス戦が楽しめます。","genre":["育成","対戦","RPG"],"applicationCategory":"Game","operatingSystem":"Web browser","playMode":["SinglePlayer","MultiPlayer"],"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { height:100%; }
@@ -849,7 +849,7 @@
         <div style="font-size:24px;font-weight:900">モンスターガチャ</div>
         <div style="font-size:13px;color:#cfe0ff;margin-top:6px;line-height:1.7">
           1回 10金貨<br>
-          Sランク 0.2% / Aランク 0.5% / Bランク 2%<br>
+          Sランク 0.35% / Aランク 0.5% / Bランク 2%<br>
           Cランク 12% / Dランク 27% / Eランク 32.91% / アイテム 25%
         </div>
         <div style="display:flex;gap:10px;margin-top:14px">
@@ -1805,7 +1805,7 @@
 
   // ===== ガチャ =====
   const GACHA_RATES = [ // [ランク, 確率%] 合計100
-    ['S', 0.2], ['A', 0.5], ['B', 2], ['C', 12], ['D', 27], ['E', 33.3], ['ITEM', 25]
+    ['S', 0.35], ['A', 0.5], ['B', 2], ['C', 12], ['D', 27], ['E', 33.15], ['ITEM', 25]
   ];
   const GACHA_ITEMS = [ // アイテム内訳（重み）
     ['expS','経験値の書（小）',28], ['heal','回復アイテム',20], ['snack','おやつ',14],
@@ -3843,7 +3843,7 @@
     ['status', '状態異常と能力変化', '状態異常は同時に1つだけかかります。<br>・どく：毎ターンの終わりに最大HPの1/8のダメージを受けます。<br>・やけど：毎ターンの終わりに最大HPの1/16のダメージ＋自分の攻撃が0.7倍になります。<br>・まひ：25%の確率で動けなくなり、速さが半分になります。自分の番が来るたびに25%の確率で治ります。<br>・こおり：動けません。毎ターン25%の確率で解けます。<br>・ねむり：動けません。自分の番が来るたびに25%の確率で目を覚まし、そのまま行動できます。<br>・こんらん：3ターン続き、33%の確率で自分に最大HPの1/10のダメージを与えます。<br>・のろい：毎ターンの終わりに最大HPの1/8のダメージ（4ターン）。<br>・やどりぎ：毎ターンの終わりに最大HPの1/16を奪われ、その分相手が回復します（4ターン）。<br>能力変化は攻撃・防御・速さが最大3段階まで上下し、1段階ごとに1.3倍ずつ変わります。<br>素早さが高い方が先に攻撃します。素早さが相手より高いと、差が大きいほど攻撃をかわしやすくなります（最大25%）。'],
     ['ability', '特性', 'モンスターごとに1つ持っていて、自動で発動します。例：相手の攻撃を下げる、毎ターン回復する、接触した相手に状態異常を与える、急所に当たりやすい、倒れそうでHP1で耐える、毎ターン必殺技ゲージがたまる、受けるダメージが大きく減る、など。バトル開始時にログで発動が表示されます。詳細はモンスターの詳細画面で確認できます。'],
     ['fusion', '合成', '同じランク同士・推しロックなしで合成できます。レベル条件はA同士がLv.50以上、S同士・Z同士がLv.100以上、それ以外はLv.10以上。素材は消えて、生まれる子はLv.1から。特訓ボーナスは引き継ぎます（Sは2倍+5、Zは2倍+10）。A＋Aはレシピの組み合わせだと決まったSランク、それ以外はランダムなSランク。S＋SでランダムなZランクが生まれ、Z＋ZでもランダムなZランクが生まれます。「配合表」ボタンで特定の組み合わせも確認できます。合成でしか生まれない「合成限定」モンスターもいます。'],
-    ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.2%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
+    ['gacha', 'ガチャ', '1回10金貨、10連もできます。確率はガチャ画面の「ガチャ詳細」で確認（Sランクは0.35%のシークレット枠）。Aランクが100回出ないと、100回目にAランク確定（天井）。ダブったモンスターもそのまま残ります。'],
     ['level', 'レベルと育成', 'レベルの上限は100。バトルに勝つと経験値が入り、相手が強いほど多くもらえます。高ランクのモンスターほどレベルが上がりにくくなっています。「経験値の書」でも育てられます。「特訓の書」で好きな能力を+8、おやつでなつき度アップ（必殺技が強くなり、たまに瀕死で耐えます）。なつき度が高いモンスターは、バトルでもらえる経験値も少し増えます（最大+25%）。'],
     ['online', 'オンライン・フレンド', 'タイトル画面でGoogleログインすると使えます。オンライン対戦（ルームの合言葉／ランダムマッチ）、協力ボス戦（最大3人で協力してボスに挑む）、フレンド追加（8桁のIDで申請）ができます。'],
     ['ranking', 'ランキング戦', 'バトルメニューの「ランキング戦」から挑めます。アイテムなし・3体編成で、倒すほど強くなる敵に何層まで勝ち進めるか競います。勝ってもHPは回復せず、PPだけ全回復します。記録はランキングに載ります（1人1記録・自分のベストのみ）。'],
@@ -4200,7 +4200,7 @@
         (p.comment ? '<div style="font-size:14px;margin-top:10px">💬 ' + p.comment + '</div>' : '') +
         (favs.length ? '<div class="box-count" style="margin-top:10px">👑 推しモンスター</div>' +
           '<div style="display:flex;gap:8px;margin-top:6px">' + favs.map(id =>
-            '<img src="assets/' + id + '.jpg" alt="" style="width:56px;height:56px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 5px rgba(160,110,255,.7))">').join('') + '</div>' : '') +
+            '<img src="assets/' + id + '.jpg" alt="" style="width:56px;height:56px;object-fit:cover;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);filter:drop-shadow(0 0 5px rgba(160,110,255,.7))">').join('') + '</div>' : '<div class="box-count" style="margin-top:10px">👑 推しモンスター：未設定</div>') +
         '<button class="btn-3d btn-gold" id="prof-trade-btn" style="width:100%;margin-top:12px;padding:11px">このフレンドと交換する</button>' +
       '</div>';
     const ptb = document.getElementById('prof-trade-btn');
@@ -4326,6 +4326,6 @@
   MT_setLoading(false);
   mtObs.observe(document.body, { childList: true, subtree: true, characterData: true });
 </script>
-<noscript><div style="padding:20px;font-family:sans-serif;line-height:1.8"><h1>モンスタータッグ</h1><p>モンスタータッグは、356体のモンスターを集めて、育てて、配合して強くする無料のブラウザゲームです。ガチャでモンスターを集め、配合で新しいモンスターを生み出し、ステージや無限回廊（全100階）に挑戦できます。フレンドとのオンライン対戦や、最大3人で挑む協力ボス戦も楽しめます。このゲームを遊ぶにはJavaScriptを有効にしてください。</p></div></noscript>
+<noscript><div style="padding:20px;font-family:sans-serif;line-height:1.8"><h1>モンスタータッグ</h1><p>モンスタータッグは、362体のモンスターを集めて、育てて、配合して強くする無料のブラウザゲームです。ガチャでモンスターを集め、配合で新しいモンスターを生み出し、ステージや無限回廊（全100階）に挑戦できます。フレンドとのオンライン対戦や、最大3人で挑む協力ボス戦も楽しめます。このゲームを遊ぶにはJavaScriptを有効にしてください。</p></div></noscript>
 </body>
 </html>

@@ -385,6 +385,12 @@ const SPECIES = [
   ['jaou', 'ジャオウ', '氷', 'S', '邪王斬', '威圧の咆哮', '必殺・エンドオブキングダム', '王の風格'],
   ['divinerodo', 'ディバインロード', '電気', 'Z', '雷神の剣', '超電圧ブースト', '必殺・神罰サンダーフォール', '剣士の心得'],
   ['reokun', 'レオくん', '電気', 'S', 'ギガボルト', 'プラズマバースト', '必殺・冥王スターラッシュ', '夜の狩人'],
+  ['suiryuujin', 'スイリュウジン', '水', 'S', '津波クラッシュ', 'アクアステップ', '必殺・蒼海断罪', '剣士の心得'],
+  ['tetsuhekiou', 'テツヘキオウ', '岩', 'S', '隕石落とし', '地殻シールド', '必殺・万里の鉄壁', '金剛の体'],
+  ['raigekiou', 'ライゲキオウ', '電気', 'S', 'ギガボルト', '電磁シールド', '必殺・神速雷撃', '蓄電体'],
+  ['abisureviatan', 'アビスレヴィアタン', '水', 'Z', '津波クラッシュ', 'ハイドロバースト', '必殺・深淵海皇撃', '剣士の心得'],
+  ['terafootoresu', 'テラフォートレス', '岩', 'Z', 'グランドクラッシュ', '隕石落とし', '必殺・大地要塞崩し', '金剛の体'],
+  ['raijinzero', 'ライジンゼロ', '電気', 'Z', 'ボルトフォール', 'ギガボルト', '必殺・零式雷神拳', '夜の狩人'],
 ];
 // ステータス算出：ランク基礎値 × (1 + レベル補正) ＋ 個体ばらつき（決定的）
 function speciesById(id){ return SPECIES.find(s => s[0] === id); }
@@ -393,13 +399,25 @@ function statOf(sp, level){
   let h = 0; for (const ch of sp[0]) h = (h * 31 + ch.charCodeAt(0)) % 997;
   const v = (n) => (h >> n) % 9 - 4; // -4..+4
   const grow = 1 + (level - 1) * 0.09;
-  return {
+  const st = {
     hp:  Math.round((base.hp  + v(0)) * grow),
     atk: Math.round((base.atk + v(2)) * grow),
     def: Math.round((base.def + v(4)) * grow),
     spd: Math.round((base.spd + v(6)) * grow)
   };
+  const prof = STAT_PROFILE[sp[0]];
+  if (prof) for (const k of ['hp', 'atk', 'def', 'spd']) st[k] = Math.round(st[k] * (prof[k] || 1));
+  return st;
 }
+// 特化型モンスター：2つのステータスが突出して高い代わりに、他は低め
+const STAT_PROFILE = {
+  suiryuujin:    { hp: 0.65, atk: 1.5,  def: 0.65, spd: 1.5 },
+  tetsuhekiou:   { hp: 1.5,  atk: 0.65, def: 1.5,  spd: 0.65 },
+  raigekiou:     { hp: 0.65, atk: 1.5,  def: 0.65, spd: 1.5 },
+  abisureviatan: { hp: 0.65, atk: 1.55, def: 0.65, spd: 1.5 },
+  terafootoresu: { hp: 1.55, atk: 0.65, def: 1.5,  spd: 0.6 },
+  raijinzero:    { hp: 0.65, atk: 1.55, def: 0.7,  spd: 1.45 }
+};
 const LEVEL_CAP = 100; // レベルの上限
 function expNeed(level){ return 40 + level * 30; } // 次のレベルまでに必要な経験値
 const RANK_EXP_MUL = { E:1, D:1.1, C:1.25, B:1.45, A:1.7, S:2, Z:2.4 }; // 高ランクほどレベルが上がりにくい
