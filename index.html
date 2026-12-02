@@ -1070,6 +1070,10 @@
     save.usedPasswords = save.usedPasswords.filter(p => p !== 'いつもありがと');
   }
   save.pwFix1 = true;
+  try {
+    const rat = Number(localStorage.getItem('monstertag-reset-at') || 0);
+    if (rat){ localStorage.removeItem('monstertag-reset-at'); save.resetAt = rat; }
+  } catch(e) {}
   if (save.tradeOpen === undefined) save.tradeOpen = true;
   if (!Array.isArray(save.parties)) save.parties = [];
   if (typeof save.gachaSinceA !== 'number') save.gachaSinceA = 0;
@@ -3313,11 +3317,9 @@
   }
   function finalizeRanking(score){
     const isBest = score > (save.rankBest || 0);
-    if (isBest){
-      save.rankBest = score;
-      if (RK && Array.isArray(RK.team)){
-        save.rankTeam = RK.team.map(uid => { const m = save.monsters.find(x => x.uid === uid); return m ? { sp: m.speciesId, lv: m.level } : null; }).filter(Boolean);
-      }
+    if (isBest) save.rankBest = score;
+    if (score > 0 && score >= (save.rankBest || 0) && RK && Array.isArray(RK.team)){
+      save.rankTeam = RK.team.map(uid => { const m = save.monsters.find(x => x.uid === uid); return m ? { sp: m.speciesId, lv: m.level } : null; }).filter(Boolean);
     }
     persist(); refreshHeader();
     if (window.MT_ONLINE && window.MT_ONLINE.pushRank) window.MT_ONLINE.pushRank(save.rankBest || 0);
@@ -4021,7 +4023,15 @@
         '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-3d btn-red" id="reset-yes" style="flex:1">消す</button>' +
         '<button class="btn-3d btn-blue" id="reset-no" style="flex:1">やめる</button></div>';
       document.getElementById('reset-no').addEventListener('click', renderSettings);
-      document.getElementById('reset-yes').addEventListener('click', () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
+      document.getElementById('reset-yes').addEventListener('click', () => {
+        try {
+          localStorage.setItem('monstertag-reset-at', String(Date.now()));
+          localStorage.removeItem(SAVE_KEY);
+          localStorage.removeItem('monstertag-web-save-v1');
+          localStorage.removeItem('monstertag-web-save-v2');
+        } catch(e) {}
+        location.reload();
+      });
     });
   }
   function openSettings(){

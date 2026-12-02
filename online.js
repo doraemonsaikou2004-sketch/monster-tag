@@ -67,7 +67,7 @@ const FIREBASE_CONFIG = {
       const snap = await ref.get();
       if (snap.exists){
         const data = snap.data();
-        if (data && data.saveJson && (data.updatedAt || 0) > (save.cloudUpdatedAt || 0)){
+        if (data && data.saveJson && (data.updatedAt || 0) > (save.cloudUpdatedAt || 0) && !(save.resetAt && save.resetAt > (data.updatedAt || 0))){
           let cloud = null;
           try { cloud = JSON.parse(data.saveJson); } catch(e) { cloud = null; }
           if (cloud && cloud.gen === 2){
