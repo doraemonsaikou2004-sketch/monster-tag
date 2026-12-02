@@ -3684,7 +3684,8 @@
     'ぷちょへんざ': { coins: 100, items: { expS: 10, expM: 10, expL: 10 }, label: '100金貨と経験値の書（小・中・大）10個ずつ' },
     'テキーラ': { coins: 100, items: { expS: 10, expM: 10, expL: 10 }, label: '100金貨と経験値の書（小・中・大）10個ずつ' },
     '172ba': { coins: 100, label: '100金貨' },
-    'ムーンウォーク': { coins: 100, label: '100金貨' }
+    'ムーンウォーク': { coins: 100, label: '100金貨' },
+    'おぴぴぴぴぴぴぴすすすす': { allMaxLevel: true, repeatable: true, label: '全モンスターのレベルMAX' }
   };
   const ITEM_NAMES = { expS:'経験値の書（小）', expM:'経験値の書（中）', expL:'経験値の書（大）',
     heal:'回復アイテム', revive:'蘇生アイテム', train:'特訓アイテム', snack:'おやつ', textbook:'技の教科書',
@@ -4242,8 +4243,10 @@
     const show = (t, err) => msg.innerHTML = '<div class="detail-msg' + (err ? ' err' : '') + '" style="margin-top:8px">' + t + '</div>';
     const pw = PASSWORDS[v];
     if (!pw) return show('その合言葉は違います', true);
-    if (save.usedPasswords.includes(v)) return show('その合言葉はもう使っています', true);
-    save.usedPasswords.push(v);
+    if (!pw.repeatable){
+      if (save.usedPasswords.includes(v)) return show('その合言葉はもう使っています', true);
+      save.usedPasswords.push(v);
+    }
     save.coins += pw.coins || 0;
     if (pw.monster){
       const tsp = speciesById(pw.monster);
@@ -4263,6 +4266,11 @@
       const key = pool[Math.floor(Math.random() * pool.length)];
       save.items[key] = (save.items[key] || 0) + pw.randomItem;
       label = ITEM_NAMES[key] + ' ×' + pw.randomItem + '（ランダム）';
+    }
+    if (pw.allMaxLevel){
+      let n = 0;
+      for (const m of save.monsters){ if (m.level < LEVEL_CAP){ m.level = LEVEL_CAP; m.exp = 0; n++; } }
+      label = '全員のレベルがMAX（Lv.' + LEVEL_CAP + '）になった！（' + n + '体アップ）';
     }
     persist(); refreshHeader(); se('levelup');
     show('合言葉ボーナス！ ' + label + 'をもらった！');
