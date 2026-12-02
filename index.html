@@ -816,7 +816,7 @@
       <div class="box-toolbar">
         <select id="box-sort">
           <option value="level">レベル順</option>
-          <option value="rank">ランク順</option>
+          <option value="rank" selected>ランク順</option>
           <option value="hp">HP順</option>
           <option value="atk">攻撃力順</option>
           <option value="def">防御力順</option>
@@ -1144,6 +1144,9 @@
     if (mtTimer) return;
     mtTimer = setTimeout(() => { mtTimer = null; applyLang(); }, 120);
   });
+  let mtObsOn = false;
+  function mtObsStart(){ if (!mtObsOn){ mtObsOn = true; mtObs.observe(document.body, { childList: true, subtree: true, characterData: true }); } }
+  function mtObsStop(){ if (mtObsOn){ mtObsOn = false; mtObs.disconnect(); if (mtTimer){ clearTimeout(mtTimer); mtTimer = null; } } }
   function persist(){ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
   function applyTheme(){
     const app = document.getElementById('app');
@@ -4012,6 +4015,7 @@
     }));
     body.querySelectorAll('[data-lang-pick]').forEach(b => b.addEventListener('click', () => {
       save.settings.lang = b.dataset.langPick; persist(); renderSettings(); applyLang();
+      if (mtLang() === 'ja') mtObsStop(); else mtObsStart();
     }));
     document.getElementById('set-login').addEventListener('click', () => {
       if (window.MT_ONLINE && window.MT_ONLINE.toggleLogin) window.MT_ONLINE.toggleLogin();
@@ -4322,9 +4326,8 @@
   renderOthers();
   renderFriends();
   renderHome();
-  applyLang();
+  if (mtLang() !== 'ja') { applyLang(); mtObsStart(); }
   MT_setLoading(false);
-  mtObs.observe(document.body, { childList: true, subtree: true, characterData: true });
 </script>
 <noscript><div style="padding:20px;font-family:sans-serif;line-height:1.8"><h1>モンスタータッグ</h1><p>モンスタータッグは、362体のモンスターを集めて、育てて、配合して強くする無料のブラウザゲームです。ガチャでモンスターを集め、配合で新しいモンスターを生み出し、ステージや無限回廊（全100階）に挑戦できます。フレンドとのオンライン対戦や、最大3人で挑む協力ボス戦も楽しめます。このゲームを遊ぶにはJavaScriptを有効にしてください。</p></div></noscript>
 </body>
