@@ -83,7 +83,7 @@ const FIREBASE_CONFIG = {
       await db.collection('players').doc(save.playerId).set({
         uid: u.uid, name: save.name, iconSpecies: save.iconSpecies, updatedAt: Date.now(),
         monsterCount: save.monsters.length, clearedCount: (save.clearedStages || []).length,
-        zukanCount: new Set(save.monsters.map(m => m.speciesId)).size, towerCleared: save.towerCleared || 0, rankBest: save.rankBest || 0, tradeOpen: save.tradeOpen !== false,
+        zukanCount: new Set(save.monsters.map(m => m.speciesId)).size, towerCleared: save.towerCleared || 0, rankBest: save.rankBest || 0, rankTeam: save.rankTeam || [], tradeOpen: save.tradeOpen !== false,
         comment: (save.profile && save.profile.comment) || '',
         favorites: (save.profile && save.profile.favorites) || []
       }, { merge: true });
@@ -101,7 +101,7 @@ const FIREBASE_CONFIG = {
       await db.collection('players').doc(save.playerId).set({
         uid: user.uid, name: save.name, iconSpecies: save.iconSpecies, updatedAt: Date.now(),
         monsterCount: save.monsters.length, clearedCount: (save.clearedStages || []).length,
-        zukanCount: new Set(save.monsters.map(m => m.speciesId)).size, towerCleared: save.towerCleared || 0, rankBest: save.rankBest || 0, tradeOpen: save.tradeOpen !== false,
+        zukanCount: new Set(save.monsters.map(m => m.speciesId)).size, towerCleared: save.towerCleared || 0, rankBest: save.rankBest || 0, rankTeam: save.rankTeam || [], tradeOpen: save.tradeOpen !== false,
         comment: (save.profile && save.profile.comment) || '',
         favorites: (save.profile && save.profile.favorites) || []
       }, { merge: true });
@@ -667,6 +667,7 @@ const FIREBASE_CONFIG = {
     }
     return '<div class="battle-actions">' +
       f.moves.map((mv, i) => '<button class="btn-3d btn-blue" data-oact="move:' + i + '"' + (f.pp[i] <= 0 ? ' disabled' : '') + '>' + mv.name + ' ' + oBadge(mv.type) + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + f.pp[i] + '/' + mv.pp + (oSpecInfo(mv) ? ' / ' + oSpecInfo(mv) : '') + '</small></button>').join('') +
+      (f.pp.every(p => p <= 0) ? '<button class="btn-3d btn-red" data-oact="move:tataku">たたく<br><small>威力10 PP ∞</small></button>' : '') +
       '<button class="btn-3d btn-gold" data-oact="special"' + (f.gauge < 100 ? ' disabled' : '') + '>' + f.special.name + '（必殺技・威力160）' + oBadge(f.special.type) + '</button>' +
       (d.mode === 'boss' ? '<button class="btn-3d btn-purple" data-oact="heal">回復アイテム（' + (save.items.heal || 0) + '）</button>' +
       '<button class="btn-3d btn-red" data-oact="revive">蘇生アイテム（' + (save.items.revive || 0) + '）</button>' +
@@ -715,10 +716,10 @@ const FIREBASE_CONFIG = {
       else if (v === 'heal'){ if ((save.items.heal || 0) <= 0) return; save.items.heal--; persist(); act = { type:'item-heal' }; }
       else if (v === 'revive'){ if ((save.items.revive || 0) <= 0) return; save.items.revive--; persist(); act = { type:'item-revive' }; }
       else if (v === 'pp'){ if ((save.items.pp || 0) <= 0) return; save.items.pp--; persist(); act = { type:'item-pp' }; }
-      else act = { type:'move', idx: Number(v.split(':')[1]) };
+      else { const ri = v.split(':')[1]; act = { type:'move', idx: ri === 'tataku' ? 'tataku' : Number(ri) }; }
       if (d.mode === 'boss' && (act.type === 'special' || act.type === 'move')){
         const me = myActive(d);
-        const mv = act.type === 'special' ? { kind:'attack' } : (me ? me.moves[act.idx] : null);
+        const mv = act.type === 'special' ? { kind:'attack' } : act.idx === 'tataku' ? { kind:'attack' } : (me ? me.moves[act.idx] : null);
         if (mv && (mv.kind === 'attack' || mv.kind === 'statusOnly' || (mv.kind === 'stat' && mv.target === 'foe'))){ pendingAct = act; renderRoom(d); return; }
       }
       const upd = {}; upd['actions.' + myRole] = act;
@@ -839,6 +840,7 @@ const FIREBASE_CONFIG = {
       const mv = { name: att.special.name, kind:'attack', power: att.special.power, status: null };
       O.oAttack(att, def, mv, log);
     } else if (act.type === 'move'){
+      if (act.idx === 'tataku'){ O.oAttack(att, def, { name:'たたく', kind:'attack', power:10, status:null, type:'なし', rider:null }, log); return; }
       const mv = att.moves[act.idx];
       if (!mv || att.pp[act.idx] <= 0) return;
       att.pp[act.idx]--;
@@ -960,13 +962,13 @@ const FIREBASE_CONFIG = {
   O.flushTrades = flushOffers;
   O.pushRank = async function(best){
     if (!O.ready || !O.db) return;
-    try { await O.db.collection('players').doc(String(save.playerId)).set({ rankBest: best, name: save.name, playerId: String(save.playerId) }, { merge: true }); } catch(e) { console.warn(e); }
+    try { await O.db.collection('players').doc(String(save.playerId)).set({ rankBest: best, rankTeam: save.rankTeam || [], name: save.name, playerId: String(save.playerId) }, { merge: true }); } catch(e) { console.warn(e); }
   };
   O.fetchRanking = async function(){
     if (!O.ready || !O.db) return [];
     const snap = await O.db.collection('players').orderBy('rankBest', 'desc').limit(50).get();
     const rows = [];
-    snap.forEach(doc => { const d = doc.data(); if (d && (d.rankBest || 0) > 0) rows.push({ name: d.name || 'プレイヤー', rankBest: d.rankBest, playerId: String(d.playerId || doc.id) }); });
+    snap.forEach(doc => { const d = doc.data(); if (d && (d.rankBest || 0) > 0) rows.push({ name: d.name || 'プレイヤー', rankBest: d.rankBest, rankTeam: Array.isArray(d.rankTeam) ? d.rankTeam : [], playerId: String(d.playerId || doc.id) }); });
     return rows;
   };
   function showIncoming(trades){

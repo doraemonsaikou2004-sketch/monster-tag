@@ -1065,6 +1065,11 @@
   if (Array.isArray(save.monsters)) for (const mm of save.monsters){ if (!mm.ability){ const ssp = speciesById(mm.speciesId); if (ssp) mm.ability = rollAbilityFor(ssp); } }
   if (typeof save.towerCleared !== 'number') save.towerCleared = 0;
   if (typeof save.rankBest !== 'number') save.rankBest = 0;
+  if (!Array.isArray(save.rankTeam)) save.rankTeam = [];
+  if (!save.pwFix1 && Array.isArray(save.usedPasswords) && save.usedPasswords.includes('いつもありがと')){
+    save.usedPasswords = save.usedPasswords.filter(p => p !== 'いつもありがと');
+  }
+  save.pwFix1 = true;
   if (save.tradeOpen === undefined) save.tradeOpen = true;
   if (!Array.isArray(save.parties)) save.parties = [];
   if (typeof save.gachaSinceA !== 'number') save.gachaSinceA = 0;
@@ -2728,6 +2733,7 @@
     const bl = document.querySelector('#screen-battle .battle-log');
     if (bl) bl.scrollTop = bl.scrollHeight;
   }
+  const TATAKU_MOVE = { name: 'たたく', type: 'なし', kind: 'attack', power: 10, pp: 9999 };
   function renderBattleActions(){
     const box = document.getElementById('battle-actions');
     if (!box || !B || B.phase !== 'fight') return;
@@ -2736,12 +2742,13 @@
       me.moves.map((mv, i) =>
         '<button class="btn-3d btn-blue" data-move="' + i + '"' + (me.pp[i] <= 0 ? ' disabled' : '') + '>' +
         mv.name + ' ' + typeBadge(mv.type) + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + me.pp[i] + '/' + mv.pp + (specInfo(mv) ? ' / ' + specInfo(mv) : '') + '</small></button>').join('') +
+      (me.pp.every(p => p <= 0) ? '<button class="btn-3d btn-red" data-move="tataku">たたく<br><small>威力10 PP ∞</small></button>' : '') +
       '<button class="btn-3d btn-gold" id="ba-special"' + (me.gauge < 100 ? ' disabled' : '') + '>' + me.special.name + '（必殺技・威力160）' + typeBadge(me.special.type) + '</button>' +
       '<button class="btn-3d btn-purple" id="ba-item">アイテム</button>' +
       '<button class="btn-3d btn-red" id="ba-switch">交代</button>' +
       '<button class="btn-3d btn-blue wide" id="ba-run">逃げる</button></div>';
     box.querySelectorAll('[data-move]').forEach(b =>
-      b.addEventListener('click', () => playerAttack(Number(b.dataset.move))));
+      b.addEventListener('click', () => playerAttack(b.dataset.move === 'tataku' ? 'tataku' : Number(b.dataset.move))));
     document.getElementById('ba-special').addEventListener('click', () => playerAttack('special'));
     document.getElementById('ba-item').addEventListener('click', renderBattleItems);
     document.getElementById('ba-switch').addEventListener('click', () => renderSwitch(false));
@@ -2922,7 +2929,7 @@
       en.gauge = 0; doAttack(en, me, en.special, 'special'); return;
     }
     const usable = en.moves.map((mv, i) => ({ mv, i })).filter(x => en.pp[x.i] > 0);
-    if (!usable.length) return;
+    if (!usable.length){ doAttack(en, me, TATAKU_MOVE, null); return; }
     const healMove = usable.find(x => x.mv.kind === 'heal');
     if (healMove && en.hp < en.maxHp * 0.4 && Math.random() < 0.5){ doAttack(en, me, healMove.mv, healMove.i); return; }
     const pick = usable[Math.floor(Math.random() * usable.length)];
@@ -2939,6 +2946,7 @@
     const myMove = () => {
       if (me.fainted) return;
       if (sel === 'special'){ me.gauge = 0; doAttack(me, en, me.special, 'special'); }
+      else if (sel === 'tataku') doAttack(me, en, TATAKU_MOVE, null);
       else doAttack(me, en, me.moves[sel], sel);
     };
     const iFirst = mySpd >= enSpd;
@@ -3286,18 +3294,31 @@
       try { rows = await window.MT_ONLINE.fetchRanking(); } catch(e) { console.warn(e); }
     }
     if (!rows.length){
-      body.innerHTML = '<div style="font-size:13px;color:#cfe0ff;margin-top:8px">' + ((window.MT_ONLINE && window.MT_ONLINE.ready) ? 'まだ記録がありません。最初の挑戦者になろう！' : 'ランキングはGoogleログインすると見られます。あなたのベスト：' + (save.rankBest || 0) + '層') + '</div>';
+      body.innerHTML = '<div style="font-size:13px;color:#cfe0ff;margin-top:8px">' + ((window.MT_ONLINE && window.MT_ONLINE.ready) ? 'まだ記録がありません。最初の挑戦者になろう！' : 'ランキングはGoogleログインすると見られます。あなたのベスト：' + (save.rankBest || 0) + '層') + '</div>' + rankTeamHtml(save.rankTeam);
       return;
     }
     body.innerHTML = '<div style="margin-top:6px">' + rows.map((r, i) =>
       '<div style="display:flex;gap:10px;align-items:center;padding:8px 10px;margin-top:6px;background:rgba(0,0,0,.3);border:1px solid ' + (r.playerId === save.playerId ? '#ffd94d' : '#3f66b0') + ';border-radius:10px">' +
         '<span style="font-weight:900;font-size:16px;min-width:36px;color:' + (i === 0 ? '#ffd94d' : i === 1 ? '#cfd8dc' : i === 2 ? '#ffab91' : '#9fc2ff') + '">' + (i + 1) + '位</span>' +
-        '<span style="flex:1;font-weight:800">' + r.name + (r.playerId === save.playerId ? '（あなた）' : '') + '</span>' +
+        '<span style="flex:1"><span style="font-weight:800">' + r.name + (r.playerId === save.playerId ? '（あなた）' : '') + '</span>' + rankTeamHtml(r.rankTeam) + '</span>' +
         '<span style="font-weight:900;color:#ffd94d">' + r.rankBest + '層</span></div>').join('') + '</div>';
+  }
+  function rankTeamHtml(team){
+    if (!Array.isArray(team) || !team.length) return '';
+    return '<span style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap">' + team.map(t => {
+      const spId = typeof t === 'string' ? t : t.sp;
+      const lv = typeof t === 'string' ? null : t.lv;
+      return '<span style="text-align:center"><img src="assets/' + spId + '.jpg" style="width:34px;height:34px;border-radius:8px;object-fit:cover;border:1px solid #3f66b0;display:block" alt="">' + (lv ? '<span style="font-size:10px;color:#cfe0ff">Lv.' + lv + '</span>' : '') + '</span>';
+    }).join('') + '</span>';
   }
   function finalizeRanking(score){
     const isBest = score > (save.rankBest || 0);
-    if (isBest) save.rankBest = score;
+    if (isBest){
+      save.rankBest = score;
+      if (RK && Array.isArray(RK.team)){
+        save.rankTeam = RK.team.map(uid => { const m = save.monsters.find(x => x.uid === uid); return m ? { sp: m.speciesId, lv: m.level } : null; }).filter(Boolean);
+      }
+    }
     persist(); refreshHeader();
     if (window.MT_ONLINE && window.MT_ONLINE.pushRank) window.MT_ONLINE.pushRank(save.rankBest || 0);
     RK = null; B = null;
@@ -3388,11 +3409,12 @@
         cur.moves.map((mv, i) =>
           '<button class="btn-3d btn-blue" data-vmove="' + i + '"' + (cur.pp[i] <= 0 ? ' disabled' : '') + '>' +
           mv.name + ' ' + typeBadge(mv.type) + '<br><small>' + (mv.kind === 'heal' ? '回復' : mv.kind === 'attack' ? '威力' + mv.power : '変化') + ' PP ' + cur.pp[i] + '/' + mv.pp + (specInfo(mv) ? ' / ' + specInfo(mv) : '') + '</small></button>').join('') +
+        (cur.pp.every(p => p <= 0) ? '<button class="btn-3d btn-red" data-vmove="tataku">たたく<br><small>威力10 PP ∞</small></button>' : '') +
         '<button class="btn-3d btn-gold" id="v-special"' + (cur.gauge < 100 ? ' disabled' : '') + '>' + cur.special.name + '（必殺技・威力160）' + typeBadge(cur.special.type) + '</button>' +
         '<button class="btn-3d btn-red" id="v-switch">交代</button>' +
       '</div>';
     document.querySelectorAll('[data-vmove]').forEach(b =>
-      b.addEventListener('click', () => vAct(Number(b.dataset.vmove))));
+      b.addEventListener('click', () => vAct(b.dataset.vmove === 'tataku' ? 'tataku' : Number(b.dataset.vmove))));
     document.getElementById('v-special').addEventListener('click', () => vAct('special'));
     document.getElementById('v-switch').addEventListener('click', renderVSwitch);
   }
@@ -3423,6 +3445,7 @@
     B = oldB;
     if (can){
       if (sel === 'special'){ att.gauge = 0; vDoAttack(att, def, att.special, 'special'); }
+      else if (sel === 'tataku') vDoAttack(att, def, TATAKU_MOVE, null);
       else vDoAttack(att, def, att.moves[sel], sel);
     }
     setTimeout(() => { V.busy = false; vAfterTurn(att, def); }, 1050);
@@ -3641,7 +3664,7 @@
     'たなかさん': { coins: 1000, label: '1000金貨' },
     'よるのドライブ': { coins: 1000, label: '1000金貨' },
     'きんのくらげ': { coins: 1000000000, label: '10億金貨' },
-    'いつもありがと': { random: 10, label: 'ランダムなアイテム×10' },
+    'いつもありがと': { randomItem: 10, label: 'ランダムなアイテム×10' },
     'ほしぞらマルシェ': { items: { train: 10000, snack: 10000, textbook: 10000, expL: 10000 }, label: '特訓アイテム・おやつ・技の教科書・経験値の書（大）を10,000個ずつ' },
     'てんしのレシピ': { items: { expS: 10000, expM: 10000, expL: 10000, trainAtk: 10000, trainDef: 10000, trainSpd: 10000, trainHp: 10000, textbook: 10000 }, label: '全ての書を10,000個ずつ' },
     'ゆうしゃのたび': { items: { train: 500, trainAtk: 500, trainDef: 500, trainSpd: 500, trainHp: 500 }, label: '特訓アイテムと特訓の書（攻撃・防御・スピード・体力）を500個ずつ' },
