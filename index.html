@@ -3870,10 +3870,14 @@
     const el = document.getElementById('owner-online');
     if (!el) return;
     if (!(window.MT_ONLINE && MT_ONLINE.fetchOnlineCount)) return;
-    MT_ONLINE.fetchOnlineCount().then(n => {
+    const totalP = MT_ONLINE.fetchTotalPlayers ? MT_ONLINE.fetchTotalPlayers() : Promise.resolve(-1);
+    Promise.all([MT_ONLINE.fetchOnlineCount(), totalP]).then(([n, total]) => {
       const el2 = document.getElementById('owner-online');
       if (!el2 || typeof n !== 'number' || n < 0) return;
-      el2.innerHTML = '<div class="gold-panel" style="margin-top:10px;padding:10px 12px;text-align:center">👑 オーナー用：いまオンライン <b style="font-size:20px">' + n + '人</b>（自分含む・2分以内の接続）</div>';
+      let html = '<div class="gold-panel" style="margin-top:10px;padding:10px 12px;text-align:center">👑 オーナー用：いまオンライン <b style="font-size:20px">' + n + '人</b>（自分含む・2分以内の接続）';
+      if (typeof total === 'number' && total >= 0) html += '<br>合計ログイン <b style="font-size:20px">' + total + '人</b>（今までにGoogleログインした人数）';
+      html += '</div>';
+      el2.innerHTML = html;
     }).catch(() => {});
   }
   function renderOthers(){

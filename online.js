@@ -128,8 +128,16 @@ const FIREBASE_CONFIG = {
       return snap.size;
     } catch(e){ console.warn('online count failed', e); return -1; }
   }
+  async function fetchTotalPlayers(){
+    if (!(await checkOwner())) return -1;
+    try {
+      const snap = await db.collection('players').get();
+      return snap.size;
+    } catch(e){ console.warn('total players failed', e); return -1; }
+  }
   window.MT_ONLINE.checkOwner = checkOwner;
   window.MT_ONLINE.fetchOnlineCount = fetchOnlineCount;
+  window.MT_ONLINE.fetchTotalPlayers = fetchTotalPlayers;
 
   // ログイン／ログアウト（ポップアップが使えない環境ではリダイレクト方式に切り替える）
   function toggleLogin(){
