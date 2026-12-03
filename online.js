@@ -109,6 +109,28 @@ const FIREBASE_CONFIG = {
   }
   window.MT_ONLINE.uploadSave = uploadSave;
 
+  // オーナー専用：現在オンライン人数（players.updatedAt が2分以内のドキュメント数）
+  const OWNER_EMAIL_HASH = 'e2bd37775328bddec37a92cf59c067bc1fed0780fd386af2971d104486cdcfa5';
+  let ownerCache = null;
+  async function checkOwner(){
+    if (ownerCache !== null) return ownerCache;
+    if (!user || !user.email || !(window.crypto && crypto.subtle && crypto.subtle.digest)){ ownerCache = false; return ownerCache; }
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(user.email).toLowerCase()));
+      ownerCache = ([...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') === OWNER_EMAIL_HASH);
+    } catch(e){ ownerCache = false; }
+    return ownerCache;
+  }
+  async function fetchOnlineCount(){
+    if (!(await checkOwner())) return -1;
+    try {
+      const snap = await db.collection('players').where('updatedAt', '>', Date.now() - 120000).get();
+      return snap.size;
+    } catch(e){ console.warn('online count failed', e); return -1; }
+  }
+  window.MT_ONLINE.checkOwner = checkOwner;
+  window.MT_ONLINE.fetchOnlineCount = fetchOnlineCount;
+
   // ログイン／ログアウト（ポップアップが使えない環境ではリダイレクト方式に切り替える）
   function toggleLogin(){
     if (user){ auth.signOut().then(() => location.reload()); return; }

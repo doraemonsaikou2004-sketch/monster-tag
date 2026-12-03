@@ -3866,6 +3866,16 @@
       ).join('') +
     '</div>';
   }
+  function fillOwnerOnline(){
+    const el = document.getElementById('owner-online');
+    if (!el) return;
+    if (!(window.MT_ONLINE && MT_ONLINE.fetchOnlineCount)) return;
+    MT_ONLINE.fetchOnlineCount().then(n => {
+      const el2 = document.getElementById('owner-online');
+      if (!el2 || typeof n !== 'number' || n < 0) return;
+      el2.innerHTML = '<div class="gold-panel" style="margin-top:10px;padding:10px 12px;text-align:center">👑 オーナー用：いまオンライン <b style="font-size:20px">' + n + '人</b>（自分含む・2分以内の接続）</div>';
+    }).catch(() => {});
+  }
   function renderOthers(){
     const root = document.getElementById('others-root');
     const iconSp = speciesById(save.iconSpecies) || SPECIES[0];
@@ -3886,7 +3896,9 @@
         menuBtn('password', IC.password) +
         menuBtn('guide', IC.guide) +
       '</div>' +
+      '<div id="owner-online"></div>' +
       '<div id="osec-body"></div>';
+    fillOwnerOnline();
     const body = document.getElementById('osec-body');
     if (othersSection === 'profile') body.innerHTML = profileHtml(iconSp);
     else if (othersSection === 'friends') body.innerHTML = '<div id="friends-root"></div>';
