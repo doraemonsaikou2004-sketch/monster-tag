@@ -3871,12 +3871,20 @@
     if (!el) return;
     if (!(window.MT_ONLINE && MT_ONLINE.fetchOnlineCount)) return;
     const totalP = MT_ONLINE.fetchTotalPlayers ? MT_ONLINE.fetchTotalPlayers() : Promise.resolve(-1);
-    Promise.all([MT_ONLINE.fetchOnlineCount(), totalP]).then(([n, total]) => {
+    const listP = MT_ONLINE.fetchPlayerList ? MT_ONLINE.fetchPlayerList() : Promise.resolve(null);
+    Promise.all([MT_ONLINE.fetchOnlineCount(), totalP, listP]).then(([n, total, list]) => {
       const el2 = document.getElementById('owner-online');
       if (!el2 || typeof n !== 'number' || n < 0) return;
       let html = '<div class="gold-panel" style="margin-top:10px;padding:10px 12px;text-align:center">👑 オーナー用：いまオンライン <b style="font-size:20px">' + n + '人</b>（自分含む・2分以内の接続）';
       if (typeof total === 'number' && total >= 0) html += '<br>合計ログイン <b style="font-size:20px">' + total + '人</b>（今までにGoogleログインした人数）';
       html += '</div>';
+      if (Array.isArray(list) && list.length){
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const fmt = ts => { if (!ts) return '―'; const d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+        html += '<div class="gold-panel" style="margin-top:8px;padding:10px 12px"><div style="font-weight:900;margin-bottom:6px">👑 ログインしたアカウント一覧</div>' +
+          list.map(p => '<div style="padding:6px 0;border-top:1px solid rgba(255,255,255,.15)"><b>' + esc(p.name) + '</b>（ID: ' + esc(p.pid) + '）<br><span style="font-size:12px;color:#cfe0ff">モンスター ' + p.monsters + '体 ・ 最終オンライン ' + fmt(p.updatedAt) + '</span></div>').join('') +
+          '</div>';
+      }
       el2.innerHTML = html;
     }).catch(() => {});
   }

@@ -135,9 +135,20 @@ const FIREBASE_CONFIG = {
       return snap.size;
     } catch(e){ console.warn('total players failed', e); return -1; }
   }
+  async function fetchPlayerList(){
+    if (!(await checkOwner())) return null;
+    try {
+      const snap = await db.collection('players').get();
+      const arr = [];
+      snap.forEach(d => { const p = d.data() || {}; arr.push({ pid: d.id, name: p.name || '名無し', monsters: p.monsterCount || 0, updatedAt: p.updatedAt || 0 }); });
+      arr.sort((a, b) => b.updatedAt - a.updatedAt);
+      return arr;
+    } catch(e){ console.warn('player list failed', e); return null; }
+  }
   window.MT_ONLINE.checkOwner = checkOwner;
   window.MT_ONLINE.fetchOnlineCount = fetchOnlineCount;
   window.MT_ONLINE.fetchTotalPlayers = fetchTotalPlayers;
+  window.MT_ONLINE.fetchPlayerList = fetchPlayerList;
 
   // ログイン／ログアウト（ポップアップが使えない環境ではリダイレクト方式に切り替える）
   function toggleLogin(){
